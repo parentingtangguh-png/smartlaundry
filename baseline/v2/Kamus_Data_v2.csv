@@ -1,0 +1,1782 @@
+Table,Column,Type code,Nullable,Meaning,Invariant,Scope
+businesses,id,u,NO,PK,currency IDR immutable; status ACTIVE/SUSPENDED/CLOSED,global
+businesses,created_at,t,NO,server UTC,currency IDR immutable; status ACTIVE/SUSPENDED/CLOSED,global
+businesses,version,i,NO,optimistic concurrency,currency IDR immutable; status ACTIVE/SUSPENDED/CLOSED,global
+businesses,name,s,NO,domain field,currency IDR immutable; status ACTIVE/SUSPENDED/CLOSED,global
+businesses,address,s,NO,domain field,currency IDR immutable; status ACTIVE/SUSPENDED/CLOSED,global
+businesses,timezone,s,NO,domain field,currency IDR immutable; status ACTIVE/SUSPENDED/CLOSED,global
+businesses,currency,s,NO,domain field,currency IDR immutable; status ACTIVE/SUSPENDED/CLOSED,global
+businesses,status,s,NO,domain field,currency IDR immutable; status ACTIVE/SUSPENDED/CLOSED,global
+businesses,bootstrap_client_id,u,NO,domain field,currency IDR immutable; status ACTIVE/SUSPENDED/CLOSED,global
+businesses,bootstrap_actor_id,@profiles,NO,FK profiles,currency IDR immutable; status ACTIVE/SUSPENDED/CLOSED,global
+profiles,id,u,NO,PK,id references auth.users in deployment,global
+profiles,created_at,t,NO,server UTC,id references auth.users in deployment,global
+profiles,version,i,NO,optimistic concurrency,id references auth.users in deployment,global
+profiles,name,s,NO,domain field,id references auth.users in deployment,global
+profiles,phone,s,YES,domain field,id references auth.users in deployment,global
+profiles,verified_at,t,YES,domain field,id references auth.users in deployment,global
+platform_admins,id,u,NO,PK,separate platform principal,global
+platform_admins,created_at,t,NO,server UTC,separate platform principal,global
+platform_admins,version,i,NO,optimistic concurrency,separate platform principal,global
+platform_admins,user_id,@profiles,NO,FK profiles,separate platform principal,global
+platform_admins,status,s,NO,domain field,separate platform principal,global
+platform_admins,mfa_required,b,NO,domain field,separate platform principal,global
+policy_consents,id,u,NO,PK,append only,global
+policy_consents,created_at,t,NO,server UTC,append only,global
+policy_consents,version,i,NO,optimistic concurrency,append only,global
+policy_consents,user_id,@profiles,NO,FK profiles,append only,global
+policy_consents,policy_version,s,NO,domain field,append only,global
+policy_consents,purpose,s,NO,domain field,append only,global
+policy_consents,granted,b,NO,domain field,append only,global
+policy_consents,accepted_at,t,NO,domain field,append only,global
+session_registry,id,u,NO,PK,check live every request,global
+session_registry,created_at,t,NO,server UTC,check live every request,global
+session_registry,version,i,NO,optimistic concurrency,check live every request,global
+session_registry,user_id,@profiles,NO,FK profiles,check live every request,global
+session_registry,auth_session_id,u,NO,domain field,check live every request,global
+session_registry,aal,s,NO,domain field,check live every request,global
+session_registry,expires_at,t,NO,domain field,check live every request,global
+session_registry,revoked_at,t,YES,domain field,check live every request,global
+session_registry,device_label,s,NO,domain field,check live every request,global
+mfa_recovery_codes,id,u,NO,PK,one-time,global
+mfa_recovery_codes,created_at,t,NO,server UTC,one-time,global
+mfa_recovery_codes,version,i,NO,optimistic concurrency,one-time,global
+mfa_recovery_codes,user_id,@profiles,NO,FK profiles,one-time,global
+mfa_recovery_codes,code_hash,s,NO,domain field,one-time,global
+mfa_recovery_codes,used_at,t,YES,domain field,one-time,global
+mfa_recovery_codes,expires_at,t,NO,domain field,one-time,global
+plans,id,u,NO,PK,global catalogue,global
+plans,created_at,t,NO,server UTC,global catalogue,global
+plans,version,i,NO,optimistic concurrency,global catalogue,global
+plans,name,s,NO,domain field,global catalogue,global
+plans,active,b,NO,domain field,global catalogue,global
+plans,monthly_price,m,NO,domain field,global catalogue,global
+plan_entitlements,id,u,NO,PK,server gate,global
+plan_entitlements,created_at,t,NO,server UTC,server gate,global
+plan_entitlements,version,i,NO,optimistic concurrency,server gate,global
+plan_entitlements,plan_id,@plans,NO,FK plans,server gate,global
+plan_entitlements,feature,s,NO,domain field,server gate,global
+plan_entitlements,limit_value,i,NO,domain field,server gate,global
+help_articles,id,u,NO,PK,global read only published,global
+help_articles,created_at,t,NO,server UTC,global read only published,global
+help_articles,version,i,NO,optimistic concurrency,global read only published,global
+help_articles,slug,s,NO,domain field,global read only published,global
+help_articles,locale,s,NO,domain field,global read only published,global
+help_articles,title,s,NO,domain field,global read only published,global
+help_articles,body,s,NO,domain field,global read only published,global
+help_articles,published,b,NO,domain field,global read only published,global
+business_members,id,u,NO,PK,last owner invariant,tenant
+business_members,business_id,@businesses,NO,tenant FK,last owner invariant,tenant
+business_members,created_at,t,NO,server UTC,last owner invariant,tenant
+business_members,version,i,NO,optimistic concurrency,last owner invariant,tenant
+business_members,user_id,@profiles,NO,FK profiles,last owner invariant,tenant
+business_members,status,s,NO,domain field,last owner invariant,tenant
+business_members,joined_at,t,NO,domain field,last owner invariant,tenant
+roles,id,u,NO,PK,OWNER cannot delegate platform,tenant
+roles,business_id,@businesses,NO,tenant FK,OWNER cannot delegate platform,tenant
+roles,created_at,t,NO,server UTC,OWNER cannot delegate platform,tenant
+roles,version,i,NO,optimistic concurrency,OWNER cannot delegate platform,tenant
+roles,name,s,NO,domain field,OWNER cannot delegate platform,tenant
+roles,scope,s,NO,domain field,OWNER cannot delegate platform,tenant
+roles,active,b,NO,domain field,OWNER cannot delegate platform,tenant
+member_roles,id,u,NO,PK,tenant composite FK,tenant
+member_roles,business_id,@businesses,NO,tenant FK,tenant composite FK,tenant
+member_roles,created_at,t,NO,server UTC,tenant composite FK,tenant
+member_roles,version,i,NO,optimistic concurrency,tenant composite FK,tenant
+member_roles,member_id,@business_members,NO,FK business_members,tenant composite FK,tenant
+member_roles,role_id,@roles,NO,FK roles,tenant composite FK,tenant
+member_outlets,id,u,NO,PK,tenant composite FK,tenant
+member_outlets,business_id,@businesses,NO,tenant FK,tenant composite FK,tenant
+member_outlets,created_at,t,NO,server UTC,tenant composite FK,tenant
+member_outlets,version,i,NO,optimistic concurrency,tenant composite FK,tenant
+member_outlets,member_id,@business_members,NO,FK business_members,tenant composite FK,tenant
+member_outlets,outlet_id,@outlets,NO,FK outlets,tenant composite FK,tenant
+permissions,id,u,NO,PK,global action registry,global
+permissions,created_at,t,NO,server UTC,global action registry,global
+permissions,version,i,NO,optimistic concurrency,global action registry,global
+permissions,code,s,NO,domain field,global action registry,global
+permissions,description,s,NO,domain field,global action registry,global
+role_permissions,id,u,NO,PK,only delegated subset,tenant
+role_permissions,business_id,@businesses,NO,tenant FK,only delegated subset,tenant
+role_permissions,created_at,t,NO,server UTC,only delegated subset,tenant
+role_permissions,version,i,NO,optimistic concurrency,only delegated subset,tenant
+role_permissions,role_id,@roles,NO,FK roles,only delegated subset,tenant
+role_permissions,permission_id,@permissions,NO,FK permissions,only delegated subset,tenant
+invitations,id,u,NO,PK,token rotation; verify matching email,tenant
+invitations,business_id,@businesses,NO,tenant FK,token rotation; verify matching email,tenant
+invitations,created_at,t,NO,server UTC,token rotation; verify matching email,tenant
+invitations,version,i,NO,optimistic concurrency,token rotation; verify matching email,tenant
+invitations,email,s,NO,domain field,token rotation; verify matching email,tenant
+invitations,role_id,@roles,NO,FK roles,token rotation; verify matching email,tenant
+invitations,outlet_ids,j,NO,domain field,token rotation; verify matching email,tenant
+invitations,token_hash,s,NO,domain field,token rotation; verify matching email,tenant
+invitations,status,s,NO,domain field,token rotation; verify matching email,tenant
+invitations,expires_at,t,NO,domain field,token rotation; verify matching email,tenant
+invitations,accepted_by,@profiles,YES,FK profiles,token rotation; verify matching email,tenant
+business_setting_versions,id,u,NO,PK,typed version and history,tenant
+business_setting_versions,business_id,@businesses,NO,tenant FK,typed version and history,tenant
+business_setting_versions,created_at,t,NO,server UTC,typed version and history,tenant
+business_setting_versions,version,i,NO,optimistic concurrency,typed version and history,tenant
+business_setting_versions,key,s,NO,domain field,typed version and history,tenant
+business_setting_versions,value,j,NO,domain field,typed version and history,tenant
+business_setting_versions,effective_at,t,NO,domain field,typed version and history,tenant
+outlets,id,u,NO,PK,workshop only; no chain,tenant
+outlets,business_id,@businesses,NO,tenant FK,workshop only; no chain,tenant
+outlets,created_at,t,NO,server UTC,workshop only; no chain,tenant
+outlets,version,i,NO,optimistic concurrency,workshop only; no chain,tenant
+outlets,code,s,NO,domain field,workshop only; no chain,tenant
+outlets,name,s,NO,domain field,workshop only; no chain,tenant
+outlets,type,s,NO,domain field,workshop only; no chain,tenant
+outlets,address,s,NO,domain field,workshop only; no chain,tenant
+outlets,workshop_id,@outlets,YES,FK outlets,workshop only; no chain,tenant
+outlets,status,s,NO,domain field,workshop only; no chain,tenant
+outlet_calendars,id,u,NO,PK,versioned calendar,tenant
+outlet_calendars,business_id,@businesses,NO,tenant FK,versioned calendar,tenant
+outlet_calendars,created_at,t,NO,server UTC,versioned calendar,tenant
+outlet_calendars,version,i,NO,optimistic concurrency,versioned calendar,tenant
+outlet_calendars,outlet_id,@outlets,NO,FK outlets,versioned calendar,tenant
+outlet_calendars,effective_at,t,NO,domain field,versioned calendar,tenant
+outlet_calendars,weekly_hours,j,NO,domain field,versioned calendar,tenant
+outlet_calendar_exceptions,id,u,NO,PK,valid hours,tenant
+outlet_calendar_exceptions,business_id,@businesses,NO,tenant FK,valid hours,tenant
+outlet_calendar_exceptions,created_at,t,NO,server UTC,valid hours,tenant
+outlet_calendar_exceptions,version,i,NO,optimistic concurrency,valid hours,tenant
+outlet_calendar_exceptions,calendar_id,@outlet_calendars,NO,FK outlet_calendars,valid hours,tenant
+outlet_calendar_exceptions,date,d,NO,domain field,valid hours,tenant
+outlet_calendar_exceptions,closed,b,NO,domain field,valid hours,tenant
+outlet_calendar_exceptions,hours,j,YES,domain field,valid hours,tenant
+service_categories,id,u,NO,PK,archive,tenant
+service_categories,business_id,@businesses,NO,tenant FK,archive,tenant
+service_categories,created_at,t,NO,server UTC,archive,tenant
+service_categories,version,i,NO,optimistic concurrency,archive,tenant
+service_categories,name,s,NO,domain field,archive,tenant
+service_categories,active,b,NO,domain field,archive,tenant
+services,id,u,NO,PK,KG/PCS/PAIR; positive duration/min,tenant
+services,business_id,@businesses,NO,tenant FK,KG/PCS/PAIR; positive duration/min,tenant
+services,created_at,t,NO,server UTC,KG/PCS/PAIR; positive duration/min,tenant
+services,version,i,NO,optimistic concurrency,KG/PCS/PAIR; positive duration/min,tenant
+services,category_id,@service_categories,NO,FK service_categories,KG/PCS/PAIR; positive duration/min,tenant
+services,name,s,NO,domain field,KG/PCS/PAIR; positive duration/min,tenant
+services,unit,s,NO,domain field,KG/PCS/PAIR; positive duration/min,tenant
+services,duration_min,i,NO,domain field,KG/PCS/PAIR; positive duration/min,tenant
+services,min_qty,q,NO,domain field,KG/PCS/PAIR; positive duration/min,tenant
+services,active,b,NO,domain field,KG/PCS/PAIR; positive duration/min,tenant
+service_stage_versions,id,u,NO,PK,immutable version,tenant
+service_stage_versions,business_id,@businesses,NO,tenant FK,immutable version,tenant
+service_stage_versions,created_at,t,NO,server UTC,immutable version,tenant
+service_stage_versions,version,i,NO,optimistic concurrency,immutable version,tenant
+service_stage_versions,service_id,@services,NO,FK services,immutable version,tenant
+service_stage_versions,effective_at,t,NO,domain field,immutable version,tenant
+service_stage_versions,qc_checklist,j,NO,domain field,immutable version,tenant
+service_stages,id,u,NO,PK,positive seq; no cyclic transition,tenant
+service_stages,business_id,@businesses,NO,tenant FK,positive seq; no cyclic transition,tenant
+service_stages,created_at,t,NO,server UTC,positive seq; no cyclic transition,tenant
+service_stages,version,i,NO,optimistic concurrency,positive seq; no cyclic transition,tenant
+service_stages,stage_version_id,@service_stage_versions,NO,FK service_stage_versions,positive seq; no cyclic transition,tenant
+service_stages,stage,s,NO,domain field,positive seq; no cyclic transition,tenant
+service_stages,seq,i,NO,domain field,positive seq; no cyclic transition,tenant
+service_prices,id,u,NO,PK,exclude interval overlap (including null outlet),tenant
+service_prices,business_id,@businesses,NO,tenant FK,exclude interval overlap (including null outlet),tenant
+service_prices,created_at,t,NO,server UTC,exclude interval overlap (including null outlet),tenant
+service_prices,version,i,NO,optimistic concurrency,exclude interval overlap (including null outlet),tenant
+service_prices,service_id,@services,NO,FK services,exclude interval overlap (including null outlet),tenant
+service_prices,outlet_id,@outlets,YES,FK outlets,exclude interval overlap (including null outlet),tenant
+service_prices,amount,m,NO,domain field,exclude interval overlap (including null outlet),tenant
+service_prices,effective_from,t,NO,domain field,exclude interval overlap (including null outlet),tenant
+service_prices,effective_to,t,YES,domain field,exclude interval overlap (including null outlet),tenant
+service_prices,rounding_step,q,YES,domain field,exclude interval overlap (including null outlet),tenant
+perfumes,id,u,NO,PK,archive,tenant
+perfumes,business_id,@businesses,NO,tenant FK,archive,tenant
+perfumes,created_at,t,NO,server UTC,archive,tenant
+perfumes,version,i,NO,optimistic concurrency,archive,tenant
+perfumes,name,s,NO,domain field,archive,tenant
+perfumes,active,b,NO,domain field,archive,tenant
+racks,id,u,NO,PK,positive capacity; occupancy guard,tenant
+racks,business_id,@businesses,NO,tenant FK,positive capacity; occupancy guard,tenant
+racks,created_at,t,NO,server UTC,positive capacity; occupancy guard,tenant
+racks,version,i,NO,optimistic concurrency,positive capacity; occupancy guard,tenant
+racks,outlet_id,@outlets,NO,FK outlets,positive capacity; occupancy guard,tenant
+racks,code,s,NO,domain field,positive capacity; occupancy guard,tenant
+racks,capacity,i,NO,domain field,positive capacity; occupancy guard,tenant
+racks,active,b,NO,domain field,positive capacity; occupancy guard,tenant
+customers,id,u,NO,PK,phone indexed; shared allowed explicit reason,tenant
+customers,business_id,@businesses,NO,tenant FK,phone indexed; shared allowed explicit reason,tenant
+customers,created_at,t,NO,server UTC,phone indexed; shared allowed explicit reason,tenant
+customers,version,i,NO,optimistic concurrency,phone indexed; shared allowed explicit reason,tenant
+customers,name,s,NO,domain field,phone indexed; shared allowed explicit reason,tenant
+customers,phone,s,YES,domain field,phone indexed; shared allowed explicit reason,tenant
+customers,address,s,YES,domain field,phone indexed; shared allowed explicit reason,tenant
+customers,status,s,NO,domain field,phone indexed; shared allowed explicit reason,tenant
+customer_tags,id,u,NO,PK,unique tenant tag,tenant
+customer_tags,business_id,@businesses,NO,tenant FK,unique tenant tag,tenant
+customer_tags,created_at,t,NO,server UTC,unique tenant tag,tenant
+customer_tags,version,i,NO,optimistic concurrency,unique tenant tag,tenant
+customer_tags,name,s,NO,domain field,unique tenant tag,tenant
+customer_tag_links,id,u,NO,PK,junction,tenant
+customer_tag_links,business_id,@businesses,NO,tenant FK,junction,tenant
+customer_tag_links,created_at,t,NO,server UTC,junction,tenant
+customer_tag_links,version,i,NO,optimistic concurrency,junction,tenant
+customer_tag_links,customer_id,@customers,NO,FK customers,junction,tenant
+customer_tag_links,tag_id,@customer_tags,NO,FK customer_tags,junction,tenant
+customer_preferences,id,u,NO,PK,allowlisted keys,tenant
+customer_preferences,business_id,@businesses,NO,tenant FK,allowlisted keys,tenant
+customer_preferences,created_at,t,NO,server UTC,allowlisted keys,tenant
+customer_preferences,version,i,NO,optimistic concurrency,allowlisted keys,tenant
+customer_preferences,customer_id,@customers,NO,FK customers,allowlisted keys,tenant
+customer_preferences,preferences,j,NO,domain field,allowlisted keys,tenant
+consent_events,id,u,NO,PK,append only; current latest event,tenant
+consent_events,business_id,@businesses,NO,tenant FK,append only; current latest event,tenant
+consent_events,created_at,t,NO,server UTC,append only; current latest event,tenant
+consent_events,version,i,NO,optimistic concurrency,append only; current latest event,tenant
+consent_events,customer_id,@customers,NO,FK customers,append only; current latest event,tenant
+consent_events,channel,s,NO,domain field,append only; current latest event,tenant
+consent_events,purpose,s,NO,domain field,append only; current latest event,tenant
+consent_events,policy_version,s,NO,domain field,append only; current latest event,tenant
+consent_events,granted,b,NO,domain field,append only; current latest event,tenant
+consent_events,event_at,t,NO,domain field,append only; current latest event,tenant
+consent_events,evidence_file_id,@files,YES,FK files,append only; current latest event,tenant
+customer_aliases,id,u,NO,PK,"no cycles, no financial merge active",tenant
+customer_aliases,business_id,@businesses,NO,tenant FK,"no cycles, no financial merge active",tenant
+customer_aliases,created_at,t,NO,server UTC,"no cycles, no financial merge active",tenant
+customer_aliases,version,i,NO,optimistic concurrency,"no cycles, no financial merge active",tenant
+customer_aliases,source_id,@customers,NO,FK customers,"no cycles, no financial merge active",tenant
+customer_aliases,target_id,@customers,NO,FK customers,"no cycles, no financial merge active",tenant
+customer_aliases,reason,s,NO,domain field,"no cycles, no financial merge active",tenant
+quotes,id,u,NO,PK,immutable pricing; consume once,tenant
+quotes,business_id,@businesses,NO,tenant FK,immutable pricing; consume once,tenant
+quotes,created_at,t,NO,server UTC,immutable pricing; consume once,tenant
+quotes,version,i,NO,optimistic concurrency,immutable pricing; consume once,tenant
+quotes,outlet_id,@outlets,NO,FK outlets,immutable pricing; consume once,tenant
+quotes,customer_id,@customers,YES,FK customers,immutable pricing; consume once,tenant
+quotes,items_snapshot,j,NO,domain field,immutable pricing; consume once,tenant
+quotes,rule_snapshot,j,NO,domain field,immutable pricing; consume once,tenant
+quotes,total,m,NO,domain field,immutable pricing; consume once,tenant
+quotes,expires_at,t,NO,domain field,immutable pricing; consume once,tenant
+quotes,consumed_at,t,YES,domain field,immutable pricing; consume once,tenant
+quotes,payload_hash,s,NO,domain field,immutable pricing; consume once,tenant
+quotes,price_version_hash,s,NO,domain field,immutable pricing; consume once,tenant
+orders,id,u,NO,PK,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+orders,business_id,@businesses,NO,tenant FK,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+orders,created_at,t,NO,server UTC,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+orders,version,i,NO,optimistic concurrency,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+orders,outlet_id,@outlets,NO,FK outlets,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+orders,release_outlet_id,@outlets,NO,FK outlets,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+orders,customer_id,@customers,YES,FK customers,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+orders,quote_id,@quotes,NO,FK quotes,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+orders,client_order_id,u,NO,domain field,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+orders,payload_hash,s,NO,domain field,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+orders,number,s,NO,domain field,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+orders,status,s,NO,domain field,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+orders,subtotal,m,NO,domain field,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+orders,discount,m,NO,domain field,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+orders,tax,m,NO,domain field,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+orders,delivery_fee,m,NO,domain field,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+orders,total,m,NO,domain field,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+orders,notes,s,YES,domain field,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+orders,due_at,t,NO,domain field,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+orders,original_due_at,t,NO,domain field,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+orders,business_date,d,NO,domain field,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+orders,timezone,s,NO,domain field,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+orders,rule_snapshot,j,NO,domain field,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+orders,ready_at,t,YES,domain field,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+orders,handed_at,t,YES,domain field,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+orders,recognized_at,t,YES,domain field,total=subtotal-discount+tax+delivery_fee; no hard delete,tenant
+order_items,id,u,NO,PK,"exactly one service/product; qty>0, snapshot immutable",tenant
+order_items,business_id,@businesses,NO,tenant FK,"exactly one service/product; qty>0, snapshot immutable",tenant
+order_items,created_at,t,NO,server UTC,"exactly one service/product; qty>0, snapshot immutable",tenant
+order_items,version,i,NO,optimistic concurrency,"exactly one service/product; qty>0, snapshot immutable",tenant
+order_items,order_id,@orders,NO,FK orders,"exactly one service/product; qty>0, snapshot immutable",tenant
+order_items,line_no,i,NO,domain field,"exactly one service/product; qty>0, snapshot immutable",tenant
+order_items,kind,s,NO,domain field,"exactly one service/product; qty>0, snapshot immutable",tenant
+order_items,service_id,@services,YES,FK services,"exactly one service/product; qty>0, snapshot immutable",tenant
+order_items,product_id,@products,YES,FK products,"exactly one service/product; qty>0, snapshot immutable",tenant
+order_items,qty,q,NO,domain field,"exactly one service/product; qty>0, snapshot immutable",tenant
+order_items,billable_qty,q,NO,domain field,"exactly one service/product; qty>0, snapshot immutable",tenant
+order_items,unit_price,m,NO,domain field,"exactly one service/product; qty>0, snapshot immutable",tenant
+order_items,discount,m,NO,domain field,"exactly one service/product; qty>0, snapshot immutable",tenant
+order_items,tax,m,NO,domain field,"exactly one service/product; qty>0, snapshot immutable",tenant
+order_items,line_total,m,NO,domain field,"exactly one service/product; qty>0, snapshot immutable",tenant
+order_items,service_snapshot,j,NO,domain field,"exactly one service/product; qty>0, snapshot immutable",tenant
+order_items,stage_version_id,@service_stage_versions,YES,FK service_stage_versions,"exactly one service/product; qty>0, snapshot immutable",tenant
+order_items,perfume_id,@perfumes,YES,FK perfumes,"exactly one service/product; qty>0, snapshot immutable",tenant
+order_counters,id,u,NO,PK,lock sequence,tenant
+order_counters,business_id,@businesses,NO,tenant FK,lock sequence,tenant
+order_counters,created_at,t,NO,server UTC,lock sequence,tenant
+order_counters,version,i,NO,optimistic concurrency,lock sequence,tenant
+order_counters,outlet_id,@outlets,NO,FK outlets,lock sequence,tenant
+order_counters,counter_date,d,NO,domain field,lock sequence,tenant
+order_counters,last_number,i,NO,domain field,lock sequence,tenant
+order_status_history,id,u,NO,PK,append only,tenant
+order_status_history,business_id,@businesses,NO,tenant FK,append only,tenant
+order_status_history,created_at,t,NO,server UTC,append only,tenant
+order_status_history,version,i,NO,optimistic concurrency,append only,tenant
+order_status_history,order_id,@orders,NO,FK orders,append only,tenant
+order_status_history,from_status,s,YES,domain field,append only,tenant
+order_status_history,to_status,s,NO,domain field,append only,tenant
+order_status_history,actor_id,@profiles,YES,FK profiles,append only,tenant
+order_status_history,reason,s,YES,domain field,append only,tenant
+order_status_history,event_at,t,NO,domain field,append only,tenant
+order_adjustments,id,u,NO,PK,append only,tenant
+order_adjustments,business_id,@businesses,NO,tenant FK,append only,tenant
+order_adjustments,created_at,t,NO,server UTC,append only,tenant
+order_adjustments,version,i,NO,optimistic concurrency,append only,tenant
+order_adjustments,order_id,@orders,NO,FK orders,append only,tenant
+order_adjustments,amount_delta,z,NO,domain field,append only,tenant
+order_adjustments,reason,s,NO,domain field,append only,tenant
+order_adjustments,approval_id,@approval_requests,YES,FK approval_requests,append only,tenant
+order_adjustments,snapshot,j,NO,domain field,append only,tenant
+adjustment_lines,id,u,NO,PK,same parent order,tenant
+adjustment_lines,business_id,@businesses,NO,tenant FK,same parent order,tenant
+adjustment_lines,created_at,t,NO,server UTC,same parent order,tenant
+adjustment_lines,version,i,NO,optimistic concurrency,same parent order,tenant
+adjustment_lines,adjustment_id,@order_adjustments,NO,FK order_adjustments,same parent order,tenant
+adjustment_lines,item_id,@order_items,NO,FK order_items,same parent order,tenant
+adjustment_lines,before_value,j,NO,domain field,same parent order,tenant
+adjustment_lines,after_value,j,NO,domain field,same parent order,tenant
+adjustment_lines,amount_delta,z,NO,domain field,same parent order,tenant
+invoices,id,u,NO,PK,one invoice source; credits separate,tenant
+invoices,business_id,@businesses,NO,tenant FK,one invoice source; credits separate,tenant
+invoices,created_at,t,NO,server UTC,one invoice source; credits separate,tenant
+invoices,version,i,NO,optimistic concurrency,one invoice source; credits separate,tenant
+invoices,order_id,@orders,YES,FK orders,one invoice source; credits separate,tenant
+invoices,machine_session_id,@machine_sessions,YES,FK machine_sessions,one invoice source; credits separate,tenant
+invoices,customer_id,@customers,YES,FK customers,one invoice source; credits separate,tenant
+invoices,gross,m,NO,domain field,one invoice source; credits separate,tenant
+invoices,recognized_at,t,YES,domain field,one invoice source; credits separate,tenant
+invoices,due_date,d,YES,domain field,one invoice source; credits separate,tenant
+invoices,status,s,NO,domain field,one invoice source; credits separate,tenant
+invoices,debit_adjustment_total,m,NO,domain field,one invoice source; credits separate,tenant
+credit_notes,id,u,NO,PK,credit cap and posting lock,tenant
+credit_notes,business_id,@businesses,NO,tenant FK,credit cap and posting lock,tenant
+credit_notes,created_at,t,NO,server UTC,credit cap and posting lock,tenant
+credit_notes,version,i,NO,optimistic concurrency,credit cap and posting lock,tenant
+credit_notes,invoice_id,@invoices,NO,FK invoices,credit cap and posting lock,tenant
+credit_notes,amount,m,NO,domain field,credit cap and posting lock,tenant
+credit_notes,reason,s,NO,domain field,credit cap and posting lock,tenant
+credit_notes,approval_id,@approval_requests,YES,FK approval_requests,credit cap and posting lock,tenant
+credit_notes,event_key,u,NO,domain field,credit cap and posting lock,tenant
+credit_notes,issued_at,t,NO,domain field,credit cap and posting lock,tenant
+debit_notes,id,u,NO,PK,"positive adjustment event, no overwrite gross",tenant
+debit_notes,business_id,@businesses,NO,tenant FK,"positive adjustment event, no overwrite gross",tenant
+debit_notes,created_at,t,NO,server UTC,"positive adjustment event, no overwrite gross",tenant
+debit_notes,version,i,NO,optimistic concurrency,"positive adjustment event, no overwrite gross",tenant
+debit_notes,invoice_id,@invoices,NO,FK invoices,"positive adjustment event, no overwrite gross",tenant
+debit_notes,amount,m,NO,domain field,"positive adjustment event, no overwrite gross",tenant
+debit_notes,reason,s,NO,domain field,"positive adjustment event, no overwrite gross",tenant
+debit_notes,approval_id,@approval_requests,NO,FK approval_requests,"positive adjustment event, no overwrite gross",tenant
+debit_notes,event_key,u,NO,domain field,"positive adjustment event, no overwrite gross",tenant
+debit_notes,issued_at,t,NO,domain field,"positive adjustment event, no overwrite gross",tenant
+write_offs,id,u,NO,PK,not cash refund,tenant
+write_offs,business_id,@businesses,NO,tenant FK,not cash refund,tenant
+write_offs,created_at,t,NO,server UTC,not cash refund,tenant
+write_offs,version,i,NO,optimistic concurrency,not cash refund,tenant
+write_offs,invoice_id,@invoices,NO,FK invoices,not cash refund,tenant
+write_offs,amount,m,NO,domain field,not cash refund,tenant
+write_offs,reason,s,NO,domain field,not cash refund,tenant
+write_offs,approval_id,@approval_requests,NO,FK approval_requests,not cash refund,tenant
+write_offs,event_key,u,NO,domain field,not cash refund,tenant
+receivables,id,u,NO,PK,derived view/cache; no independent balance,tenant
+receivables,business_id,@businesses,NO,tenant FK,derived view/cache; no independent balance,tenant
+receivables,created_at,t,NO,server UTC,derived view/cache; no independent balance,tenant
+receivables,version,i,NO,optimistic concurrency,derived view/cache; no independent balance,tenant
+receivables,invoice_id,@invoices,NO,FK invoices,derived view/cache; no independent balance,tenant
+receivables,due_date,d,NO,domain field,derived view/cache; no independent balance,tenant
+receivables,status,s,NO,domain field,derived view/cache; no independent balance,tenant
+billing_batches,id,u,NO,PK,presentation only,tenant
+billing_batches,business_id,@businesses,NO,tenant FK,presentation only,tenant
+billing_batches,created_at,t,NO,server UTC,presentation only,tenant
+billing_batches,version,i,NO,optimistic concurrency,presentation only,tenant
+billing_batches,customer_id,@customers,NO,FK customers,presentation only,tenant
+billing_batches,number,s,NO,domain field,presentation only,tenant
+billing_batches,due_date,d,NO,domain field,presentation only,tenant
+billing_batches,status,s,NO,domain field,presentation only,tenant
+billing_batch_items,id,u,NO,PK,same customer,tenant
+billing_batch_items,business_id,@businesses,NO,tenant FK,same customer,tenant
+billing_batch_items,created_at,t,NO,server UTC,same customer,tenant
+billing_batch_items,version,i,NO,optimistic concurrency,same customer,tenant
+billing_batch_items,batch_id,@billing_batches,NO,FK billing_batches,same customer,tenant
+billing_batch_items,invoice_id,@invoices,NO,FK invoices,same customer,tenant
+payment_methods,id,u,NO,PK,type CASH/BANK/QRIS/EDC/WALLET/COD,tenant
+payment_methods,business_id,@businesses,NO,tenant FK,type CASH/BANK/QRIS/EDC/WALLET/COD,tenant
+payment_methods,created_at,t,NO,server UTC,type CASH/BANK/QRIS/EDC/WALLET/COD,tenant
+payment_methods,version,i,NO,optimistic concurrency,type CASH/BANK/QRIS/EDC/WALLET/COD,tenant
+payment_methods,name,s,NO,domain field,type CASH/BANK/QRIS/EDC/WALLET/COD,tenant
+payment_methods,type,s,NO,domain field,type CASH/BANK/QRIS/EDC/WALLET/COD,tenant
+payment_methods,active,b,NO,domain field,type CASH/BANK/QRIS/EDC/WALLET/COD,tenant
+payment_method_versions,id,u,NO,PK,account type whitelist,tenant
+payment_method_versions,business_id,@businesses,NO,tenant FK,account type whitelist,tenant
+payment_method_versions,created_at,t,NO,server UTC,account type whitelist,tenant
+payment_method_versions,version,i,NO,optimistic concurrency,account type whitelist,tenant
+payment_method_versions,method_id,@payment_methods,NO,FK payment_methods,account type whitelist,tenant
+payment_method_versions,account_id,@accounts,NO,FK accounts,account type whitelist,tenant
+payment_method_versions,effective_at,t,NO,domain field,account type whitelist,tenant
+payments,id,u,NO,PK,cash applied and change exact; captured immutable,tenant
+payments,business_id,@businesses,NO,tenant FK,cash applied and change exact; captured immutable,tenant
+payments,created_at,t,NO,server UTC,cash applied and change exact; captured immutable,tenant
+payments,version,i,NO,optimistic concurrency,cash applied and change exact; captured immutable,tenant
+payments,method_version_id,@payment_method_versions,NO,FK payment_method_versions,cash applied and change exact; captured immutable,tenant
+payments,client_payment_id,u,NO,domain field,cash applied and change exact; captured immutable,tenant
+payments,merchant_id,@merchant_accounts,YES,FK merchant_accounts,cash applied and change exact; captured immutable,tenant
+payments,provider_ref,s,YES,domain field,cash applied and change exact; captured immutable,tenant
+payments,amount,m,NO,domain field,cash applied and change exact; captured immutable,tenant
+payments,tendered,m,YES,domain field,cash applied and change exact; captured immutable,tenant
+payments,change,m,YES,domain field,cash applied and change exact; captured immutable,tenant
+payments,status,s,NO,domain field,cash applied and change exact; captured immutable,tenant
+payments,cash_session_id,@cash_sessions,YES,FK cash_sessions,cash applied and change exact; captured immutable,tenant
+payments,captured_at,t,YES,domain field,cash applied and change exact; captured immutable,tenant
+payments,event_key,u,NO,domain field,cash applied and change exact; captured immutable,tenant
+payment_allocations,id,u,NO,PK,positive; lock payment+invoice; reversal events,tenant
+payment_allocations,business_id,@businesses,NO,tenant FK,positive; lock payment+invoice; reversal events,tenant
+payment_allocations,created_at,t,NO,server UTC,positive; lock payment+invoice; reversal events,tenant
+payment_allocations,version,i,NO,optimistic concurrency,positive; lock payment+invoice; reversal events,tenant
+payment_allocations,payment_id,@payments,NO,FK payments,positive; lock payment+invoice; reversal events,tenant
+payment_allocations,invoice_id,@invoices,NO,FK invoices,positive; lock payment+invoice; reversal events,tenant
+payment_allocations,amount,m,NO,domain field,positive; lock payment+invoice; reversal events,tenant
+payment_allocations,event_key,u,NO,domain field,positive; lock payment+invoice; reversal events,tenant
+payment_allocations,customer_id,@customers,YES,FK customers,positive; lock payment+invoice; reversal events,tenant
+payment_allocation_reversals,id,u,NO,PK,exactly one reason; cap original allocation; credit reversal moves excess to liability before refund,tenant
+payment_allocation_reversals,business_id,@businesses,NO,tenant FK,exactly one reason; cap original allocation; credit reversal moves excess to liability before refund,tenant
+payment_allocation_reversals,created_at,t,NO,server UTC,exactly one reason; cap original allocation; credit reversal moves excess to liability before refund,tenant
+payment_allocation_reversals,version,i,NO,optimistic concurrency,exactly one reason; cap original allocation; credit reversal moves excess to liability before refund,tenant
+payment_allocation_reversals,allocation_id,@payment_allocations,NO,FK payment_allocations,exactly one reason; cap original allocation; credit reversal moves excess to liability before refund,tenant
+payment_allocation_reversals,refund_id,@refunds,YES,FK refunds,exactly one reason; cap original allocation; credit reversal moves excess to liability before refund,tenant
+payment_allocation_reversals,credit_note_id,@credit_notes,YES,FK credit_notes,exactly one reason; cap original allocation; credit reversal moves excess to liability before refund,tenant
+payment_allocation_reversals,amount,m,NO,domain field,exactly one reason; cap original allocation; credit reversal moves excess to liability before refund,tenant
+payment_allocation_reversals,event_key,u,NO,domain field,exactly one reason; cap original allocation; credit reversal moves excess to liability before refund,tenant
+payment_intents,id,u,NO,PK,late verified capture allowed; do not trust client,tenant
+payment_intents,business_id,@businesses,NO,tenant FK,late verified capture allowed; do not trust client,tenant
+payment_intents,created_at,t,NO,server UTC,late verified capture allowed; do not trust client,tenant
+payment_intents,version,i,NO,optimistic concurrency,late verified capture allowed; do not trust client,tenant
+payment_intents,invoice_id,@invoices,NO,FK invoices,late verified capture allowed; do not trust client,tenant
+payment_intents,method_id,@payment_methods,NO,FK payment_methods,late verified capture allowed; do not trust client,tenant
+payment_intents,merchant_id,@merchant_accounts,NO,FK merchant_accounts,late verified capture allowed; do not trust client,tenant
+payment_intents,external_id,s,YES,domain field,late verified capture allowed; do not trust client,tenant
+payment_intents,client_id,u,NO,domain field,late verified capture allowed; do not trust client,tenant
+payment_intents,amount,m,NO,domain field,late verified capture allowed; do not trust client,tenant
+payment_intents,status,s,NO,domain field,late verified capture allowed; do not trust client,tenant
+payment_intents,expires_at,t,NO,domain field,late verified capture allowed; do not trust client,tenant
+refund_obligations,id,u,NO,PK,unallocated overpay/credit liability,tenant
+refund_obligations,business_id,@businesses,NO,tenant FK,unallocated overpay/credit liability,tenant
+refund_obligations,created_at,t,NO,server UTC,unallocated overpay/credit liability,tenant
+refund_obligations,version,i,NO,optimistic concurrency,unallocated overpay/credit liability,tenant
+refund_obligations,invoice_id,@invoices,YES,FK invoices,unallocated overpay/credit liability,tenant
+refund_obligations,payment_id,@payments,NO,FK payments,unallocated overpay/credit liability,tenant
+refund_obligations,credit_note_id,@credit_notes,YES,FK credit_notes,unallocated overpay/credit liability,tenant
+refund_obligations,amount,m,NO,domain field,unallocated overpay/credit liability,tenant
+refund_obligations,status,s,NO,domain field,unallocated overpay/credit liability,tenant
+refund_obligations,reason,s,NO,domain field,unallocated overpay/credit liability,tenant
+refund_obligations,event_key,u,NO,domain field,unallocated overpay/credit liability,tenant
+refunds,id,u,NO,PK,reserved cap includes processing and confirmed,tenant
+refunds,business_id,@businesses,NO,tenant FK,reserved cap includes processing and confirmed,tenant
+refunds,created_at,t,NO,server UTC,reserved cap includes processing and confirmed,tenant
+refunds,version,i,NO,optimistic concurrency,reserved cap includes processing and confirmed,tenant
+refunds,payment_id,@payments,NO,FK payments,reserved cap includes processing and confirmed,tenant
+refunds,obligation_id,@refund_obligations,YES,FK refund_obligations,reserved cap includes processing and confirmed,tenant
+refunds,credit_note_id,@credit_notes,YES,FK credit_notes,reserved cap includes processing and confirmed,tenant
+refunds,client_id,u,NO,domain field,reserved cap includes processing and confirmed,tenant
+refunds,amount,m,NO,domain field,reserved cap includes processing and confirmed,tenant
+refunds,kind,s,NO,domain field,reserved cap includes processing and confirmed,tenant
+refunds,status,s,NO,domain field,reserved cap includes processing and confirmed,tenant
+refunds,reason,s,NO,domain field,reserved cap includes processing and confirmed,tenant
+refunds,approval_id,@approval_requests,NO,FK approval_requests,reserved cap includes processing and confirmed,tenant
+refunds,provider_ref,s,YES,domain field,reserved cap includes processing and confirmed,tenant
+refunds,cash_session_id,@cash_sessions,YES,FK cash_sessions,reserved cap includes processing and confirmed,tenant
+memberships,id,u,NO,PK,master,tenant
+memberships,business_id,@businesses,NO,tenant FK,master,tenant
+memberships,created_at,t,NO,server UTC,master,tenant
+memberships,version,i,NO,optimistic concurrency,master,tenant
+memberships,name,s,NO,domain field,master,tenant
+memberships,active,b,NO,domain field,master,tenant
+membership_versions,id,u,NO,PK,immutable,tenant
+membership_versions,business_id,@businesses,NO,tenant FK,immutable,tenant
+membership_versions,created_at,t,NO,server UTC,immutable,tenant
+membership_versions,version,i,NO,optimistic concurrency,immutable,tenant
+membership_versions,membership_id,@memberships,NO,FK memberships,immutable,tenant
+membership_versions,price,m,NO,domain field,immutable,tenant
+membership_versions,duration_days,i,NO,domain field,immutable,tenant
+membership_versions,discount_bp,i,NO,domain field,immutable,tenant
+membership_versions,effective_at,t,NO,domain field,immutable,tenant
+customer_memberships,id,u,NO,PK,no effective overlap for same package,tenant
+customer_memberships,business_id,@businesses,NO,tenant FK,no effective overlap for same package,tenant
+customer_memberships,created_at,t,NO,server UTC,no effective overlap for same package,tenant
+customer_memberships,version,i,NO,optimistic concurrency,no effective overlap for same package,tenant
+customer_memberships,customer_id,@customers,NO,FK customers,no effective overlap for same package,tenant
+customer_memberships,membership_version_id,@membership_versions,NO,FK membership_versions,no effective overlap for same package,tenant
+customer_memberships,payment_id,@payments,NO,FK payments,no effective overlap for same package,tenant
+customer_memberships,starts_at,t,NO,domain field,no effective overlap for same package,tenant
+customer_memberships,ends_at,t,NO,domain field,no effective overlap for same package,tenant
+customer_memberships,status,s,NO,domain field,no effective overlap for same package,tenant
+wallets,id,u,NO,PK,lock on spend,tenant
+wallets,business_id,@businesses,NO,tenant FK,lock on spend,tenant
+wallets,created_at,t,NO,server UTC,lock on spend,tenant
+wallets,version,i,NO,optimistic concurrency,lock on spend,tenant
+wallets,customer_id,@customers,NO,FK customers,lock on spend,tenant
+wallets,status,s,NO,domain field,lock on spend,tenant
+wallet_lots,id,u,NO,PK,PAID/BONUS; paid nonexpiring default,tenant
+wallet_lots,business_id,@businesses,NO,tenant FK,PAID/BONUS; paid nonexpiring default,tenant
+wallet_lots,created_at,t,NO,server UTC,PAID/BONUS; paid nonexpiring default,tenant
+wallet_lots,version,i,NO,optimistic concurrency,PAID/BONUS; paid nonexpiring default,tenant
+wallet_lots,wallet_id,@wallets,NO,FK wallets,PAID/BONUS; paid nonexpiring default,tenant
+wallet_lots,source_payment_id,@payments,YES,FK payments,PAID/BONUS; paid nonexpiring default,tenant
+wallet_lots,kind,s,NO,domain field,PAID/BONUS; paid nonexpiring default,tenant
+wallet_lots,original_amount,m,NO,domain field,PAID/BONUS; paid nonexpiring default,tenant
+wallet_lots,expires_at,t,YES,domain field,PAID/BONUS; paid nonexpiring default,tenant
+wallet_lots,source_event_key,u,NO,domain field,PAID/BONUS; paid nonexpiring default,tenant
+wallet_transactions,id,u,NO,PK,append ledger,tenant
+wallet_transactions,business_id,@businesses,NO,tenant FK,append ledger,tenant
+wallet_transactions,created_at,t,NO,server UTC,append ledger,tenant
+wallet_transactions,version,i,NO,optimistic concurrency,append ledger,tenant
+wallet_transactions,wallet_id,@wallets,NO,FK wallets,append ledger,tenant
+wallet_transactions,delta,z,NO,domain field,append ledger,tenant
+wallet_transactions,type,s,NO,domain field,append ledger,tenant
+wallet_transactions,event_key,u,NO,domain field,append ledger,tenant
+wallet_transactions,source_payment_id,@payments,YES,FK payments,append ledger,tenant
+wallet_transactions,order_id,@orders,YES,FK orders,append ledger,tenant
+wallet_allocations,id,u,NO,PK,sum cap,tenant
+wallet_allocations,business_id,@businesses,NO,tenant FK,sum cap,tenant
+wallet_allocations,created_at,t,NO,server UTC,sum cap,tenant
+wallet_allocations,version,i,NO,optimistic concurrency,sum cap,tenant
+wallet_allocations,lot_id,@wallet_lots,NO,FK wallet_lots,sum cap,tenant
+wallet_allocations,transaction_id,@wallet_transactions,NO,FK wallet_transactions,sum cap,tenant
+wallet_allocations,amount,m,NO,domain field,sum cap,tenant
+wallet_reservations,id,u,NO,PK,reserve withdrawal,tenant
+wallet_reservations,business_id,@businesses,NO,tenant FK,reserve withdrawal,tenant
+wallet_reservations,created_at,t,NO,server UTC,reserve withdrawal,tenant
+wallet_reservations,version,i,NO,optimistic concurrency,reserve withdrawal,tenant
+wallet_reservations,wallet_id,@wallets,NO,FK wallets,reserve withdrawal,tenant
+wallet_reservations,amount,m,NO,domain field,reserve withdrawal,tenant
+wallet_reservations,status,s,NO,domain field,reserve withdrawal,tenant
+wallet_reservations,client_id,u,NO,domain field,reserve withdrawal,tenant
+wallet_reservations,approval_id,@approval_requests,NO,FK approval_requests,reserve withdrawal,tenant
+deposit_packages,id,u,NO,PK,paid liability; bonus nonwithdrawable,tenant
+deposit_packages,business_id,@businesses,NO,tenant FK,paid liability; bonus nonwithdrawable,tenant
+deposit_packages,created_at,t,NO,server UTC,paid liability; bonus nonwithdrawable,tenant
+deposit_packages,version,i,NO,optimistic concurrency,paid liability; bonus nonwithdrawable,tenant
+deposit_packages,name,s,NO,domain field,paid liability; bonus nonwithdrawable,tenant
+deposit_packages,paid_amount,m,NO,domain field,paid liability; bonus nonwithdrawable,tenant
+deposit_packages,bonus_amount,m,NO,domain field,paid liability; bonus nonwithdrawable,tenant
+deposit_packages,bonus_expiry_days,i,NO,domain field,paid liability; bonus nonwithdrawable,tenant
+deposit_packages,active,b,NO,domain field,paid liability; bonus nonwithdrawable,tenant
+production_tasks,id,u,NO,PK,atomic claim; predecessor gate,tenant
+production_tasks,business_id,@businesses,NO,tenant FK,atomic claim; predecessor gate,tenant
+production_tasks,created_at,t,NO,server UTC,atomic claim; predecessor gate,tenant
+production_tasks,version,i,NO,optimistic concurrency,atomic claim; predecessor gate,tenant
+production_tasks,order_item_id,@order_items,NO,FK order_items,atomic claim; predecessor gate,tenant
+production_tasks,workshop_id,@outlets,NO,FK outlets,atomic claim; predecessor gate,tenant
+production_tasks,stage,s,NO,domain field,atomic claim; predecessor gate,tenant
+production_tasks,seq,i,NO,domain field,atomic claim; predecessor gate,tenant
+production_tasks,attempt,i,NO,domain field,atomic claim; predecessor gate,tenant
+production_tasks,assigned_employee_id,@employees,YES,FK employees,atomic claim; predecessor gate,tenant
+production_tasks,status,s,NO,domain field,atomic claim; predecessor gate,tenant
+production_tasks,priority,i,NO,domain field,atomic claim; predecessor gate,tenant
+production_tasks,started_at,t,YES,domain field,atomic claim; predecessor gate,tenant
+production_tasks,completed_at,t,YES,domain field,atomic claim; predecessor gate,tenant
+production_logs,id,u,NO,PK,append only,tenant
+production_logs,business_id,@businesses,NO,tenant FK,append only,tenant
+production_logs,created_at,t,NO,server UTC,append only,tenant
+production_logs,version,i,NO,optimistic concurrency,append only,tenant
+production_logs,task_id,@production_tasks,NO,FK production_tasks,append only,tenant
+production_logs,event,s,NO,domain field,append only,tenant
+production_logs,actor_id,@profiles,NO,FK profiles,append only,tenant
+production_logs,detail,j,NO,domain field,append only,tenant
+production_logs,event_at,t,NO,domain field,append only,tenant
+production_logs,event_key,u,NO,domain field,append only,tenant
+task_intervals,id,u,NO,PK,one running interval per task,tenant
+task_intervals,business_id,@businesses,NO,tenant FK,one running interval per task,tenant
+task_intervals,created_at,t,NO,server UTC,one running interval per task,tenant
+task_intervals,version,i,NO,optimistic concurrency,one running interval per task,tenant
+task_intervals,task_id,@production_tasks,NO,FK production_tasks,one running interval per task,tenant
+task_intervals,started_at,t,NO,domain field,one running interval per task,tenant
+task_intervals,ended_at,t,YES,domain field,one running interval per task,tenant
+production_measurements,id,u,NO,PK,no bill price mutation,tenant
+production_measurements,business_id,@businesses,NO,tenant FK,no bill price mutation,tenant
+production_measurements,created_at,t,NO,server UTC,no bill price mutation,tenant
+production_measurements,version,i,NO,optimistic concurrency,no bill price mutation,tenant
+production_measurements,task_id,@production_tasks,NO,FK production_tasks,no bill price mutation,tenant
+production_measurements,measured_qty,q,NO,domain field,no bill price mutation,tenant
+production_measurements,unit,s,NO,domain field,no bill price mutation,tenant
+production_measurements,event_at,t,NO,domain field,no bill price mutation,tenant
+qc_results,id,u,NO,PK,PASS mandatory checks,tenant
+qc_results,business_id,@businesses,NO,tenant FK,PASS mandatory checks,tenant
+qc_results,created_at,t,NO,server UTC,PASS mandatory checks,tenant
+qc_results,version,i,NO,optimistic concurrency,PASS mandatory checks,tenant
+qc_results,task_id,@production_tasks,NO,FK production_tasks,PASS mandatory checks,tenant
+qc_results,result,s,NO,domain field,PASS mandatory checks,tenant
+qc_results,reason,s,YES,domain field,PASS mandatory checks,tenant
+qc_results,checklist_snapshot,j,NO,domain field,PASS mandatory checks,tenant
+qc_results,event_key,u,NO,domain field,PASS mandatory checks,tenant
+qc_check_results,id,u,NO,PK,snapshot criteria,tenant
+qc_check_results,business_id,@businesses,NO,tenant FK,snapshot criteria,tenant
+qc_check_results,created_at,t,NO,server UTC,snapshot criteria,tenant
+qc_check_results,version,i,NO,optimistic concurrency,snapshot criteria,tenant
+qc_check_results,qc_id,@qc_results,NO,FK qc_results,snapshot criteria,tenant
+qc_check_results,check_code,s,NO,domain field,snapshot criteria,tenant
+qc_check_results,passed,b,NO,domain field,snapshot criteria,tenant
+qc_check_results,notes,s,YES,domain field,snapshot criteria,tenant
+qc_check_results,file_id,@files,YES,FK files,snapshot criteria,tenant
+packages,id,u,NO,PK,kind INTAKE/FINAL; transit location null,tenant
+packages,business_id,@businesses,NO,tenant FK,kind INTAKE/FINAL; transit location null,tenant
+packages,created_at,t,NO,server UTC,kind INTAKE/FINAL; transit location null,tenant
+packages,version,i,NO,optimistic concurrency,kind INTAKE/FINAL; transit location null,tenant
+packages,order_id,@orders,NO,FK orders,kind INTAKE/FINAL; transit location null,tenant
+packages,code,s,NO,domain field,kind INTAKE/FINAL; transit location null,tenant
+packages,kind,s,NO,domain field,kind INTAKE/FINAL; transit location null,tenant
+packages,current_outlet_id,@outlets,YES,FK outlets,kind INTAKE/FINAL; transit location null,tenant
+packages,current_courier_id,@employees,YES,FK employees,kind INTAKE/FINAL; transit location null,tenant
+packages,rack_id,@racks,YES,FK racks,kind INTAKE/FINAL; transit location null,tenant
+packages,status,s,NO,domain field,kind INTAKE/FINAL; transit location null,tenant
+package_items,id,u,NO,PK,same order; sum by active kind equals qty,tenant
+package_items,business_id,@businesses,NO,tenant FK,same order; sum by active kind equals qty,tenant
+package_items,created_at,t,NO,server UTC,same order; sum by active kind equals qty,tenant
+package_items,version,i,NO,optimistic concurrency,same order; sum by active kind equals qty,tenant
+package_items,package_id,@packages,NO,FK packages,same order; sum by active kind equals qty,tenant
+package_items,order_item_id,@order_items,NO,FK order_items,same order; sum by active kind equals qty,tenant
+package_items,qty,q,NO,domain field,same order; sum by active kind equals qty,tenant
+package_lineage,id,u,NO,PK,no cycle,tenant
+package_lineage,business_id,@businesses,NO,tenant FK,no cycle,tenant
+package_lineage,created_at,t,NO,server UTC,no cycle,tenant
+package_lineage,version,i,NO,optimistic concurrency,no cycle,tenant
+package_lineage,parent_package_id,@packages,NO,FK packages,no cycle,tenant
+package_lineage,child_package_id,@packages,NO,FK packages,no cycle,tenant
+custody_events,id,u,NO,PK,append; physical truth,tenant
+custody_events,business_id,@businesses,NO,tenant FK,append; physical truth,tenant
+custody_events,created_at,t,NO,server UTC,append; physical truth,tenant
+custody_events,version,i,NO,optimistic concurrency,append; physical truth,tenant
+custody_events,package_id,@packages,NO,FK packages,append; physical truth,tenant
+custody_events,from_outlet_id,@outlets,YES,FK outlets,append; physical truth,tenant
+custody_events,to_outlet_id,@outlets,YES,FK outlets,append; physical truth,tenant
+custody_events,from_courier_id,@employees,YES,FK employees,append; physical truth,tenant
+custody_events,to_courier_id,@employees,YES,FK employees,append; physical truth,tenant
+custody_events,event,s,NO,domain field,append; physical truth,tenant
+custody_events,event_key,u,NO,domain field,append; physical truth,tenant
+custody_events,event_at,t,NO,domain field,append; physical truth,tenant
+handovers,id,u,NO,PK,full handover once MVP,tenant
+handovers,business_id,@businesses,NO,tenant FK,full handover once MVP,tenant
+handovers,created_at,t,NO,server UTC,full handover once MVP,tenant
+handovers,version,i,NO,optimistic concurrency,full handover once MVP,tenant
+handovers,order_id,@orders,NO,FK orders,full handover once MVP,tenant
+handovers,recipient_name,s,NO,domain field,full handover once MVP,tenant
+handovers,proof_file_id,@files,YES,FK files,full handover once MVP,tenant
+handovers,approval_id,@approval_requests,YES,FK approval_requests,full handover once MVP,tenant
+handovers,handover_at,t,NO,domain field,full handover once MVP,tenant
+handovers,event_key,u,NO,domain field,full handover once MVP,tenant
+handover_items,id,u,NO,PK,only final release packages,tenant
+handover_items,business_id,@businesses,NO,tenant FK,only final release packages,tenant
+handover_items,created_at,t,NO,server UTC,only final release packages,tenant
+handover_items,version,i,NO,optimistic concurrency,only final release packages,tenant
+handover_items,handover_id,@handovers,NO,FK handovers,only final release packages,tenant
+handover_items,package_id,@packages,NO,FK packages,only final release packages,tenant
+incidents,id,u,NO,PK,blocking custody incident,tenant
+incidents,business_id,@businesses,NO,tenant FK,blocking custody incident,tenant
+incidents,created_at,t,NO,server UTC,blocking custody incident,tenant
+incidents,version,i,NO,optimistic concurrency,blocking custody incident,tenant
+incidents,order_id,@orders,NO,FK orders,blocking custody incident,tenant
+incidents,package_id,@packages,YES,FK packages,blocking custody incident,tenant
+incidents,type,s,NO,domain field,blocking custody incident,tenant
+incidents,description,s,NO,domain field,blocking custody incident,tenant
+incidents,status,s,NO,domain field,blocking custody incident,tenant
+incidents,evidence_file_id,@files,YES,FK files,blocking custody incident,tenant
+incident_resolutions,id,u,NO,PK,financial references,tenant
+incident_resolutions,business_id,@businesses,NO,tenant FK,financial references,tenant
+incident_resolutions,created_at,t,NO,server UTC,financial references,tenant
+incident_resolutions,version,i,NO,optimistic concurrency,financial references,tenant
+incident_resolutions,incident_id,@incidents,NO,FK incidents,financial references,tenant
+incident_resolutions,credit_note_id,@credit_notes,YES,FK credit_notes,financial references,tenant
+incident_resolutions,refund_obligation_id,@refund_obligations,YES,FK refund_obligations,financial references,tenant
+incident_resolutions,expense_id,@expenses,YES,FK expenses,financial references,tenant
+incident_resolutions,approval_id,@approval_requests,NO,FK approval_requests,financial references,tenant
+incident_resolutions,disposition,s,NO,domain field,financial references,tenant
+shipments,id,u,NO,PK,origin != destination,tenant
+shipments,business_id,@businesses,NO,tenant FK,origin != destination,tenant
+shipments,created_at,t,NO,server UTC,origin != destination,tenant
+shipments,version,i,NO,optimistic concurrency,origin != destination,tenant
+shipments,origin_id,@outlets,NO,FK outlets,origin != destination,tenant
+shipments,destination_id,@outlets,NO,FK outlets,origin != destination,tenant
+shipments,courier_id,@employees,YES,FK employees,origin != destination,tenant
+shipments,status,s,NO,domain field,origin != destination,tenant
+shipment_items,id,u,NO,PK,one active per package,tenant
+shipment_items,business_id,@businesses,NO,tenant FK,one active per package,tenant
+shipment_items,created_at,t,NO,server UTC,one active per package,tenant
+shipment_items,version,i,NO,optimistic concurrency,one active per package,tenant
+shipment_items,shipment_id,@shipments,NO,FK shipments,one active per package,tenant
+shipment_items,package_id,@packages,NO,FK packages,one active per package,tenant
+shipment_items,status,s,NO,domain field,one active per package,tenant
+shipment_items,received_at,t,YES,domain field,one active per package,tenant
+deliveries,id,u,NO,PK,assignment scope,tenant
+deliveries,business_id,@businesses,NO,tenant FK,assignment scope,tenant
+deliveries,created_at,t,NO,server UTC,assignment scope,tenant
+deliveries,version,i,NO,optimistic concurrency,assignment scope,tenant
+deliveries,order_id,@orders,YES,FK orders,assignment scope,tenant
+deliveries,customer_id,@customers,NO,FK customers,assignment scope,tenant
+deliveries,courier_id,@employees,YES,FK employees,assignment scope,tenant
+deliveries,type,s,NO,domain field,assignment scope,tenant
+deliveries,fee,m,NO,domain field,assignment scope,tenant
+deliveries,status,s,NO,domain field,assignment scope,tenant
+delivery_slots,id,u,NO,PK,lock reservation,tenant
+delivery_slots,business_id,@businesses,NO,tenant FK,lock reservation,tenant
+delivery_slots,created_at,t,NO,server UTC,lock reservation,tenant
+delivery_slots,version,i,NO,optimistic concurrency,lock reservation,tenant
+delivery_slots,outlet_id,@outlets,NO,FK outlets,lock reservation,tenant
+delivery_slots,starts_at,t,NO,domain field,lock reservation,tenant
+delivery_slots,ends_at,t,NO,domain field,lock reservation,tenant
+delivery_slots,capacity,i,NO,domain field,lock reservation,tenant
+delivery_legs,id,u,NO,PK,pickup/dropoff,tenant
+delivery_legs,business_id,@businesses,NO,tenant FK,pickup/dropoff,tenant
+delivery_legs,created_at,t,NO,server UTC,pickup/dropoff,tenant
+delivery_legs,version,i,NO,optimistic concurrency,pickup/dropoff,tenant
+delivery_legs,delivery_id,@deliveries,NO,FK deliveries,pickup/dropoff,tenant
+delivery_legs,slot_id,@delivery_slots,NO,FK delivery_slots,pickup/dropoff,tenant
+delivery_legs,type,s,NO,domain field,pickup/dropoff,tenant
+delivery_legs,address_snapshot,s,NO,domain field,pickup/dropoff,tenant
+delivery_legs,status,s,NO,domain field,pickup/dropoff,tenant
+delivery_events,id,u,NO,PK,append,tenant
+delivery_events,business_id,@businesses,NO,tenant FK,append,tenant
+delivery_events,created_at,t,NO,server UTC,append,tenant
+delivery_events,version,i,NO,optimistic concurrency,append,tenant
+delivery_events,delivery_id,@deliveries,NO,FK deliveries,append,tenant
+delivery_events,event,s,NO,domain field,append,tenant
+delivery_events,actor_id,@profiles,NO,FK profiles,append,tenant
+delivery_events,event_at,t,NO,domain field,append,tenant
+delivery_events,proof_file_id,@files,YES,FK files,append,tenant
+delivery_events,reason,s,YES,domain field,append,tenant
+delivery_events,event_key,u,NO,domain field,append,tenant
+cod_collections,id,u,NO,PK,driver cash asset,tenant
+cod_collections,business_id,@businesses,NO,tenant FK,driver cash asset,tenant
+cod_collections,created_at,t,NO,server UTC,driver cash asset,tenant
+cod_collections,version,i,NO,optimistic concurrency,driver cash asset,tenant
+cod_collections,delivery_id,@deliveries,NO,FK deliveries,driver cash asset,tenant
+cod_collections,payment_id,@payments,NO,FK payments,driver cash asset,tenant
+cod_collections,courier_id,@employees,NO,FK employees,driver cash asset,tenant
+cod_collections,amount,m,NO,domain field,driver cash asset,tenant
+cod_collections,client_id,u,NO,domain field,driver cash asset,tenant
+cod_remittances,id,u,NO,PK,verify receiver,tenant
+cod_remittances,business_id,@businesses,NO,tenant FK,verify receiver,tenant
+cod_remittances,created_at,t,NO,server UTC,verify receiver,tenant
+cod_remittances,version,i,NO,optimistic concurrency,verify receiver,tenant
+cod_remittances,courier_id,@employees,NO,FK employees,verify receiver,tenant
+cod_remittances,receive_account_id,@accounts,NO,FK accounts,verify receiver,tenant
+cod_remittances,amount,m,NO,domain field,verify receiver,tenant
+cod_remittances,status,s,NO,domain field,verify receiver,tenant
+cod_remittances,client_id,u,NO,domain field,verify receiver,tenant
+cod_remittance_items,id,u,NO,PK,cumulative cap,tenant
+cod_remittance_items,business_id,@businesses,NO,tenant FK,cumulative cap,tenant
+cod_remittance_items,created_at,t,NO,server UTC,cumulative cap,tenant
+cod_remittance_items,version,i,NO,optimistic concurrency,cumulative cap,tenant
+cod_remittance_items,remittance_id,@cod_remittances,NO,FK cod_remittances,cumulative cap,tenant
+cod_remittance_items,collection_id,@cod_collections,NO,FK cod_collections,cumulative cap,tenant
+cod_remittance_items,amount,m,NO,domain field,cumulative cap,tenant
+accounts,id,u,NO,PK,type ASSET/LIABILITY/EQUITY/REVENUE/EXPENSE with subtype metadata,tenant
+accounts,business_id,@businesses,NO,tenant FK,type ASSET/LIABILITY/EQUITY/REVENUE/EXPENSE with subtype metadata,tenant
+accounts,created_at,t,NO,server UTC,type ASSET/LIABILITY/EQUITY/REVENUE/EXPENSE with subtype metadata,tenant
+accounts,version,i,NO,optimistic concurrency,type ASSET/LIABILITY/EQUITY/REVENUE/EXPENSE with subtype metadata,tenant
+accounts,code,s,NO,domain field,type ASSET/LIABILITY/EQUITY/REVENUE/EXPENSE with subtype metadata,tenant
+accounts,name,s,NO,domain field,type ASSET/LIABILITY/EQUITY/REVENUE/EXPENSE with subtype metadata,tenant
+accounts,type,s,NO,domain field,type ASSET/LIABILITY/EQUITY/REVENUE/EXPENSE with subtype metadata,tenant
+accounts,outlet_id,@outlets,YES,FK outlets,type ASSET/LIABILITY/EQUITY/REVENUE/EXPENSE with subtype metadata,tenant
+accounts,active,b,NO,domain field,type ASSET/LIABILITY/EQUITY/REVENUE/EXPENSE with subtype metadata,tenant
+accounts,subtype,s,NO,domain field,type ASSET/LIABILITY/EQUITY/REVENUE/EXPENSE with subtype metadata,tenant
+accounting_periods,id,u,NO,PK,nonoverlap; CLOSED immutable except authorized reopen,tenant
+accounting_periods,business_id,@businesses,NO,tenant FK,nonoverlap; CLOSED immutable except authorized reopen,tenant
+accounting_periods,created_at,t,NO,server UTC,nonoverlap; CLOSED immutable except authorized reopen,tenant
+accounting_periods,version,i,NO,optimistic concurrency,nonoverlap; CLOSED immutable except authorized reopen,tenant
+accounting_periods,start_date,d,NO,domain field,nonoverlap; CLOSED immutable except authorized reopen,tenant
+accounting_periods,end_date,d,NO,domain field,nonoverlap; CLOSED immutable except authorized reopen,tenant
+accounting_periods,status,s,NO,domain field,nonoverlap; CLOSED immutable except authorized reopen,tenant
+period_closures,id,u,NO,PK,append,tenant
+period_closures,business_id,@businesses,NO,tenant FK,append,tenant
+period_closures,created_at,t,NO,server UTC,append,tenant
+period_closures,version,i,NO,optimistic concurrency,append,tenant
+period_closures,period_id,@accounting_periods,NO,FK accounting_periods,append,tenant
+period_closures,revision,i,NO,domain field,append,tenant
+period_closures,snapshot_hash,s,NO,domain field,append,tenant
+period_closures,approval_id,@approval_requests,NO,FK approval_requests,append,tenant
+period_closures,closed_at,t,NO,domain field,append,tenant
+journal_entries,id,u,NO,PK,posted immutable and balanced,tenant
+journal_entries,business_id,@businesses,NO,tenant FK,posted immutable and balanced,tenant
+journal_entries,created_at,t,NO,server UTC,posted immutable and balanced,tenant
+journal_entries,version,i,NO,optimistic concurrency,posted immutable and balanced,tenant
+journal_entries,period_id,@accounting_periods,NO,FK accounting_periods,posted immutable and balanced,tenant
+journal_entries,entry_no,s,NO,domain field,posted immutable and balanced,tenant
+journal_entries,posting_date,d,NO,domain field,posted immutable and balanced,tenant
+journal_entries,event_at,t,NO,domain field,posted immutable and balanced,tenant
+journal_entries,source_event_key,u,NO,domain field,posted immutable and balanced,tenant
+journal_entries,status,s,NO,domain field,posted immutable and balanced,tenant
+journal_entries,reversal_of,@journal_entries,YES,FK journal_entries,posted immutable and balanced,tenant
+journal_entries,memo,s,NO,domain field,posted immutable and balanced,tenant
+journal_entries,currency,s,NO,domain field,posted immutable and balanced,tenant
+journal_lines,id,u,NO,PK,exactly one >0,tenant
+journal_lines,business_id,@businesses,NO,tenant FK,exactly one >0,tenant
+journal_lines,created_at,t,NO,server UTC,exactly one >0,tenant
+journal_lines,version,i,NO,optimistic concurrency,exactly one >0,tenant
+journal_lines,entry_id,@journal_entries,NO,FK journal_entries,exactly one >0,tenant
+journal_lines,account_id,@accounts,NO,FK accounts,exactly one >0,tenant
+journal_lines,outlet_id,@outlets,YES,FK outlets,exactly one >0,tenant
+journal_lines,debit,m,NO,domain field,exactly one >0,tenant
+journal_lines,credit,m,NO,domain field,exactly one >0,tenant
+cash_sessions,id,u,NO,PK,one OPEN per drawer,tenant
+cash_sessions,business_id,@businesses,NO,tenant FK,one OPEN per drawer,tenant
+cash_sessions,created_at,t,NO,server UTC,one OPEN per drawer,tenant
+cash_sessions,version,i,NO,optimistic concurrency,one OPEN per drawer,tenant
+cash_sessions,outlet_id,@outlets,NO,FK outlets,one OPEN per drawer,tenant
+cash_sessions,cashier_id,@profiles,NO,FK profiles,one OPEN per drawer,tenant
+cash_sessions,drawer_code,s,NO,domain field,one OPEN per drawer,tenant
+cash_sessions,source_account_id,@accounts,NO,FK accounts,one OPEN per drawer,tenant
+cash_sessions,opening,m,NO,domain field,one OPEN per drawer,tenant
+cash_sessions,counted,m,YES,domain field,one OPEN per drawer,tenant
+cash_sessions,status,s,NO,domain field,one OPEN per drawer,tenant
+cash_sessions,opened_at,t,NO,domain field,one OPEN per drawer,tenant
+cash_sessions,closed_at,t,YES,domain field,one OPEN per drawer,tenant
+cash_movements,id,u,NO,PK,lock open shift,tenant
+cash_movements,business_id,@businesses,NO,tenant FK,lock open shift,tenant
+cash_movements,created_at,t,NO,server UTC,lock open shift,tenant
+cash_movements,version,i,NO,optimistic concurrency,lock open shift,tenant
+cash_movements,session_id,@cash_sessions,NO,FK cash_sessions,lock open shift,tenant
+cash_movements,direction,s,NO,domain field,lock open shift,tenant
+cash_movements,amount,m,NO,domain field,lock open shift,tenant
+cash_movements,event_key,u,NO,domain field,lock open shift,tenant
+cash_movements,entry_id,@journal_entries,NO,FK journal_entries,lock open shift,tenant
+shift_closures,id,u,NO,PK,frozen close snapshot,tenant
+shift_closures,business_id,@businesses,NO,tenant FK,frozen close snapshot,tenant
+shift_closures,created_at,t,NO,server UTC,frozen close snapshot,tenant
+shift_closures,version,i,NO,optimistic concurrency,frozen close snapshot,tenant
+shift_closures,session_id,@cash_sessions,NO,FK cash_sessions,frozen close snapshot,tenant
+shift_closures,expected,m,NO,domain field,frozen close snapshot,tenant
+shift_closures,counted,m,NO,domain field,frozen close snapshot,tenant
+shift_closures,variance,z,NO,domain field,frozen close snapshot,tenant
+shift_closures,approval_id,@approval_requests,YES,FK approval_requests,frozen close snapshot,tenant
+shift_closures,closed_at,t,NO,domain field,frozen close snapshot,tenant
+cash_transfers,id,u,NO,PK,in-transit ledger,tenant
+cash_transfers,business_id,@businesses,NO,tenant FK,in-transit ledger,tenant
+cash_transfers,created_at,t,NO,server UTC,in-transit ledger,tenant
+cash_transfers,version,i,NO,optimistic concurrency,in-transit ledger,tenant
+cash_transfers,from_account_id,@accounts,NO,FK accounts,in-transit ledger,tenant
+cash_transfers,to_account_id,@accounts,NO,FK accounts,in-transit ledger,tenant
+cash_transfers,amount,m,NO,domain field,in-transit ledger,tenant
+cash_transfers,status,s,NO,domain field,in-transit ledger,tenant
+cash_transfers,approval_id,@approval_requests,YES,FK approval_requests,in-transit ledger,tenant
+cash_transfers,reason,s,NO,domain field,in-transit ledger,tenant
+equity_events,id,u,NO,PK,capital/prive,tenant
+equity_events,business_id,@businesses,NO,tenant FK,capital/prive,tenant
+equity_events,created_at,t,NO,server UTC,capital/prive,tenant
+equity_events,version,i,NO,optimistic concurrency,capital/prive,tenant
+equity_events,type,s,NO,domain field,capital/prive,tenant
+equity_events,account_id,@accounts,NO,FK accounts,capital/prive,tenant
+equity_events,amount,m,NO,domain field,capital/prive,tenant
+equity_events,approval_id,@approval_requests,NO,FK approval_requests,capital/prive,tenant
+equity_events,event_key,u,NO,domain field,capital/prive,tenant
+expenses,id,u,NO,PK,positive; policy,tenant
+expenses,business_id,@businesses,NO,tenant FK,positive; policy,tenant
+expenses,created_at,t,NO,server UTC,positive; policy,tenant
+expenses,version,i,NO,optimistic concurrency,positive; policy,tenant
+expenses,outlet_id,@outlets,NO,FK outlets,positive; policy,tenant
+expenses,account_id,@accounts,NO,FK accounts,positive; policy,tenant
+expenses,amount,m,NO,domain field,positive; policy,tenant
+expenses,payee,s,NO,domain field,positive; policy,tenant
+expenses,expense_date,d,NO,domain field,positive; policy,tenant
+expenses,description,s,NO,domain field,positive; policy,tenant
+expenses,proof_file_id,@files,YES,FK files,positive; policy,tenant
+expenses,status,s,NO,domain field,positive; policy,tenant
+expenses,approval_id,@approval_requests,YES,FK approval_requests,positive; policy,tenant
+expense_payments,id,u,NO,PK,cumulative cap,tenant
+expense_payments,business_id,@businesses,NO,tenant FK,cumulative cap,tenant
+expense_payments,created_at,t,NO,server UTC,cumulative cap,tenant
+expense_payments,version,i,NO,optimistic concurrency,cumulative cap,tenant
+expense_payments,expense_id,@expenses,NO,FK expenses,cumulative cap,tenant
+expense_payments,method_id,@payment_methods,NO,FK payment_methods,cumulative cap,tenant
+expense_payments,cash_session_id,@cash_sessions,YES,FK cash_sessions,cumulative cap,tenant
+expense_payments,amount,m,NO,domain field,cumulative cap,tenant
+expense_payments,client_id,u,NO,domain field,cumulative cap,tenant
+merchant_accounts,id,u,NO,PK,globally unique provider merchant reference enforced,tenant
+merchant_accounts,business_id,@businesses,NO,tenant FK,globally unique provider merchant reference enforced,tenant
+merchant_accounts,created_at,t,NO,server UTC,globally unique provider merchant reference enforced,tenant
+merchant_accounts,version,i,NO,optimistic concurrency,globally unique provider merchant reference enforced,tenant
+merchant_accounts,provider,s,NO,domain field,globally unique provider merchant reference enforced,tenant
+merchant_accounts,merchant_ref,s,NO,domain field,globally unique provider merchant reference enforced,tenant
+merchant_accounts,status,s,NO,domain field,globally unique provider merchant reference enforced,tenant
+merchant_accounts,currency,s,NO,domain field,globally unique provider merchant reference enforced,tenant
+settlements,id,u,NO,PK,gross-fee=net or signed adjustment separate,tenant
+settlements,business_id,@businesses,NO,tenant FK,gross-fee=net or signed adjustment separate,tenant
+settlements,created_at,t,NO,server UTC,gross-fee=net or signed adjustment separate,tenant
+settlements,version,i,NO,optimistic concurrency,gross-fee=net or signed adjustment separate,tenant
+settlements,merchant_id,@merchant_accounts,NO,FK merchant_accounts,gross-fee=net or signed adjustment separate,tenant
+settlements,external_id,s,NO,domain field,gross-fee=net or signed adjustment separate,tenant
+settlements,gross,m,NO,domain field,gross-fee=net or signed adjustment separate,tenant
+settlements,fee,m,NO,domain field,gross-fee=net or signed adjustment separate,tenant
+settlements,net,m,NO,domain field,gross-fee=net or signed adjustment separate,tenant
+settlements,settled_at,t,NO,domain field,gross-fee=net or signed adjustment separate,tenant
+settlements,status,s,NO,domain field,gross-fee=net or signed adjustment separate,tenant
+settlement_items,id,u,NO,PK,exactly one link or exception status,tenant
+settlement_items,business_id,@businesses,NO,tenant FK,exactly one link or exception status,tenant
+settlement_items,created_at,t,NO,server UTC,exactly one link or exception status,tenant
+settlement_items,version,i,NO,optimistic concurrency,exactly one link or exception status,tenant
+settlement_items,settlement_id,@settlements,NO,FK settlements,exactly one link or exception status,tenant
+settlement_items,payment_id,@payments,YES,FK payments,exactly one link or exception status,tenant
+settlement_items,refund_id,@refunds,YES,FK refunds,exactly one link or exception status,tenant
+settlement_items,gross,z,NO,domain field,exactly one link or exception status,tenant
+settlement_items,fee,m,NO,domain field,exactly one link or exception status,tenant
+settlement_items,net,z,NO,domain field,exactly one link or exception status,tenant
+settlement_items,external_line_id,s,NO,domain field,exactly one link or exception status,tenant
+settlement_items,status,s,NO,domain field,exactly one link or exception status,tenant
+reconciliations,id,u,NO,PK,no blind match,tenant
+reconciliations,business_id,@businesses,NO,tenant FK,no blind match,tenant
+reconciliations,created_at,t,NO,server UTC,no blind match,tenant
+reconciliations,version,i,NO,optimistic concurrency,no blind match,tenant
+reconciliations,settlement_id,@settlements,NO,FK settlements,no blind match,tenant
+reconciliations,journal_entry_id,@journal_entries,YES,FK journal_entries,no blind match,tenant
+reconciliations,status,s,NO,domain field,no blind match,tenant
+reconciliations,detail,j,NO,domain field,no blind match,tenant
+edc_terminals,id,u,NO,PK,merchant binding,tenant
+edc_terminals,business_id,@businesses,NO,tenant FK,merchant binding,tenant
+edc_terminals,created_at,t,NO,server UTC,merchant binding,tenant
+edc_terminals,version,i,NO,optimistic concurrency,merchant binding,tenant
+edc_terminals,outlet_id,@outlets,NO,FK outlets,merchant binding,tenant
+edc_terminals,merchant_id,@merchant_accounts,NO,FK merchant_accounts,merchant binding,tenant
+edc_terminals,terminal_ref,s,NO,domain field,merchant binding,tenant
+edc_terminals,active,b,NO,domain field,merchant binding,tenant
+edc_transactions,id,u,NO,PK,verified before capture,tenant
+edc_transactions,business_id,@businesses,NO,tenant FK,verified before capture,tenant
+edc_transactions,created_at,t,NO,server UTC,verified before capture,tenant
+edc_transactions,version,i,NO,optimistic concurrency,verified before capture,tenant
+edc_transactions,terminal_id,@edc_terminals,NO,FK edc_terminals,verified before capture,tenant
+edc_transactions,invoice_id,@invoices,NO,FK invoices,verified before capture,tenant
+edc_transactions,payment_id,@payments,YES,FK payments,verified before capture,tenant
+edc_transactions,reference,s,NO,domain field,verified before capture,tenant
+edc_transactions,amount,m,NO,domain field,verified before capture,tenant
+edc_transactions,file_id,@files,NO,FK files,verified before capture,tenant
+edc_transactions,status,s,NO,domain field,verified before capture,tenant
+merchant_withdrawals,id,u,NO,PK,vendor dependent,tenant
+merchant_withdrawals,business_id,@businesses,NO,tenant FK,vendor dependent,tenant
+merchant_withdrawals,created_at,t,NO,server UTC,vendor dependent,tenant
+merchant_withdrawals,version,i,NO,optimistic concurrency,vendor dependent,tenant
+merchant_withdrawals,merchant_id,@merchant_accounts,NO,FK merchant_accounts,vendor dependent,tenant
+merchant_withdrawals,amount,m,NO,domain field,vendor dependent,tenant
+merchant_withdrawals,status,s,NO,domain field,vendor dependent,tenant
+merchant_withdrawals,client_id,u,NO,domain field,vendor dependent,tenant
+merchant_withdrawals,approval_id,@approval_requests,NO,FK approval_requests,vendor dependent,tenant
+products,id,u,NO,PK,base unit immutable after use,tenant
+products,business_id,@businesses,NO,tenant FK,base unit immutable after use,tenant
+products,created_at,t,NO,server UTC,base unit immutable after use,tenant
+products,version,i,NO,optimistic concurrency,base unit immutable after use,tenant
+products,sku,s,NO,domain field,base unit immutable after use,tenant
+products,name,s,NO,domain field,base unit immutable after use,tenant
+products,base_unit,s,NO,domain field,base unit immutable after use,tenant
+products,type,s,NO,domain field,base unit immutable after use,tenant
+products,min_qty,q,NO,domain field,base unit immutable after use,tenant
+products,active,b,NO,domain field,base unit immutable after use,tenant
+suppliers,id,u,NO,PK,restricted contacts,tenant
+suppliers,business_id,@businesses,NO,tenant FK,restricted contacts,tenant
+suppliers,created_at,t,NO,server UTC,restricted contacts,tenant
+suppliers,version,i,NO,optimistic concurrency,restricted contacts,tenant
+suppliers,name,s,NO,domain field,restricted contacts,tenant
+suppliers,contact,s,YES,domain field,restricted contacts,tenant
+suppliers,active,b,NO,domain field,restricted contacts,tenant
+uom_conversions,id,u,NO,PK,positive rational,tenant
+uom_conversions,business_id,@businesses,NO,tenant FK,positive rational,tenant
+uom_conversions,created_at,t,NO,server UTC,positive rational,tenant
+uom_conversions,version,i,NO,optimistic concurrency,positive rational,tenant
+uom_conversions,product_id,@products,NO,FK products,positive rational,tenant
+uom_conversions,unit,s,NO,domain field,positive rational,tenant
+uom_conversions,numerator,i,NO,domain field,positive rational,tenant
+uom_conversions,denominator,i,NO,domain field,positive rational,tenant
+uom_conversions,effective_at,t,NO,domain field,positive rational,tenant
+supplier_products,id,u,NO,PK,link,tenant
+supplier_products,business_id,@businesses,NO,tenant FK,link,tenant
+supplier_products,created_at,t,NO,server UTC,link,tenant
+supplier_products,version,i,NO,optimistic concurrency,link,tenant
+supplier_products,supplier_id,@suppliers,NO,FK suppliers,link,tenant
+supplier_products,product_id,@products,NO,FK products,link,tenant
+supplier_products,supplier_sku,s,NO,domain field,link,tenant
+stock_locations,id,u,NO,PK,physical or transit,tenant
+stock_locations,business_id,@businesses,NO,tenant FK,physical or transit,tenant
+stock_locations,created_at,t,NO,server UTC,physical or transit,tenant
+stock_locations,version,i,NO,optimistic concurrency,physical or transit,tenant
+stock_locations,outlet_id,@outlets,YES,FK outlets,physical or transit,tenant
+stock_locations,transfer_id,@stock_transfers,YES,FK stock_transfers,physical or transit,tenant
+stock_locations,type,s,NO,domain field,physical or transit,tenant
+stock_balances,id,u,NO,PK,nonnegative; cache derived,tenant
+stock_balances,business_id,@businesses,NO,tenant FK,nonnegative; cache derived,tenant
+stock_balances,created_at,t,NO,server UTC,nonnegative; cache derived,tenant
+stock_balances,version,i,NO,optimistic concurrency,nonnegative; cache derived,tenant
+stock_balances,product_id,@products,NO,FK products,nonnegative; cache derived,tenant
+stock_balances,location_id,@stock_locations,NO,FK stock_locations,nonnegative; cache derived,tenant
+stock_balances,qty,q,NO,domain field,nonnegative; cache derived,tenant
+stock_balances,value,m,NO,domain field,nonnegative; cache derived,tenant
+stock_balances,last_seq,i,NO,domain field,nonnegative; cache derived,tenant
+stock_movements,id,u,NO,PK,append only,tenant
+stock_movements,business_id,@businesses,NO,tenant FK,append only,tenant
+stock_movements,created_at,t,NO,server UTC,append only,tenant
+stock_movements,version,i,NO,optimistic concurrency,append only,tenant
+stock_movements,product_id,@products,NO,FK products,append only,tenant
+stock_movements,location_id,@stock_locations,NO,FK stock_locations,append only,tenant
+stock_movements,qty_delta,y,NO,domain field,append only,tenant
+stock_movements,value_delta,z,NO,domain field,append only,tenant
+stock_movements,source_event_key,u,NO,domain field,append only,tenant
+stock_movements,ledger_seq,i,NO,domain field,append only,tenant
+stock_movements,type,s,NO,domain field,append only,tenant
+stock_return_allocations,id,u,NO,PK,return cap,tenant
+stock_return_allocations,business_id,@businesses,NO,tenant FK,return cap,tenant
+stock_return_allocations,created_at,t,NO,server UTC,return cap,tenant
+stock_return_allocations,version,i,NO,optimistic concurrency,return cap,tenant
+stock_return_allocations,original_movement_id,@stock_movements,NO,FK stock_movements,return cap,tenant
+stock_return_allocations,return_movement_id,@stock_movements,NO,FK stock_movements,return cap,tenant
+stock_return_allocations,qty,q,NO,domain field,return cap,tenant
+stock_return_allocations,value,m,NO,domain field,return cap,tenant
+purchase_orders,id,u,NO,PK,lifecycle,tenant
+purchase_orders,business_id,@businesses,NO,tenant FK,lifecycle,tenant
+purchase_orders,created_at,t,NO,server UTC,lifecycle,tenant
+purchase_orders,version,i,NO,optimistic concurrency,lifecycle,tenant
+purchase_orders,supplier_id,@suppliers,NO,FK suppliers,lifecycle,tenant
+purchase_orders,outlet_id,@outlets,NO,FK outlets,lifecycle,tenant
+purchase_orders,status,s,NO,domain field,lifecycle,tenant
+purchase_items,id,u,NO,PK,positive qty,tenant
+purchase_items,business_id,@businesses,NO,tenant FK,positive qty,tenant
+purchase_items,created_at,t,NO,server UTC,positive qty,tenant
+purchase_items,version,i,NO,optimistic concurrency,positive qty,tenant
+purchase_items,purchase_id,@purchase_orders,NO,FK purchase_orders,positive qty,tenant
+purchase_items,product_id,@products,NO,FK products,positive qty,tenant
+purchase_items,qty,q,NO,domain field,positive qty,tenant
+purchase_items,unit_cost,m,NO,domain field,positive qty,tenant
+purchase_items,tax,m,NO,domain field,positive qty,tenant
+purchase_receipts,id,u,NO,PK,sum<=ordered,tenant
+purchase_receipts,business_id,@businesses,NO,tenant FK,sum<=ordered,tenant
+purchase_receipts,created_at,t,NO,server UTC,sum<=ordered,tenant
+purchase_receipts,version,i,NO,optimistic concurrency,sum<=ordered,tenant
+purchase_receipts,purchase_item_id,@purchase_items,NO,FK purchase_items,sum<=ordered,tenant
+purchase_receipts,qty,q,NO,domain field,sum<=ordered,tenant
+purchase_receipts,cost,m,NO,domain field,sum<=ordered,tenant
+purchase_receipts,received_at,t,NO,domain field,sum<=ordered,tenant
+purchase_receipts,client_line_id,u,NO,domain field,sum<=ordered,tenant
+supplier_invoices,id,u,NO,PK,payable reconcile,tenant
+supplier_invoices,business_id,@businesses,NO,tenant FK,payable reconcile,tenant
+supplier_invoices,created_at,t,NO,server UTC,payable reconcile,tenant
+supplier_invoices,version,i,NO,optimistic concurrency,payable reconcile,tenant
+supplier_invoices,purchase_id,@purchase_orders,NO,FK purchase_orders,payable reconcile,tenant
+supplier_invoices,reference,s,NO,domain field,payable reconcile,tenant
+supplier_invoices,amount,m,NO,domain field,payable reconcile,tenant
+supplier_invoices,due_date,d,NO,domain field,payable reconcile,tenant
+supplier_invoices,status,s,NO,domain field,payable reconcile,tenant
+stock_transfers,id,u,NO,PK,distinct locations,tenant
+stock_transfers,business_id,@businesses,NO,tenant FK,distinct locations,tenant
+stock_transfers,created_at,t,NO,server UTC,distinct locations,tenant
+stock_transfers,version,i,NO,optimistic concurrency,distinct locations,tenant
+stock_transfers,origin_id,@outlets,NO,FK outlets,distinct locations,tenant
+stock_transfers,destination_id,@outlets,NO,FK outlets,distinct locations,tenant
+stock_transfers,status,s,NO,domain field,distinct locations,tenant
+stock_transfer_items,id,u,NO,PK,positive,tenant
+stock_transfer_items,business_id,@businesses,NO,tenant FK,positive,tenant
+stock_transfer_items,created_at,t,NO,server UTC,positive,tenant
+stock_transfer_items,version,i,NO,optimistic concurrency,positive,tenant
+stock_transfer_items,transfer_id,@stock_transfers,NO,FK stock_transfers,positive,tenant
+stock_transfer_items,product_id,@products,NO,FK products,positive,tenant
+stock_transfer_items,qty,q,NO,domain field,positive,tenant
+stock_transfer_events,id,u,NO,PK,receive<=ship,tenant
+stock_transfer_events,business_id,@businesses,NO,tenant FK,receive<=ship,tenant
+stock_transfer_events,created_at,t,NO,server UTC,receive<=ship,tenant
+stock_transfer_events,version,i,NO,optimistic concurrency,receive<=ship,tenant
+stock_transfer_events,transfer_item_id,@stock_transfer_items,NO,FK stock_transfer_items,receive<=ship,tenant
+stock_transfer_events,event,s,NO,domain field,receive<=ship,tenant
+stock_transfer_events,qty,q,NO,domain field,receive<=ship,tenant
+stock_transfer_events,value,m,NO,domain field,receive<=ship,tenant
+stock_transfer_events,event_key,u,NO,domain field,receive<=ship,tenant
+stock_counts,id,u,NO,PK,lock or stale count,tenant
+stock_counts,business_id,@businesses,NO,tenant FK,lock or stale count,tenant
+stock_counts,created_at,t,NO,server UTC,lock or stale count,tenant
+stock_counts,version,i,NO,optimistic concurrency,lock or stale count,tenant
+stock_counts,outlet_id,@outlets,NO,FK outlets,lock or stale count,tenant
+stock_counts,status,s,NO,domain field,lock or stale count,tenant
+stock_counts,snapshot_at,t,NO,domain field,lock or stale count,tenant
+stock_count_items,id,u,NO,PK,blind count,tenant
+stock_count_items,business_id,@businesses,NO,tenant FK,blind count,tenant
+stock_count_items,created_at,t,NO,server UTC,blind count,tenant
+stock_count_items,version,i,NO,optimistic concurrency,blind count,tenant
+stock_count_items,count_id,@stock_counts,NO,FK stock_counts,blind count,tenant
+stock_count_items,product_id,@products,NO,FK products,blind count,tenant
+stock_count_items,expected,q,NO,domain field,blind count,tenant
+stock_count_items,counted,q,YES,domain field,blind count,tenant
+stock_count_items,cutoff_seq,i,NO,domain field,blind count,tenant
+employees,id,u,NO,PK,nullable login,tenant
+employees,business_id,@businesses,NO,tenant FK,nullable login,tenant
+employees,created_at,t,NO,server UTC,nullable login,tenant
+employees,version,i,NO,optimistic concurrency,nullable login,tenant
+employees,user_id,@profiles,YES,FK profiles,nullable login,tenant
+employees,name,s,NO,domain field,nullable login,tenant
+employees,phone,s,YES,domain field,nullable login,tenant
+employees,role_label,s,NO,domain field,nullable login,tenant
+employees,active,b,NO,domain field,nullable login,tenant
+employee_assignments,id,u,NO,PK,effective scope,tenant
+employee_assignments,business_id,@businesses,NO,tenant FK,effective scope,tenant
+employee_assignments,created_at,t,NO,server UTC,effective scope,tenant
+employee_assignments,version,i,NO,optimistic concurrency,effective scope,tenant
+employee_assignments,employee_id,@employees,NO,FK employees,effective scope,tenant
+employee_assignments,outlet_id,@outlets,NO,FK outlets,effective scope,tenant
+employee_assignments,starts_at,t,NO,domain field,effective scope,tenant
+employee_assignments,ends_at,t,YES,domain field,effective scope,tenant
+work_shifts,id,u,NO,PK,end>start,tenant
+work_shifts,business_id,@businesses,NO,tenant FK,end>start,tenant
+work_shifts,created_at,t,NO,server UTC,end>start,tenant
+work_shifts,version,i,NO,optimistic concurrency,end>start,tenant
+work_shifts,outlet_id,@outlets,NO,FK outlets,end>start,tenant
+work_shifts,starts_at,t,NO,domain field,end>start,tenant
+work_shifts,ends_at,t,NO,domain field,end>start,tenant
+attendances,id,u,NO,PK,out>=in,tenant
+attendances,business_id,@businesses,NO,tenant FK,out>=in,tenant
+attendances,created_at,t,NO,server UTC,out>=in,tenant
+attendances,version,i,NO,optimistic concurrency,out>=in,tenant
+attendances,employee_id,@employees,NO,FK employees,out>=in,tenant
+attendances,shift_id,@work_shifts,NO,FK work_shifts,out>=in,tenant
+attendances,check_in,t,NO,domain field,out>=in,tenant
+attendances,check_out,t,YES,domain field,out>=in,tenant
+attendances,status,s,NO,domain field,out>=in,tenant
+attendance_corrections,id,u,NO,PK,append adjustment,tenant
+attendance_corrections,business_id,@businesses,NO,tenant FK,append adjustment,tenant
+attendance_corrections,created_at,t,NO,server UTC,append adjustment,tenant
+attendance_corrections,version,i,NO,optimistic concurrency,append adjustment,tenant
+attendance_corrections,attendance_id,@attendances,NO,FK attendances,append adjustment,tenant
+attendance_corrections,check_in,t,NO,domain field,append adjustment,tenant
+attendance_corrections,check_out,t,YES,domain field,append adjustment,tenant
+attendance_corrections,reason,s,NO,domain field,append adjustment,tenant
+attendance_corrections,approval_id,@approval_requests,NO,FK approval_requests,append adjustment,tenant
+pay_rules,id,u,NO,PK,precedence no overlap same scope,tenant
+pay_rules,business_id,@businesses,NO,tenant FK,precedence no overlap same scope,tenant
+pay_rules,created_at,t,NO,server UTC,precedence no overlap same scope,tenant
+pay_rules,version,i,NO,optimistic concurrency,precedence no overlap same scope,tenant
+pay_rules,employee_id,@employees,YES,FK employees,precedence no overlap same scope,tenant
+pay_rules,outlet_id,@outlets,YES,FK outlets,precedence no overlap same scope,tenant
+pay_rules,role_label,s,YES,domain field,precedence no overlap same scope,tenant
+pay_rules,scope,s,NO,domain field,precedence no overlap same scope,tenant
+pay_rules,starts_at,t,NO,domain field,precedence no overlap same scope,tenant
+pay_rules,ends_at,t,YES,domain field,precedence no overlap same scope,tenant
+pay_rules,base,m,NO,domain field,precedence no overlap same scope,tenant
+pay_rules,sales_bp,i,NO,domain field,precedence no overlap same scope,tenant
+pay_rules,piece_rate,m,NO,domain field,precedence no overlap same scope,tenant
+commission_events,id,u,NO,PK,unique logical eligibility; reversal,tenant
+commission_events,business_id,@businesses,NO,tenant FK,unique logical eligibility; reversal,tenant
+commission_events,created_at,t,NO,server UTC,unique logical eligibility; reversal,tenant
+commission_events,version,i,NO,optimistic concurrency,unique logical eligibility; reversal,tenant
+commission_events,employee_id,@employees,NO,FK employees,unique logical eligibility; reversal,tenant
+commission_events,pay_rule_id,@pay_rules,NO,FK pay_rules,unique logical eligibility; reversal,tenant
+commission_events,invoice_id,@invoices,YES,FK invoices,unique logical eligibility; reversal,tenant
+commission_events,task_id,@production_tasks,YES,FK production_tasks,unique logical eligibility; reversal,tenant
+commission_events,basis,m,NO,domain field,unique logical eligibility; reversal,tenant
+commission_events,amount,m,NO,domain field,unique logical eligibility; reversal,tenant
+commission_events,event_key,u,NO,domain field,unique logical eligibility; reversal,tenant
+commission_events,eligibility_key,s,NO,domain field,unique logical eligibility; reversal,tenant
+employee_loans,id,u,NO,PK,legal review,tenant
+employee_loans,business_id,@businesses,NO,tenant FK,legal review,tenant
+employee_loans,created_at,t,NO,server UTC,legal review,tenant
+employee_loans,version,i,NO,optimistic concurrency,legal review,tenant
+employee_loans,employee_id,@employees,NO,FK employees,legal review,tenant
+employee_loans,principal,m,NO,domain field,legal review,tenant
+employee_loans,status,s,NO,domain field,legal review,tenant
+employee_loans,approval_id,@approval_requests,YES,FK approval_requests,legal review,tenant
+employee_loan_schedules,id,u,NO,PK,sum principal,tenant
+employee_loan_schedules,business_id,@businesses,NO,tenant FK,sum principal,tenant
+employee_loan_schedules,created_at,t,NO,server UTC,sum principal,tenant
+employee_loan_schedules,version,i,NO,optimistic concurrency,sum principal,tenant
+employee_loan_schedules,loan_id,@employee_loans,NO,FK employee_loans,sum principal,tenant
+employee_loan_schedules,installment_no,i,NO,domain field,sum principal,tenant
+employee_loan_schedules,due_date,d,NO,domain field,sum principal,tenant
+employee_loan_schedules,amount,m,NO,domain field,sum principal,tenant
+employee_loan_movements,id,u,NO,PK,cap outstanding,tenant
+employee_loan_movements,business_id,@businesses,NO,tenant FK,cap outstanding,tenant
+employee_loan_movements,created_at,t,NO,server UTC,cap outstanding,tenant
+employee_loan_movements,version,i,NO,optimistic concurrency,cap outstanding,tenant
+employee_loan_movements,loan_id,@employee_loans,NO,FK employee_loans,cap outstanding,tenant
+employee_loan_movements,delta,z,NO,domain field,cap outstanding,tenant
+employee_loan_movements,event_key,u,NO,domain field,cap outstanding,tenant
+payrolls,id,u,NO,PK,non-overlap final,tenant
+payrolls,business_id,@businesses,NO,tenant FK,non-overlap final,tenant
+payrolls,created_at,t,NO,server UTC,non-overlap final,tenant
+payrolls,version,i,NO,optimistic concurrency,non-overlap final,tenant
+payrolls,period_start,d,NO,domain field,non-overlap final,tenant
+payrolls,period_end,d,NO,domain field,non-overlap final,tenant
+payrolls,status,s,NO,domain field,non-overlap final,tenant
+payroll_items,id,u,NO,PK,net=gross-deductions,tenant
+payroll_items,business_id,@businesses,NO,tenant FK,net=gross-deductions,tenant
+payroll_items,created_at,t,NO,server UTC,net=gross-deductions,tenant
+payroll_items,version,i,NO,optimistic concurrency,net=gross-deductions,tenant
+payroll_items,payroll_id,@payrolls,NO,FK payrolls,net=gross-deductions,tenant
+payroll_items,employee_id,@employees,NO,FK employees,net=gross-deductions,tenant
+payroll_items,gross,m,NO,domain field,net=gross-deductions,tenant
+payroll_items,deductions,m,NO,domain field,net=gross-deductions,tenant
+payroll_items,net,m,NO,domain field,net=gross-deductions,tenant
+payroll_components,id,u,NO,PK,one commission consumed,tenant
+payroll_components,business_id,@businesses,NO,tenant FK,one commission consumed,tenant
+payroll_components,created_at,t,NO,server UTC,one commission consumed,tenant
+payroll_components,version,i,NO,optimistic concurrency,one commission consumed,tenant
+payroll_components,payroll_item_id,@payroll_items,NO,FK payroll_items,one commission consumed,tenant
+payroll_components,type,s,NO,domain field,one commission consumed,tenant
+payroll_components,amount,z,NO,domain field,one commission consumed,tenant
+payroll_components,commission_event_id,@commission_events,YES,FK commission_events,one commission consumed,tenant
+payroll_components,event_key,u,NO,domain field,one commission consumed,tenant
+payroll_payouts,id,u,NO,PK,cap net,tenant
+payroll_payouts,business_id,@businesses,NO,tenant FK,cap net,tenant
+payroll_payouts,created_at,t,NO,server UTC,cap net,tenant
+payroll_payouts,version,i,NO,optimistic concurrency,cap net,tenant
+payroll_payouts,payroll_item_id,@payroll_items,NO,FK payroll_items,cap net,tenant
+payroll_payouts,amount,m,NO,domain field,cap net,tenant
+payroll_payouts,client_line_id,u,NO,domain field,cap net,tenant
+promotions,id,u,NO,PK,master,tenant
+promotions,business_id,@businesses,NO,tenant FK,master,tenant
+promotions,created_at,t,NO,server UTC,master,tenant
+promotions,version,i,NO,optimistic concurrency,master,tenant
+promotions,name,s,NO,domain field,master,tenant
+promotions,active,b,NO,domain field,master,tenant
+promotion_versions,id,u,NO,PK,typed rule,tenant
+promotion_versions,business_id,@businesses,NO,tenant FK,typed rule,tenant
+promotion_versions,created_at,t,NO,server UTC,typed rule,tenant
+promotion_versions,version,i,NO,optimistic concurrency,typed rule,tenant
+promotion_versions,promotion_id,@promotions,NO,FK promotions,typed rule,tenant
+promotion_versions,rule,j,NO,domain field,typed rule,tenant
+promotion_versions,starts_at,t,NO,domain field,typed rule,tenant
+promotion_versions,ends_at,t,NO,domain field,typed rule,tenant
+promo_accruals,id,u,NO,PK,reversible window,tenant
+promo_accruals,business_id,@businesses,NO,tenant FK,reversible window,tenant
+promo_accruals,created_at,t,NO,server UTC,reversible window,tenant
+promo_accruals,version,i,NO,optimistic concurrency,reversible window,tenant
+promo_accruals,promotion_version_id,@promotion_versions,NO,FK promotion_versions,reversible window,tenant
+promo_accruals,customer_id,@customers,NO,FK customers,reversible window,tenant
+promo_accruals,invoice_id,@invoices,NO,FK invoices,reversible window,tenant
+promo_accruals,delta,z,NO,domain field,reversible window,tenant
+promo_accruals,event_key,u,NO,domain field,reversible window,tenant
+vouchers,id,u,NO,PK,atomic quota,tenant
+vouchers,business_id,@businesses,NO,tenant FK,atomic quota,tenant
+vouchers,created_at,t,NO,server UTC,atomic quota,tenant
+vouchers,version,i,NO,optimistic concurrency,atomic quota,tenant
+vouchers,code,s,NO,domain field,atomic quota,tenant
+vouchers,promotion_id,@promotions,NO,FK promotions,atomic quota,tenant
+vouchers,quota,i,NO,domain field,atomic quota,tenant
+vouchers,per_customer_cap,i,NO,domain field,atomic quota,tenant
+vouchers,ends_at,t,NO,domain field,atomic quota,tenant
+vouchers,active,b,NO,domain field,atomic quota,tenant
+voucher_redemptions,id,u,NO,PK,release once,tenant
+voucher_redemptions,business_id,@businesses,NO,tenant FK,release once,tenant
+voucher_redemptions,created_at,t,NO,server UTC,release once,tenant
+voucher_redemptions,version,i,NO,optimistic concurrency,release once,tenant
+voucher_redemptions,voucher_id,@vouchers,NO,FK vouchers,release once,tenant
+voucher_redemptions,customer_id,@customers,NO,FK customers,release once,tenant
+voucher_redemptions,order_id,@orders,NO,FK orders,release once,tenant
+voucher_redemptions,status,s,NO,domain field,release once,tenant
+voucher_redemptions,expires_at,t,YES,domain field,release once,tenant
+referrals,id,u,NO,PK,non-self,tenant
+referrals,business_id,@businesses,NO,tenant FK,non-self,tenant
+referrals,created_at,t,NO,server UTC,non-self,tenant
+referrals,version,i,NO,optimistic concurrency,non-self,tenant
+referrals,referrer_id,@customers,NO,FK customers,non-self,tenant
+referrals,token_hash,s,NO,domain field,non-self,tenant
+referrals,active,b,NO,domain field,non-self,tenant
+referral_attributions,id,u,NO,PK,first conversion,tenant
+referral_attributions,business_id,@businesses,NO,tenant FK,first conversion,tenant
+referral_attributions,created_at,t,NO,server UTC,first conversion,tenant
+referral_attributions,version,i,NO,optimistic concurrency,first conversion,tenant
+referral_attributions,referral_id,@referrals,NO,FK referrals,first conversion,tenant
+referral_attributions,customer_id,@customers,NO,FK customers,first conversion,tenant
+referral_attributions,invoice_id,@invoices,YES,FK invoices,first conversion,tenant
+referral_attributions,status,s,NO,domain field,first conversion,tenant
+loyalty_rules,id,u,NO,PK,typed policy,tenant
+loyalty_rules,business_id,@businesses,NO,tenant FK,typed policy,tenant
+loyalty_rules,created_at,t,NO,server UTC,typed policy,tenant
+loyalty_rules,version,i,NO,optimistic concurrency,typed policy,tenant
+loyalty_rules,version_no,i,NO,domain field,typed policy,tenant
+loyalty_rules,rule,j,NO,domain field,typed policy,tenant
+loyalty_rules,effective_at,t,NO,domain field,typed policy,tenant
+loyalty_lots,id,u,NO,PK,expiry allocation,tenant
+loyalty_lots,business_id,@businesses,NO,tenant FK,expiry allocation,tenant
+loyalty_lots,created_at,t,NO,server UTC,expiry allocation,tenant
+loyalty_lots,version,i,NO,optimistic concurrency,expiry allocation,tenant
+loyalty_lots,customer_id,@customers,NO,FK customers,expiry allocation,tenant
+loyalty_lots,original_points,i,NO,domain field,expiry allocation,tenant
+loyalty_lots,expires_at,t,NO,domain field,expiry allocation,tenant
+loyalty_lots,event_key,u,NO,domain field,expiry allocation,tenant
+loyalty_transactions,id,u,NO,PK,append; debt separate derived,tenant
+loyalty_transactions,business_id,@businesses,NO,tenant FK,append; debt separate derived,tenant
+loyalty_transactions,created_at,t,NO,server UTC,append; debt separate derived,tenant
+loyalty_transactions,version,i,NO,optimistic concurrency,append; debt separate derived,tenant
+loyalty_transactions,customer_id,@customers,NO,FK customers,append; debt separate derived,tenant
+loyalty_transactions,delta,i,NO,domain field,append; debt separate derived,tenant
+loyalty_transactions,type,s,NO,domain field,append; debt separate derived,tenant
+loyalty_transactions,event_key,u,NO,domain field,append; debt separate derived,tenant
+loyalty_allocations,id,u,NO,PK,cap lot,tenant
+loyalty_allocations,business_id,@businesses,NO,tenant FK,cap lot,tenant
+loyalty_allocations,created_at,t,NO,server UTC,cap lot,tenant
+loyalty_allocations,version,i,NO,optimistic concurrency,cap lot,tenant
+loyalty_allocations,lot_id,@loyalty_lots,NO,FK loyalty_lots,cap lot,tenant
+loyalty_allocations,transaction_id,@loyalty_transactions,NO,FK loyalty_transactions,cap lot,tenant
+loyalty_allocations,points,i,NO,domain field,cap lot,tenant
+segments,id,u,NO,PK,typed allowlist,tenant
+segments,business_id,@businesses,NO,tenant FK,typed allowlist,tenant
+segments,created_at,t,NO,server UTC,typed allowlist,tenant
+segments,version,i,NO,optimistic concurrency,typed allowlist,tenant
+segments,name,s,NO,domain field,typed allowlist,tenant
+segments,filters,j,NO,domain field,typed allowlist,tenant
+campaigns,id,u,NO,PK,lifecycle,tenant
+campaigns,business_id,@businesses,NO,tenant FK,lifecycle,tenant
+campaigns,created_at,t,NO,server UTC,lifecycle,tenant
+campaigns,version,i,NO,optimistic concurrency,lifecycle,tenant
+campaigns,segment_id,@segments,NO,FK segments,lifecycle,tenant
+campaigns,template_id,@notification_templates,NO,FK notification_templates,lifecycle,tenant
+campaigns,schedule_at,t,NO,domain field,lifecycle,tenant
+campaigns,status,s,NO,domain field,lifecycle,tenant
+campaign_recipients,id,u,NO,PK,check consent at send,tenant
+campaign_recipients,business_id,@businesses,NO,tenant FK,check consent at send,tenant
+campaign_recipients,created_at,t,NO,server UTC,check consent at send,tenant
+campaign_recipients,version,i,NO,optimistic concurrency,check consent at send,tenant
+campaign_recipients,campaign_id,@campaigns,NO,FK campaigns,check consent at send,tenant
+campaign_recipients,customer_id,@customers,NO,FK customers,check consent at send,tenant
+campaign_recipients,status,s,NO,domain field,check consent at send,tenant
+campaign_recipients,event_key,u,NO,domain field,check consent at send,tenant
+notification_templates,id,u,NO,PK,master,tenant
+notification_templates,business_id,@businesses,NO,tenant FK,master,tenant
+notification_templates,created_at,t,NO,server UTC,master,tenant
+notification_templates,version,i,NO,optimistic concurrency,master,tenant
+notification_templates,event,s,NO,domain field,master,tenant
+notification_templates,language,s,NO,domain field,master,tenant
+notification_templates,active,b,NO,domain field,master,tenant
+notification_template_versions,id,u,NO,PK,version immutable,tenant
+notification_template_versions,business_id,@businesses,NO,tenant FK,version immutable,tenant
+notification_template_versions,created_at,t,NO,server UTC,version immutable,tenant
+notification_template_versions,version,i,NO,optimistic concurrency,version immutable,tenant
+notification_template_versions,template_id,@notification_templates,NO,FK notification_templates,version immutable,tenant
+notification_template_versions,body,s,NO,domain field,version immutable,tenant
+notification_template_versions,variables,j,NO,domain field,version immutable,tenant
+notification_template_versions,provider_template_id,s,YES,domain field,version immutable,tenant
+notification_template_versions,status,s,NO,domain field,version immutable,tenant
+notification_logs,id,u,NO,PK,null-safe dedup required,tenant
+notification_logs,business_id,@businesses,NO,tenant FK,null-safe dedup required,tenant
+notification_logs,created_at,t,NO,server UTC,null-safe dedup required,tenant
+notification_logs,version,i,NO,optimistic concurrency,null-safe dedup required,tenant
+notification_logs,event_id,u,NO,domain field,null-safe dedup required,tenant
+notification_logs,channel,s,NO,domain field,null-safe dedup required,tenant
+notification_logs,recipient_ref,s,NO,domain field,null-safe dedup required,tenant
+notification_logs,template_version_id,@notification_template_versions,YES,FK notification_template_versions,null-safe dedup required,tenant
+notification_logs,status,s,NO,domain field,null-safe dedup required,tenant
+notification_logs,provider_message_id,s,YES,domain field,null-safe dedup required,tenant
+notification_logs,attempts,i,NO,domain field,null-safe dedup required,tenant
+provider_delivery_attempts,id,u,NO,PK,UNKNOWN after crash,tenant
+provider_delivery_attempts,business_id,@businesses,NO,tenant FK,UNKNOWN after crash,tenant
+provider_delivery_attempts,created_at,t,NO,server UTC,UNKNOWN after crash,tenant
+provider_delivery_attempts,version,i,NO,optimistic concurrency,UNKNOWN after crash,tenant
+provider_delivery_attempts,notification_id,@notification_logs,NO,FK notification_logs,UNKNOWN after crash,tenant
+provider_delivery_attempts,attempt_no,i,NO,domain field,UNKNOWN after crash,tenant
+provider_delivery_attempts,status,s,NO,domain field,UNKNOWN after crash,tenant
+provider_delivery_attempts,provider_ref,s,YES,domain field,UNKNOWN after crash,tenant
+provider_delivery_attempts,started_at,t,NO,domain field,UNKNOWN after crash,tenant
+integrations,id,u,NO,PK,no raw secret,tenant
+integrations,business_id,@businesses,NO,tenant FK,no raw secret,tenant
+integrations,created_at,t,NO,server UTC,no raw secret,tenant
+integrations,version,i,NO,optimistic concurrency,no raw secret,tenant
+integrations,merchant_id,@merchant_accounts,YES,FK merchant_accounts,no raw secret,tenant
+integrations,provider,s,NO,domain field,no raw secret,tenant
+integrations,type,s,NO,domain field,no raw secret,tenant
+integrations,status,s,NO,domain field,no raw secret,tenant
+integration_versions,id,u,NO,PK,vault only,tenant
+integration_versions,business_id,@businesses,NO,tenant FK,vault only,tenant
+integration_versions,created_at,t,NO,server UTC,vault only,tenant
+integration_versions,version,i,NO,optimistic concurrency,vault only,tenant
+integration_versions,integration_id,@integrations,NO,FK integrations,vault only,tenant
+integration_versions,secret_ref,s,NO,domain field,vault only,tenant
+integration_versions,active_from,t,NO,domain field,vault only,tenant
+integration_versions,revoked_at,t,YES,domain field,vault only,tenant
+outbox_events,id,u,NO,PK,lease worker; payload redacted,tenant
+outbox_events,business_id,@businesses,NO,tenant FK,lease worker; payload redacted,tenant
+outbox_events,created_at,t,NO,server UTC,lease worker; payload redacted,tenant
+outbox_events,version,i,NO,optimistic concurrency,lease worker; payload redacted,tenant
+outbox_events,event_key,u,NO,domain field,lease worker; payload redacted,tenant
+outbox_events,event_type,s,NO,domain field,lease worker; payload redacted,tenant
+outbox_events,entity_id,u,NO,domain field,lease worker; payload redacted,tenant
+outbox_events,payload,j,NO,domain field,lease worker; payload redacted,tenant
+outbox_events,status,s,NO,domain field,lease worker; payload redacted,tenant
+outbox_events,attempts,i,NO,domain field,lease worker; payload redacted,tenant
+outbox_events,lease_until,t,YES,domain field,lease worker; payload redacted,tenant
+outbox_events,next_attempt_at,t,NO,domain field,lease worker; payload redacted,tenant
+outbox_events,lease_owner,s,YES,domain field,lease worker; payload redacted,tenant
+webhook_events,id,u,NO,PK,null-safe dedup; verified first,tenant
+webhook_events,business_id,@businesses,NO,tenant FK,null-safe dedup; verified first,tenant
+webhook_events,created_at,t,NO,server UTC,null-safe dedup; verified first,tenant
+webhook_events,version,i,NO,optimistic concurrency,null-safe dedup; verified first,tenant
+webhook_events,merchant_id,@merchant_accounts,YES,FK merchant_accounts,null-safe dedup; verified first,tenant
+webhook_events,provider,s,NO,domain field,null-safe dedup; verified first,tenant
+webhook_events,event_id,s,NO,domain field,null-safe dedup; verified first,tenant
+webhook_events,payload_hash,s,NO,domain field,null-safe dedup; verified first,tenant
+webhook_events,payload,j,NO,domain field,null-safe dedup; verified first,tenant
+webhook_events,status,s,NO,domain field,null-safe dedup; verified first,tenant
+webhook_events,received_at,t,NO,domain field,null-safe dedup; verified first,tenant
+devices,id,u,NO,PK,local capability,tenant
+devices,business_id,@businesses,NO,tenant FK,local capability,tenant
+devices,created_at,t,NO,server UTC,local capability,tenant
+devices,version,i,NO,optimistic concurrency,local capability,tenant
+devices,outlet_id,@outlets,NO,FK outlets,local capability,tenant
+devices,user_id,@profiles,NO,FK profiles,local capability,tenant
+devices,type,s,NO,domain field,local capability,tenant
+devices,profile,j,NO,domain field,local capability,tenant
+devices,status,s,NO,domain field,local capability,tenant
+print_jobs,id,u,NO,PK,one source; no financial mutation,tenant
+print_jobs,business_id,@businesses,NO,tenant FK,one source; no financial mutation,tenant
+print_jobs,created_at,t,NO,server UTC,one source; no financial mutation,tenant
+print_jobs,version,i,NO,optimistic concurrency,one source; no financial mutation,tenant
+print_jobs,order_id,@orders,YES,FK orders,one source; no financial mutation,tenant
+print_jobs,package_id,@packages,YES,FK packages,one source; no financial mutation,tenant
+print_jobs,shipment_id,@shipments,YES,FK shipments,one source; no financial mutation,tenant
+print_jobs,revision,i,YES,domain field,one source; no financial mutation,tenant
+print_jobs,device_id,@devices,YES,FK devices,one source; no financial mutation,tenant
+print_jobs,format,s,NO,domain field,one source; no financial mutation,tenant
+print_jobs,status,s,NO,domain field,one source; no financial mutation,tenant
+print_attempts,id,u,NO,PK,unknown allowed,tenant
+print_attempts,business_id,@businesses,NO,tenant FK,unknown allowed,tenant
+print_attempts,created_at,t,NO,server UTC,unknown allowed,tenant
+print_attempts,version,i,NO,optimistic concurrency,unknown allowed,tenant
+print_attempts,job_id,@print_jobs,NO,FK print_jobs,unknown allowed,tenant
+print_attempts,attempt_no,i,NO,domain field,unknown allowed,tenant
+print_attempts,status,s,NO,domain field,unknown allowed,tenant
+print_attempts,started_at,t,NO,domain field,unknown allowed,tenant
+receipt_revisions,id,u,NO,PK,immutable,tenant
+receipt_revisions,business_id,@businesses,NO,tenant FK,immutable,tenant
+receipt_revisions,created_at,t,NO,server UTC,immutable,tenant
+receipt_revisions,version,i,NO,optimistic concurrency,immutable,tenant
+receipt_revisions,order_id,@orders,NO,FK orders,immutable,tenant
+receipt_revisions,revision,i,NO,domain field,immutable,tenant
+receipt_revisions,snapshot,j,NO,domain field,immutable,tenant
+machines,id,u,NO,PK,globally unique device id in vendor namespace,tenant
+machines,business_id,@businesses,NO,tenant FK,globally unique device id in vendor namespace,tenant
+machines,created_at,t,NO,server UTC,globally unique device id in vendor namespace,tenant
+machines,version,i,NO,optimistic concurrency,globally unique device id in vendor namespace,tenant
+machines,outlet_id,@outlets,NO,FK outlets,globally unique device id in vendor namespace,tenant
+machines,code,s,NO,domain field,globally unique device id in vendor namespace,tenant
+machines,type,s,NO,domain field,globally unique device id in vendor namespace,tenant
+machines,device_id,s,NO,domain field,globally unique device id in vendor namespace,tenant
+machines,status,s,NO,domain field,globally unique device id in vendor namespace,tenant
+machine_programs,id,u,NO,PK,snapshot price,tenant
+machine_programs,business_id,@businesses,NO,tenant FK,snapshot price,tenant
+machine_programs,created_at,t,NO,server UTC,snapshot price,tenant
+machine_programs,version,i,NO,optimistic concurrency,snapshot price,tenant
+machine_programs,machine_id,@machines,NO,FK machines,snapshot price,tenant
+machine_programs,name,s,NO,domain field,snapshot price,tenant
+machine_programs,duration_min,i,NO,domain field,snapshot price,tenant
+machine_programs,price,m,NO,domain field,snapshot price,tenant
+machine_programs,effective_at,t,NO,domain field,snapshot price,tenant
+machine_device_epochs,id,u,NO,PK,authenticated boot,tenant
+machine_device_epochs,business_id,@businesses,NO,tenant FK,authenticated boot,tenant
+machine_device_epochs,created_at,t,NO,server UTC,authenticated boot,tenant
+machine_device_epochs,version,i,NO,optimistic concurrency,authenticated boot,tenant
+machine_device_epochs,machine_id,@machines,NO,FK machines,authenticated boot,tenant
+machine_device_epochs,epoch,u,NO,domain field,authenticated boot,tenant
+machine_device_epochs,credential_ref,s,NO,domain field,authenticated boot,tenant
+machine_device_epochs,revoked_at,t,YES,domain field,authenticated boot,tenant
+machine_sessions,id,u,NO,PK,one active slot incl UNKNOWN,tenant
+machine_sessions,business_id,@businesses,NO,tenant FK,one active slot incl UNKNOWN,tenant
+machine_sessions,created_at,t,NO,server UTC,one active slot incl UNKNOWN,tenant
+machine_sessions,version,i,NO,optimistic concurrency,one active slot incl UNKNOWN,tenant
+machine_sessions,machine_id,@machines,NO,FK machines,one active slot incl UNKNOWN,tenant
+machine_sessions,program_id,@machine_programs,NO,FK machine_programs,one active slot incl UNKNOWN,tenant
+machine_sessions,client_id,u,NO,domain field,one active slot incl UNKNOWN,tenant
+machine_sessions,status,s,NO,domain field,one active slot incl UNKNOWN,tenant
+machine_sessions,price,m,NO,domain field,one active slot incl UNKNOWN,tenant
+machine_sessions,expires_at,t,NO,domain field,one active slot incl UNKNOWN,tenant
+machine_sessions,started_at,t,YES,domain field,one active slot incl UNKNOWN,tenant
+machine_sessions,ended_at,t,YES,domain field,one active slot incl UNKNOWN,tenant
+machine_sessions,invoice_id,@invoices,YES,FK invoices,one active slot incl UNKNOWN,tenant
+machine_commands,id,u,NO,PK,ack binding,tenant
+machine_commands,business_id,@businesses,NO,tenant FK,ack binding,tenant
+machine_commands,created_at,t,NO,server UTC,ack binding,tenant
+machine_commands,version,i,NO,optimistic concurrency,ack binding,tenant
+machine_commands,session_id,@machine_sessions,NO,FK machine_sessions,ack binding,tenant
+machine_commands,device_epoch_id,@machine_device_epochs,NO,FK machine_device_epochs,ack binding,tenant
+machine_commands,command_id,u,NO,domain field,ack binding,tenant
+machine_commands,type,s,NO,domain field,ack binding,tenant
+machine_commands,status,s,NO,domain field,ack binding,tenant
+machine_commands,deadline_at,t,NO,domain field,ack binding,tenant
+machine_events,id,u,NO,PK,no rewind,tenant
+machine_events,business_id,@businesses,NO,tenant FK,no rewind,tenant
+machine_events,created_at,t,NO,server UTC,no rewind,tenant
+machine_events,version,i,NO,optimistic concurrency,no rewind,tenant
+machine_events,session_id,@machine_sessions,NO,FK machine_sessions,no rewind,tenant
+machine_events,device_epoch_id,@machine_device_epochs,NO,FK machine_device_epochs,no rewind,tenant
+machine_events,seq,i,NO,domain field,no rewind,tenant
+machine_events,event,s,NO,domain field,no rewind,tenant
+machine_events,event_at,t,NO,domain field,no rewind,tenant
+investors,id,u,NO,PK,projection only,tenant
+investors,business_id,@businesses,NO,tenant FK,projection only,tenant
+investors,created_at,t,NO,server UTC,projection only,tenant
+investors,version,i,NO,optimistic concurrency,projection only,tenant
+investors,user_id,@profiles,YES,FK profiles,projection only,tenant
+investors,name,s,NO,domain field,projection only,tenant
+investors,active,b,NO,domain field,projection only,tenant
+investment_pools,id,u,NO,PK,lock shares,tenant
+investment_pools,business_id,@businesses,NO,tenant FK,lock shares,tenant
+investment_pools,created_at,t,NO,server UTC,lock shares,tenant
+investment_pools,version,i,NO,optimistic concurrency,lock shares,tenant
+investment_pools,outlet_id,@outlets,NO,FK outlets,lock shares,tenant
+investment_pools,name,s,NO,domain field,lock shares,tenant
+investment_pools,status,s,NO,domain field,lock shares,tenant
+investments,id,u,NO,PK,contract,tenant
+investments,business_id,@businesses,NO,tenant FK,contract,tenant
+investments,created_at,t,NO,server UTC,contract,tenant
+investments,version,i,NO,optimistic concurrency,contract,tenant
+investments,investor_id,@investors,NO,FK investors,contract,tenant
+investments,pool_id,@investment_pools,NO,FK investment_pools,contract,tenant
+investments,amount,m,NO,domain field,contract,tenant
+investments,status,s,NO,domain field,contract,tenant
+investment_versions,id,u,NO,PK,sum effective shares<=10000,tenant
+investment_versions,business_id,@businesses,NO,tenant FK,sum effective shares<=10000,tenant
+investment_versions,created_at,t,NO,server UTC,sum effective shares<=10000,tenant
+investment_versions,version,i,NO,optimistic concurrency,sum effective shares<=10000,tenant
+investment_versions,investment_id,@investments,NO,FK investments,sum effective shares<=10000,tenant
+investment_versions,share_bp,i,NO,domain field,sum effective shares<=10000,tenant
+investment_versions,starts_at,t,NO,domain field,sum effective shares<=10000,tenant
+investment_versions,ends_at,t,YES,domain field,sum effective shares<=10000,tenant
+profit_shares,id,u,NO,PK,loss carry-forward model,tenant
+profit_shares,business_id,@businesses,NO,tenant FK,loss carry-forward model,tenant
+profit_shares,created_at,t,NO,server UTC,loss carry-forward model,tenant
+profit_shares,version,i,NO,optimistic concurrency,loss carry-forward model,tenant
+profit_shares,investment_id,@investments,NO,FK investments,loss carry-forward model,tenant
+profit_shares,period_id,@accounting_periods,NO,FK accounting_periods,loss carry-forward model,tenant
+profit_shares,base,m,NO,domain field,loss carry-forward model,tenant
+profit_shares,share_bp,i,NO,domain field,loss carry-forward model,tenant
+profit_shares,amount,m,NO,domain field,loss carry-forward model,tenant
+profit_shares,status,s,NO,domain field,loss carry-forward model,tenant
+profit_share_payouts,id,u,NO,PK,cap,tenant
+profit_share_payouts,business_id,@businesses,NO,tenant FK,cap,tenant
+profit_share_payouts,created_at,t,NO,server UTC,cap,tenant
+profit_share_payouts,version,i,NO,optimistic concurrency,cap,tenant
+profit_share_payouts,share_id,@profit_shares,NO,FK profit_shares,cap,tenant
+profit_share_payouts,account_id,@accounts,NO,FK accounts,cap,tenant
+profit_share_payouts,amount,m,NO,domain field,cap,tenant
+profit_share_payouts,client_id,u,NO,domain field,cap,tenant
+subscriptions,id,u,NO,PK,one active lifecycle,tenant
+subscriptions,business_id,@businesses,NO,tenant FK,one active lifecycle,tenant
+subscriptions,created_at,t,NO,server UTC,one active lifecycle,tenant
+subscriptions,version,i,NO,optimistic concurrency,one active lifecycle,tenant
+subscriptions,plan_id,@plans,NO,FK plans,one active lifecycle,tenant
+subscriptions,outlet_count,i,NO,domain field,one active lifecycle,tenant
+subscriptions,status,s,NO,domain field,one active lifecycle,tenant
+subscriptions,starts_at,t,NO,domain field,one active lifecycle,tenant
+subscriptions,expires_at,t,NO,domain field,one active lifecycle,tenant
+subscriptions,grace_until,t,YES,domain field,one active lifecycle,tenant
+billing_invoices,id,u,NO,PK,platform billing separate,tenant
+billing_invoices,business_id,@businesses,NO,tenant FK,platform billing separate,tenant
+billing_invoices,created_at,t,NO,server UTC,platform billing separate,tenant
+billing_invoices,version,i,NO,optimistic concurrency,platform billing separate,tenant
+billing_invoices,subscription_id,@subscriptions,NO,FK subscriptions,platform billing separate,tenant
+billing_invoices,amount,m,NO,domain field,platform billing separate,tenant
+billing_invoices,status,s,NO,domain field,platform billing separate,tenant
+billing_invoices,provider_ref,s,YES,domain field,platform billing separate,tenant
+billing_payment_events,id,u,NO,PK,separate provider ledger,tenant
+billing_payment_events,business_id,@businesses,NO,tenant FK,separate provider ledger,tenant
+billing_payment_events,created_at,t,NO,server UTC,separate provider ledger,tenant
+billing_payment_events,version,i,NO,optimistic concurrency,separate provider ledger,tenant
+billing_payment_events,billing_invoice_id,@billing_invoices,NO,FK billing_invoices,separate provider ledger,tenant
+billing_payment_events,external_event_id,s,NO,domain field,separate provider ledger,tenant
+billing_payment_events,amount,m,NO,domain field,separate provider ledger,tenant
+billing_payment_events,status,s,NO,domain field,separate provider ledger,tenant
+platform_support_grants,id,u,NO,PK,tenant owner consent,tenant
+platform_support_grants,business_id,@businesses,NO,tenant FK,tenant owner consent,tenant
+platform_support_grants,created_at,t,NO,server UTC,tenant owner consent,tenant
+platform_support_grants,version,i,NO,optimistic concurrency,tenant owner consent,tenant
+platform_support_grants,actor_id,@platform_admins,NO,FK platform_admins,tenant owner consent,tenant
+platform_support_grants,scopes,j,NO,domain field,tenant owner consent,tenant
+platform_support_grants,reason,s,NO,domain field,tenant owner consent,tenant
+platform_support_grants,expires_at,t,NO,domain field,tenant owner consent,tenant
+platform_support_grants,approved_by,@profiles,NO,FK profiles,tenant owner consent,tenant
+platform_support_grants,revoked_at,t,YES,domain field,tenant owner consent,tenant
+insight_runs,id,u,NO,PK,metadata only,tenant
+insight_runs,business_id,@businesses,NO,tenant FK,metadata only,tenant
+insight_runs,created_at,t,NO,server UTC,metadata only,tenant
+insight_runs,version,i,NO,optimistic concurrency,metadata only,tenant
+insight_runs,actor_id,@profiles,NO,FK profiles,metadata only,tenant
+insight_runs,query_type,s,NO,domain field,metadata only,tenant
+insight_runs,scope,j,NO,domain field,metadata only,tenant
+insight_runs,metrics_version,s,NO,domain field,metadata only,tenant
+insight_runs,status,s,NO,domain field,metadata only,tenant
+insight_runs,token_count,i,NO,domain field,metadata only,tenant
+approval_policies,id,u,NO,PK,"typed, threshold; dual exceptions forbidden",tenant
+approval_policies,business_id,@businesses,NO,tenant FK,"typed, threshold; dual exceptions forbidden",tenant
+approval_policies,created_at,t,NO,server UTC,"typed, threshold; dual exceptions forbidden",tenant
+approval_policies,version,i,NO,optimistic concurrency,"typed, threshold; dual exceptions forbidden",tenant
+approval_policies,action,s,NO,domain field,"typed, threshold; dual exceptions forbidden",tenant
+approval_policies,rule,j,NO,domain field,"typed, threshold; dual exceptions forbidden",tenant
+approval_policies,effective_at,t,NO,domain field,"typed, threshold; dual exceptions forbidden",tenant
+approval_requests,id,u,NO,PK,bind exact command,tenant
+approval_requests,business_id,@businesses,NO,tenant FK,bind exact command,tenant
+approval_requests,created_at,t,NO,server UTC,bind exact command,tenant
+approval_requests,version,i,NO,optimistic concurrency,bind exact command,tenant
+approval_requests,entity_type,s,NO,domain field,bind exact command,tenant
+approval_requests,entity_id,u,NO,domain field,bind exact command,tenant
+approval_requests,entity_version,i,NO,domain field,bind exact command,tenant
+approval_requests,action,s,NO,domain field,bind exact command,tenant
+approval_requests,outlet_id,@outlets,YES,FK outlets,bind exact command,tenant
+approval_requests,payload,j,NO,domain field,bind exact command,tenant
+approval_requests,payload_hash,s,NO,domain field,bind exact command,tenant
+approval_requests,requester_id,@profiles,NO,FK profiles,bind exact command,tenant
+approval_requests,approver_id,@profiles,YES,FK profiles,bind exact command,tenant
+approval_requests,status,s,NO,domain field,bind exact command,tenant
+approval_requests,expires_at,t,NO,domain field,bind exact command,tenant
+approval_requests,reason,s,NO,domain field,bind exact command,tenant
+approval_consumptions,id,u,NO,PK,atomic once,tenant
+approval_consumptions,business_id,@businesses,NO,tenant FK,atomic once,tenant
+approval_consumptions,created_at,t,NO,server UTC,atomic once,tenant
+approval_consumptions,version,i,NO,optimistic concurrency,atomic once,tenant
+approval_consumptions,approval_id,@approval_requests,NO,FK approval_requests,atomic once,tenant
+approval_consumptions,event_key,u,NO,domain field,atomic once,tenant
+approval_consumptions,consumed_at,t,NO,domain field,atomic once,tenant
+audit_logs,id,u,NO,PK,append,tenant
+audit_logs,business_id,@businesses,NO,tenant FK,append,tenant
+audit_logs,created_at,t,NO,server UTC,append,tenant
+audit_logs,version,i,NO,optimistic concurrency,append,tenant
+audit_logs,actor_id,@profiles,YES,FK profiles,append,tenant
+audit_logs,action,s,NO,domain field,append,tenant
+audit_logs,entity_type,s,NO,domain field,append,tenant
+audit_logs,entity_id,u,NO,domain field,append,tenant
+audit_logs,request_id,s,NO,domain field,append,tenant
+audit_logs,reason,s,YES,domain field,append,tenant
+audit_logs,before_redacted,j,YES,domain field,append,tenant
+audit_logs,after_redacted,j,YES,domain field,append,tenant
+audit_logs,event_at,t,NO,domain field,append,tenant
+audit_archive_batches,id,u,NO,PK,tamper evidence,tenant
+audit_archive_batches,business_id,@businesses,NO,tenant FK,tamper evidence,tenant
+audit_archive_batches,created_at,t,NO,server UTC,tamper evidence,tenant
+audit_archive_batches,version,i,NO,optimistic concurrency,tamper evidence,tenant
+audit_archive_batches,from_at,t,NO,domain field,tamper evidence,tenant
+audit_archive_batches,to_at,t,NO,domain field,tamper evidence,tenant
+audit_archive_batches,hash,s,NO,domain field,tamper evidence,tenant
+audit_archive_batches,archive_file_id,@files,NO,FK files,tamper evidence,tenant
+command_keys,id,u,NO,PK,durable; scope recheck,tenant
+command_keys,business_id,@businesses,NO,tenant FK,durable; scope recheck,tenant
+command_keys,created_at,t,NO,server UTC,durable; scope recheck,tenant
+command_keys,version,i,NO,optimistic concurrency,durable; scope recheck,tenant
+command_keys,operation,s,NO,domain field,durable; scope recheck,tenant
+command_keys,client_id,u,NO,domain field,durable; scope recheck,tenant
+command_keys,payload_hash,s,NO,domain field,durable; scope recheck,tenant
+command_keys,result_ref,u,YES,domain field,durable; scope recheck,tenant
+command_keys,response,j,NO,domain field,durable; scope recheck,tenant
+command_keys,status,s,NO,domain field,durable; scope recheck,tenant
+idempotency_keys,id,u,NO,PK,short retry cache only,tenant
+idempotency_keys,business_id,@businesses,NO,tenant FK,short retry cache only,tenant
+idempotency_keys,created_at,t,NO,server UTC,short retry cache only,tenant
+idempotency_keys,version,i,NO,optimistic concurrency,short retry cache only,tenant
+idempotency_keys,actor_id,@profiles,NO,FK profiles,short retry cache only,tenant
+idempotency_keys,operation,s,NO,domain field,short retry cache only,tenant
+idempotency_keys,key,u,NO,domain field,short retry cache only,tenant
+idempotency_keys,payload_hash,s,NO,domain field,short retry cache only,tenant
+idempotency_keys,response,j,NO,domain field,short retry cache only,tenant
+idempotency_keys,expires_at,t,NO,domain field,short retry cache only,tenant
+tracking_tokens,id,u,NO,PK,hash not raw,tenant
+tracking_tokens,business_id,@businesses,NO,tenant FK,hash not raw,tenant
+tracking_tokens,created_at,t,NO,server UTC,hash not raw,tenant
+tracking_tokens,version,i,NO,optimistic concurrency,hash not raw,tenant
+tracking_tokens,order_id,@orders,NO,FK orders,hash not raw,tenant
+tracking_tokens,token_hash,s,NO,domain field,hash not raw,tenant
+tracking_tokens,expires_at,t,NO,domain field,hash not raw,tenant
+tracking_tokens,revoked_at,t,YES,domain field,hash not raw,tenant
+tracking_sessions,id,u,NO,PK,short-lived,tenant
+tracking_sessions,business_id,@businesses,NO,tenant FK,short-lived,tenant
+tracking_sessions,created_at,t,NO,server UTC,short-lived,tenant
+tracking_sessions,version,i,NO,optimistic concurrency,short-lived,tenant
+tracking_sessions,token_id,@tracking_tokens,NO,FK tracking_tokens,short-lived,tenant
+tracking_sessions,session_hash,s,NO,domain field,short-lived,tenant
+tracking_sessions,expires_at,t,NO,domain field,short-lived,tenant
+tracking_sessions,verified_at,t,YES,domain field,short-lived,tenant
+files,id,u,NO,PK,private staged scan,tenant
+files,business_id,@businesses,NO,tenant FK,private staged scan,tenant
+files,created_at,t,NO,server UTC,private staged scan,tenant
+files,version,i,NO,optimistic concurrency,private staged scan,tenant
+files,owner_id,@profiles,NO,FK profiles,private staged scan,tenant
+files,object_key,s,NO,domain field,private staged scan,tenant
+files,mime,s,NO,domain field,private staged scan,tenant
+files,size,i,NO,domain field,private staged scan,tenant
+files,status,s,NO,domain field,private staged scan,tenant
+files,expires_at,t,YES,domain field,private staged scan,tenant
+imports,id,u,NO,PK,versioned template,tenant
+imports,business_id,@businesses,NO,tenant FK,versioned template,tenant
+imports,created_at,t,NO,server UTC,versioned template,tenant
+imports,version,i,NO,optimistic concurrency,versioned template,tenant
+imports,type,s,NO,domain field,versioned template,tenant
+imports,file_id,@files,NO,FK files,versioned template,tenant
+imports,status,s,NO,domain field,versioned template,tenant
+imports,result,j,NO,domain field,versioned template,tenant
+imports,owner_id,@profiles,NO,FK profiles,versioned template,tenant
+import_rows,id,u,NO,PK,preview,tenant
+import_rows,business_id,@businesses,NO,tenant FK,preview,tenant
+import_rows,created_at,t,NO,server UTC,preview,tenant
+import_rows,version,i,NO,optimistic concurrency,preview,tenant
+import_rows,import_id,@imports,NO,FK imports,preview,tenant
+import_rows,row_no,i,NO,domain field,preview,tenant
+import_rows,data,j,NO,domain field,preview,tenant
+import_rows,error,s,YES,domain field,preview,tenant
+exports,id,u,NO,PK,permission recheck,tenant
+exports,business_id,@businesses,NO,tenant FK,permission recheck,tenant
+exports,created_at,t,NO,server UTC,permission recheck,tenant
+exports,version,i,NO,optimistic concurrency,permission recheck,tenant
+exports,type,s,NO,domain field,permission recheck,tenant
+exports,filters,j,NO,domain field,permission recheck,tenant
+exports,status,s,NO,domain field,permission recheck,tenant
+exports,file_id,@files,YES,FK files,permission recheck,tenant
+exports,owner_id,@profiles,NO,FK profiles,permission recheck,tenant
+exports,expires_at,t,YES,domain field,permission recheck,tenant
+privacy_requests,id,u,NO,PK,typed subject check; legal hold,tenant
+privacy_requests,business_id,@businesses,NO,tenant FK,typed subject check; legal hold,tenant
+privacy_requests,created_at,t,NO,server UTC,typed subject check; legal hold,tenant
+privacy_requests,version,i,NO,optimistic concurrency,typed subject check; legal hold,tenant
+privacy_requests,subject_type,s,NO,domain field,typed subject check; legal hold,tenant
+privacy_requests,subject_id,u,NO,domain field,typed subject check; legal hold,tenant
+privacy_requests,type,s,NO,domain field,typed subject check; legal hold,tenant
+privacy_requests,verification_status,s,NO,domain field,typed subject check; legal hold,tenant
+privacy_requests,status,s,NO,domain field,typed subject check; legal hold,tenant
+privacy_requests,resolution,s,YES,domain field,typed subject check; legal hold,tenant
+privacy_requests,file_id,@files,YES,FK files,typed subject check; legal hold,tenant
+privacy_requests,resolved_at,t,YES,domain field,typed subject check; legal hold,tenant
+privacy_tombstones,id,u,NO,PK,replay before restore online,tenant
+privacy_tombstones,business_id,@businesses,NO,tenant FK,replay before restore online,tenant
+privacy_tombstones,created_at,t,NO,server UTC,replay before restore online,tenant
+privacy_tombstones,version,i,NO,optimistic concurrency,replay before restore online,tenant
+privacy_tombstones,subject_type,s,NO,domain field,replay before restore online,tenant
+privacy_tombstones,subject_id,u,NO,domain field,replay before restore online,tenant
+privacy_tombstones,request_id,@privacy_requests,NO,FK privacy_requests,replay before restore online,tenant
+privacy_tombstones,event_at,t,NO,domain field,replay before restore online,tenant
+legal_holds,id,u,NO,PK,restricted,tenant
+legal_holds,business_id,@businesses,NO,tenant FK,restricted,tenant
+legal_holds,created_at,t,NO,server UTC,restricted,tenant
+legal_holds,version,i,NO,optimistic concurrency,restricted,tenant
+legal_holds,subject_type,s,NO,domain field,restricted,tenant
+legal_holds,subject_id,u,NO,domain field,restricted,tenant
+legal_holds,reason,s,NO,domain field,restricted,tenant
+legal_holds,expires_at,t,YES,domain field,restricted,tenant
+sync_devices,id,u,NO,PK,revocation,tenant
+sync_devices,business_id,@businesses,NO,tenant FK,revocation,tenant
+sync_devices,created_at,t,NO,server UTC,revocation,tenant
+sync_devices,version,i,NO,optimistic concurrency,revocation,tenant
+sync_devices,user_id,@profiles,NO,FK profiles,revocation,tenant
+sync_devices,device_id,u,NO,domain field,revocation,tenant
+sync_devices,status,s,NO,domain field,revocation,tenant
+sync_devices,last_seen_at,t,NO,domain field,revocation,tenant
+sync_operations,id,u,NO,PK,draft only,tenant
+sync_operations,business_id,@businesses,NO,tenant FK,draft only,tenant
+sync_operations,created_at,t,NO,server UTC,draft only,tenant
+sync_operations,version,i,NO,optimistic concurrency,draft only,tenant
+sync_operations,device_id,@sync_devices,NO,FK sync_devices,draft only,tenant
+sync_operations,client_op_id,u,NO,domain field,draft only,tenant
+sync_operations,payload_hash,s,NO,domain field,draft only,tenant
+sync_operations,payload,j,NO,domain field,draft only,tenant
+sync_operations,status,s,NO,domain field,draft only,tenant
+support_tickets,id,u,NO,PK,tenant,tenant
+support_tickets,business_id,@businesses,NO,tenant FK,tenant,tenant
+support_tickets,created_at,t,NO,server UTC,tenant,tenant
+support_tickets,version,i,NO,optimistic concurrency,tenant,tenant
+support_tickets,requester_id,@profiles,NO,FK profiles,tenant,tenant
+support_tickets,subject,s,NO,domain field,tenant,tenant
+support_tickets,status,s,NO,domain field,tenant,tenant
+support_messages,id,u,NO,PK,scoped,tenant
+support_messages,business_id,@businesses,NO,tenant FK,scoped,tenant
+support_messages,created_at,t,NO,server UTC,scoped,tenant
+support_messages,version,i,NO,optimistic concurrency,scoped,tenant
+support_messages,ticket_id,@support_tickets,NO,FK support_tickets,scoped,tenant
+support_messages,actor_id,@profiles,NO,FK profiles,scoped,tenant
+support_messages,message,s,NO,domain field,scoped,tenant
+support_messages,file_ids,j,NO,domain field,scoped,tenant
+notifications,id,u,NO,PK,link allowlist,tenant
+notifications,business_id,@businesses,NO,tenant FK,link allowlist,tenant
+notifications,created_at,t,NO,server UTC,link allowlist,tenant
+notifications,version,i,NO,optimistic concurrency,link allowlist,tenant
+notifications,user_id,@profiles,NO,FK profiles,link allowlist,tenant
+notifications,event_id,u,NO,domain field,link allowlist,tenant
+notifications,read_at,t,YES,domain field,link allowlist,tenant
+notifications,link,s,NO,domain field,link allowlist,tenant
