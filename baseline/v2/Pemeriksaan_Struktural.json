@@ -1,0 +1,35 @@
+{
+  "baseline_findings": 128,
+  "screen_count": 89,
+  "cross_count": 39,
+  "table_count": 201,
+  "column_count": 1781,
+  "fk_count": 517,
+  "operation_count": 339,
+  "action_rows": 374,
+  "test_count": 354,
+  "request_schema_count": 243,
+  "nested_pending_occurrences": 4,
+  "nested_pending_distinct": 4,
+  "critical_open_final": 29,
+  "high_open_final": 87,
+  "coverage_findings": 128,
+  "red_team_count": 24,
+  "source_sha256": "af4027a8a6fd5e0b2fc77e697a8e352c7eed31eb45de24063e3479692185a7b6",
+  "checks": [
+    "128 IDs match original register exactly",
+    "89 screen IDs match v1 exactly",
+    "All action table references defined",
+    "All FK target tables defined; unique columns exist",
+    "All operationId unique",
+    "Request JSON Schema syntax checked via Draft202012Validator",
+    "All test IDs unique"
+  ],
+  "limitations": [
+    "No PostgreSQL execution or OpenAPI full lint",
+    "No application runtime tests",
+    "No signed owner/legal/vendor/accountant decisions",
+    "Some nested DTOs/read response projections provisional",
+    "No visual wireframes all screens"
+  ]
+}

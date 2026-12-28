@@ -1,0 +1,23 @@
+test_approval_binding (__main__.ReferenceModelTests.test_approval_binding) ... ok
+test_balanced_journal (__main__.ReferenceModelTests.test_balanced_journal) ... ok
+test_credit_refund_not_double_reversal (__main__.ReferenceModelTests.test_credit_refund_not_double_reversal) ... ok
+test_custody_gate (__main__.ReferenceModelTests.test_custody_gate) ... ok
+test_dp_change (__main__.ReferenceModelTests.test_dp_change) ... ok
+test_idempotency_and_scope (__main__.ReferenceModelTests.test_idempotency_and_scope) ... ok
+test_iot_expired_gate (__main__.ReferenceModelTests.test_iot_expired_gate) ... ok
+test_late_capture (__main__.ReferenceModelTests.test_late_capture) ... ok
+test_piece_fraction_rejected (__main__.ReferenceModelTests.test_piece_fraction_rejected) ... ok
+test_quote_schema (__main__.ReferenceModelTests.test_quote_schema) ... ok
+test_refund_cap_unknown_reserved (__main__.ReferenceModelTests.test_refund_cap_unknown_reserved) ... ok
+test_refund_without_credit_reopens (__main__.ReferenceModelTests.test_refund_without_credit_reopens) ... ok
+test_shift_cash_formula (__main__.ReferenceModelTests.test_shift_cash_formula) ... ok
+test_transit_and_cod (__main__.ReferenceModelTests.test_transit_and_cod) ... ok
+test_wallet_sequential_cap_model (__main__.ReferenceModelTests.test_wallet_sequential_cap_model) ... ok
+test_weight_rounding (__main__.ReferenceModelTests.test_weight_rounding) ... ok
+test_weighted_stock_residual (__main__.ReferenceModelTests.test_weighted_stock_residual) ... ok
+test_zero_total (__main__.ReferenceModelTests.test_zero_total) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.036s
+
+OK
