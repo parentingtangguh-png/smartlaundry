@@ -1,0 +1,518 @@
+Child,Column,Parent,Target key,Cardinality,On delete,Scope
+businesses,bootstrap_actor_id,profiles,id,N:1,RESTRICT,global reference
+platform_admins,user_id,profiles,id,N:1,RESTRICT,global reference
+policy_consents,user_id,profiles,id,N:1,RESTRICT,global reference
+session_registry,user_id,profiles,id,N:1,RESTRICT,global reference
+mfa_recovery_codes,user_id,profiles,id,N:1,RESTRICT,global reference
+plan_entitlements,plan_id,plans,id,N:1,RESTRICT,global reference
+business_members,business_id,businesses,id,N:1,RESTRICT,tenant owner
+business_members,user_id,profiles,id,N:1,RESTRICT,global reference
+roles,business_id,businesses,id,N:1,RESTRICT,tenant owner
+member_roles,business_id,businesses,id,N:1,RESTRICT,tenant owner
+member_roles,member_id,business_members,"business_id,id",N:1,RESTRICT,composite tenant FK
+member_roles,role_id,roles,"business_id,id",N:1,RESTRICT,composite tenant FK
+member_outlets,business_id,businesses,id,N:1,RESTRICT,tenant owner
+member_outlets,member_id,business_members,"business_id,id",N:1,RESTRICT,composite tenant FK
+member_outlets,outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+role_permissions,business_id,businesses,id,N:1,RESTRICT,tenant owner
+role_permissions,role_id,roles,"business_id,id",N:1,RESTRICT,composite tenant FK
+role_permissions,permission_id,permissions,id,N:1,RESTRICT,global reference
+invitations,business_id,businesses,id,N:1,RESTRICT,tenant owner
+invitations,role_id,roles,"business_id,id",N:1,RESTRICT,composite tenant FK
+invitations,accepted_by,profiles,id,N:1,RESTRICT,global reference
+business_setting_versions,business_id,businesses,id,N:1,RESTRICT,tenant owner
+outlets,business_id,businesses,id,N:1,RESTRICT,tenant owner
+outlets,workshop_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+outlet_calendars,business_id,businesses,id,N:1,RESTRICT,tenant owner
+outlet_calendars,outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+outlet_calendar_exceptions,business_id,businesses,id,N:1,RESTRICT,tenant owner
+outlet_calendar_exceptions,calendar_id,outlet_calendars,"business_id,id",N:1,RESTRICT,composite tenant FK
+service_categories,business_id,businesses,id,N:1,RESTRICT,tenant owner
+services,business_id,businesses,id,N:1,RESTRICT,tenant owner
+services,category_id,service_categories,"business_id,id",N:1,RESTRICT,composite tenant FK
+service_stage_versions,business_id,businesses,id,N:1,RESTRICT,tenant owner
+service_stage_versions,service_id,services,"business_id,id",N:1,RESTRICT,composite tenant FK
+service_stages,business_id,businesses,id,N:1,RESTRICT,tenant owner
+service_stages,stage_version_id,service_stage_versions,"business_id,id",N:1,RESTRICT,composite tenant FK
+service_prices,business_id,businesses,id,N:1,RESTRICT,tenant owner
+service_prices,service_id,services,"business_id,id",N:1,RESTRICT,composite tenant FK
+service_prices,outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+perfumes,business_id,businesses,id,N:1,RESTRICT,tenant owner
+racks,business_id,businesses,id,N:1,RESTRICT,tenant owner
+racks,outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+customers,business_id,businesses,id,N:1,RESTRICT,tenant owner
+customer_tags,business_id,businesses,id,N:1,RESTRICT,tenant owner
+customer_tag_links,business_id,businesses,id,N:1,RESTRICT,tenant owner
+customer_tag_links,customer_id,customers,"business_id,id",N:1,RESTRICT,composite tenant FK
+customer_tag_links,tag_id,customer_tags,"business_id,id",N:1,RESTRICT,composite tenant FK
+customer_preferences,business_id,businesses,id,N:1,RESTRICT,tenant owner
+customer_preferences,customer_id,customers,"business_id,id",N:1,RESTRICT,composite tenant FK
+consent_events,business_id,businesses,id,N:1,RESTRICT,tenant owner
+consent_events,customer_id,customers,"business_id,id",N:1,RESTRICT,composite tenant FK
+consent_events,evidence_file_id,files,"business_id,id",N:1,RESTRICT,composite tenant FK
+customer_aliases,business_id,businesses,id,N:1,RESTRICT,tenant owner
+customer_aliases,source_id,customers,"business_id,id",N:1,RESTRICT,composite tenant FK
+customer_aliases,target_id,customers,"business_id,id",N:1,RESTRICT,composite tenant FK
+quotes,business_id,businesses,id,N:1,RESTRICT,tenant owner
+quotes,outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+quotes,customer_id,customers,"business_id,id",N:1,RESTRICT,composite tenant FK
+orders,business_id,businesses,id,N:1,RESTRICT,tenant owner
+orders,outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+orders,release_outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+orders,customer_id,customers,"business_id,id",N:1,RESTRICT,composite tenant FK
+orders,quote_id,quotes,"business_id,id",N:1,RESTRICT,composite tenant FK
+order_items,business_id,businesses,id,N:1,RESTRICT,tenant owner
+order_items,order_id,orders,"business_id,id",N:1,RESTRICT,composite tenant FK
+order_items,service_id,services,"business_id,id",N:1,RESTRICT,composite tenant FK
+order_items,product_id,products,"business_id,id",N:1,RESTRICT,composite tenant FK
+order_items,stage_version_id,service_stage_versions,"business_id,id",N:1,RESTRICT,composite tenant FK
+order_items,perfume_id,perfumes,"business_id,id",N:1,RESTRICT,composite tenant FK
+order_counters,business_id,businesses,id,N:1,RESTRICT,tenant owner
+order_counters,outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+order_status_history,business_id,businesses,id,N:1,RESTRICT,tenant owner
+order_status_history,order_id,orders,"business_id,id",N:1,RESTRICT,composite tenant FK
+order_status_history,actor_id,profiles,id,N:1,RESTRICT,global reference
+order_adjustments,business_id,businesses,id,N:1,RESTRICT,tenant owner
+order_adjustments,order_id,orders,"business_id,id",N:1,RESTRICT,composite tenant FK
+order_adjustments,approval_id,approval_requests,"business_id,id",N:1,RESTRICT,composite tenant FK
+adjustment_lines,business_id,businesses,id,N:1,RESTRICT,tenant owner
+adjustment_lines,adjustment_id,order_adjustments,"business_id,id",N:1,RESTRICT,composite tenant FK
+adjustment_lines,item_id,order_items,"business_id,id",N:1,RESTRICT,composite tenant FK
+invoices,business_id,businesses,id,N:1,RESTRICT,tenant owner
+invoices,order_id,orders,"business_id,id",N:1,RESTRICT,composite tenant FK
+invoices,machine_session_id,machine_sessions,"business_id,id",N:1,RESTRICT,composite tenant FK
+invoices,customer_id,customers,"business_id,id",N:1,RESTRICT,composite tenant FK
+credit_notes,business_id,businesses,id,N:1,RESTRICT,tenant owner
+credit_notes,invoice_id,invoices,"business_id,id",N:1,RESTRICT,composite tenant FK
+credit_notes,approval_id,approval_requests,"business_id,id",N:1,RESTRICT,composite tenant FK
+debit_notes,business_id,businesses,id,N:1,RESTRICT,tenant owner
+debit_notes,invoice_id,invoices,"business_id,id",N:1,RESTRICT,composite tenant FK
+debit_notes,approval_id,approval_requests,"business_id,id",N:1,RESTRICT,composite tenant FK
+write_offs,business_id,businesses,id,N:1,RESTRICT,tenant owner
+write_offs,invoice_id,invoices,"business_id,id",N:1,RESTRICT,composite tenant FK
+write_offs,approval_id,approval_requests,"business_id,id",N:1,RESTRICT,composite tenant FK
+receivables,business_id,businesses,id,N:1,RESTRICT,tenant owner
+receivables,invoice_id,invoices,"business_id,id",N:1,RESTRICT,composite tenant FK
+billing_batches,business_id,businesses,id,N:1,RESTRICT,tenant owner
+billing_batches,customer_id,customers,"business_id,id",N:1,RESTRICT,composite tenant FK
+billing_batch_items,business_id,businesses,id,N:1,RESTRICT,tenant owner
+billing_batch_items,batch_id,billing_batches,"business_id,id",N:1,RESTRICT,composite tenant FK
+billing_batch_items,invoice_id,invoices,"business_id,id",N:1,RESTRICT,composite tenant FK
+payment_methods,business_id,businesses,id,N:1,RESTRICT,tenant owner
+payment_method_versions,business_id,businesses,id,N:1,RESTRICT,tenant owner
+payment_method_versions,method_id,payment_methods,"business_id,id",N:1,RESTRICT,composite tenant FK
+payment_method_versions,account_id,accounts,"business_id,id",N:1,RESTRICT,composite tenant FK
+payments,business_id,businesses,id,N:1,RESTRICT,tenant owner
+payments,method_version_id,payment_method_versions,"business_id,id",N:1,RESTRICT,composite tenant FK
+payments,merchant_id,merchant_accounts,"business_id,id",N:1,RESTRICT,composite tenant FK
+payments,cash_session_id,cash_sessions,"business_id,id",N:1,RESTRICT,composite tenant FK
+payment_allocations,business_id,businesses,id,N:1,RESTRICT,tenant owner
+payment_allocations,payment_id,payments,"business_id,id",N:1,RESTRICT,composite tenant FK
+payment_allocations,invoice_id,invoices,"business_id,id",N:1,RESTRICT,composite tenant FK
+payment_allocations,customer_id,customers,"business_id,id",N:1,RESTRICT,composite tenant FK
+payment_allocation_reversals,business_id,businesses,id,N:1,RESTRICT,tenant owner
+payment_allocation_reversals,allocation_id,payment_allocations,"business_id,id",N:1,RESTRICT,composite tenant FK
+payment_allocation_reversals,refund_id,refunds,"business_id,id",N:1,RESTRICT,composite tenant FK
+payment_allocation_reversals,credit_note_id,credit_notes,"business_id,id",N:1,RESTRICT,composite tenant FK
+payment_intents,business_id,businesses,id,N:1,RESTRICT,tenant owner
+payment_intents,invoice_id,invoices,"business_id,id",N:1,RESTRICT,composite tenant FK
+payment_intents,method_id,payment_methods,"business_id,id",N:1,RESTRICT,composite tenant FK
+payment_intents,merchant_id,merchant_accounts,"business_id,id",N:1,RESTRICT,composite tenant FK
+refund_obligations,business_id,businesses,id,N:1,RESTRICT,tenant owner
+refund_obligations,invoice_id,invoices,"business_id,id",N:1,RESTRICT,composite tenant FK
+refund_obligations,payment_id,payments,"business_id,id",N:1,RESTRICT,composite tenant FK
+refund_obligations,credit_note_id,credit_notes,"business_id,id",N:1,RESTRICT,composite tenant FK
+refunds,business_id,businesses,id,N:1,RESTRICT,tenant owner
+refunds,payment_id,payments,"business_id,id",N:1,RESTRICT,composite tenant FK
+refunds,obligation_id,refund_obligations,"business_id,id",N:1,RESTRICT,composite tenant FK
+refunds,credit_note_id,credit_notes,"business_id,id",N:1,RESTRICT,composite tenant FK
+refunds,approval_id,approval_requests,"business_id,id",N:1,RESTRICT,composite tenant FK
+refunds,cash_session_id,cash_sessions,"business_id,id",N:1,RESTRICT,composite tenant FK
+memberships,business_id,businesses,id,N:1,RESTRICT,tenant owner
+membership_versions,business_id,businesses,id,N:1,RESTRICT,tenant owner
+membership_versions,membership_id,memberships,"business_id,id",N:1,RESTRICT,composite tenant FK
+customer_memberships,business_id,businesses,id,N:1,RESTRICT,tenant owner
+customer_memberships,customer_id,customers,"business_id,id",N:1,RESTRICT,composite tenant FK
+customer_memberships,membership_version_id,membership_versions,"business_id,id",N:1,RESTRICT,composite tenant FK
+customer_memberships,payment_id,payments,"business_id,id",N:1,RESTRICT,composite tenant FK
+wallets,business_id,businesses,id,N:1,RESTRICT,tenant owner
+wallets,customer_id,customers,"business_id,id",N:1,RESTRICT,composite tenant FK
+wallet_lots,business_id,businesses,id,N:1,RESTRICT,tenant owner
+wallet_lots,wallet_id,wallets,"business_id,id",N:1,RESTRICT,composite tenant FK
+wallet_lots,source_payment_id,payments,"business_id,id",N:1,RESTRICT,composite tenant FK
+wallet_transactions,business_id,businesses,id,N:1,RESTRICT,tenant owner
+wallet_transactions,wallet_id,wallets,"business_id,id",N:1,RESTRICT,composite tenant FK
+wallet_transactions,source_payment_id,payments,"business_id,id",N:1,RESTRICT,composite tenant FK
+wallet_transactions,order_id,orders,"business_id,id",N:1,RESTRICT,composite tenant FK
+wallet_allocations,business_id,businesses,id,N:1,RESTRICT,tenant owner
+wallet_allocations,lot_id,wallet_lots,"business_id,id",N:1,RESTRICT,composite tenant FK
+wallet_allocations,transaction_id,wallet_transactions,"business_id,id",N:1,RESTRICT,composite tenant FK
+wallet_reservations,business_id,businesses,id,N:1,RESTRICT,tenant owner
+wallet_reservations,wallet_id,wallets,"business_id,id",N:1,RESTRICT,composite tenant FK
+wallet_reservations,approval_id,approval_requests,"business_id,id",N:1,RESTRICT,composite tenant FK
+deposit_packages,business_id,businesses,id,N:1,RESTRICT,tenant owner
+production_tasks,business_id,businesses,id,N:1,RESTRICT,tenant owner
+production_tasks,order_item_id,order_items,"business_id,id",N:1,RESTRICT,composite tenant FK
+production_tasks,workshop_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+production_tasks,assigned_employee_id,employees,"business_id,id",N:1,RESTRICT,composite tenant FK
+production_logs,business_id,businesses,id,N:1,RESTRICT,tenant owner
+production_logs,task_id,production_tasks,"business_id,id",N:1,RESTRICT,composite tenant FK
+production_logs,actor_id,profiles,id,N:1,RESTRICT,global reference
+task_intervals,business_id,businesses,id,N:1,RESTRICT,tenant owner
+task_intervals,task_id,production_tasks,"business_id,id",N:1,RESTRICT,composite tenant FK
+production_measurements,business_id,businesses,id,N:1,RESTRICT,tenant owner
+production_measurements,task_id,production_tasks,"business_id,id",N:1,RESTRICT,composite tenant FK
+qc_results,business_id,businesses,id,N:1,RESTRICT,tenant owner
+qc_results,task_id,production_tasks,"business_id,id",N:1,RESTRICT,composite tenant FK
+qc_check_results,business_id,businesses,id,N:1,RESTRICT,tenant owner
+qc_check_results,qc_id,qc_results,"business_id,id",N:1,RESTRICT,composite tenant FK
+qc_check_results,file_id,files,"business_id,id",N:1,RESTRICT,composite tenant FK
+packages,business_id,businesses,id,N:1,RESTRICT,tenant owner
+packages,order_id,orders,"business_id,id",N:1,RESTRICT,composite tenant FK
+packages,current_outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+packages,current_courier_id,employees,"business_id,id",N:1,RESTRICT,composite tenant FK
+packages,rack_id,racks,"business_id,id",N:1,RESTRICT,composite tenant FK
+package_items,business_id,businesses,id,N:1,RESTRICT,tenant owner
+package_items,package_id,packages,"business_id,id",N:1,RESTRICT,composite tenant FK
+package_items,order_item_id,order_items,"business_id,id",N:1,RESTRICT,composite tenant FK
+package_lineage,business_id,businesses,id,N:1,RESTRICT,tenant owner
+package_lineage,parent_package_id,packages,"business_id,id",N:1,RESTRICT,composite tenant FK
+package_lineage,child_package_id,packages,"business_id,id",N:1,RESTRICT,composite tenant FK
+custody_events,business_id,businesses,id,N:1,RESTRICT,tenant owner
+custody_events,package_id,packages,"business_id,id",N:1,RESTRICT,composite tenant FK
+custody_events,from_outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+custody_events,to_outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+custody_events,from_courier_id,employees,"business_id,id",N:1,RESTRICT,composite tenant FK
+custody_events,to_courier_id,employees,"business_id,id",N:1,RESTRICT,composite tenant FK
+handovers,business_id,businesses,id,N:1,RESTRICT,tenant owner
+handovers,order_id,orders,"business_id,id",N:1,RESTRICT,composite tenant FK
+handovers,proof_file_id,files,"business_id,id",N:1,RESTRICT,composite tenant FK
+handovers,approval_id,approval_requests,"business_id,id",N:1,RESTRICT,composite tenant FK
+handover_items,business_id,businesses,id,N:1,RESTRICT,tenant owner
+handover_items,handover_id,handovers,"business_id,id",N:1,RESTRICT,composite tenant FK
+handover_items,package_id,packages,"business_id,id",N:1,RESTRICT,composite tenant FK
+incidents,business_id,businesses,id,N:1,RESTRICT,tenant owner
+incidents,order_id,orders,"business_id,id",N:1,RESTRICT,composite tenant FK
+incidents,package_id,packages,"business_id,id",N:1,RESTRICT,composite tenant FK
+incidents,evidence_file_id,files,"business_id,id",N:1,RESTRICT,composite tenant FK
+incident_resolutions,business_id,businesses,id,N:1,RESTRICT,tenant owner
+incident_resolutions,incident_id,incidents,"business_id,id",N:1,RESTRICT,composite tenant FK
+incident_resolutions,credit_note_id,credit_notes,"business_id,id",N:1,RESTRICT,composite tenant FK
+incident_resolutions,refund_obligation_id,refund_obligations,"business_id,id",N:1,RESTRICT,composite tenant FK
+incident_resolutions,expense_id,expenses,"business_id,id",N:1,RESTRICT,composite tenant FK
+incident_resolutions,approval_id,approval_requests,"business_id,id",N:1,RESTRICT,composite tenant FK
+shipments,business_id,businesses,id,N:1,RESTRICT,tenant owner
+shipments,origin_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+shipments,destination_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+shipments,courier_id,employees,"business_id,id",N:1,RESTRICT,composite tenant FK
+shipment_items,business_id,businesses,id,N:1,RESTRICT,tenant owner
+shipment_items,shipment_id,shipments,"business_id,id",N:1,RESTRICT,composite tenant FK
+shipment_items,package_id,packages,"business_id,id",N:1,RESTRICT,composite tenant FK
+deliveries,business_id,businesses,id,N:1,RESTRICT,tenant owner
+deliveries,order_id,orders,"business_id,id",N:1,RESTRICT,composite tenant FK
+deliveries,customer_id,customers,"business_id,id",N:1,RESTRICT,composite tenant FK
+deliveries,courier_id,employees,"business_id,id",N:1,RESTRICT,composite tenant FK
+delivery_slots,business_id,businesses,id,N:1,RESTRICT,tenant owner
+delivery_slots,outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+delivery_legs,business_id,businesses,id,N:1,RESTRICT,tenant owner
+delivery_legs,delivery_id,deliveries,"business_id,id",N:1,RESTRICT,composite tenant FK
+delivery_legs,slot_id,delivery_slots,"business_id,id",N:1,RESTRICT,composite tenant FK
+delivery_events,business_id,businesses,id,N:1,RESTRICT,tenant owner
+delivery_events,delivery_id,deliveries,"business_id,id",N:1,RESTRICT,composite tenant FK
+delivery_events,actor_id,profiles,id,N:1,RESTRICT,global reference
+delivery_events,proof_file_id,files,"business_id,id",N:1,RESTRICT,composite tenant FK
+cod_collections,business_id,businesses,id,N:1,RESTRICT,tenant owner
+cod_collections,delivery_id,deliveries,"business_id,id",N:1,RESTRICT,composite tenant FK
+cod_collections,payment_id,payments,"business_id,id",N:1,RESTRICT,composite tenant FK
+cod_collections,courier_id,employees,"business_id,id",N:1,RESTRICT,composite tenant FK
+cod_remittances,business_id,businesses,id,N:1,RESTRICT,tenant owner
+cod_remittances,courier_id,employees,"business_id,id",N:1,RESTRICT,composite tenant FK
+cod_remittances,receive_account_id,accounts,"business_id,id",N:1,RESTRICT,composite tenant FK
+cod_remittance_items,business_id,businesses,id,N:1,RESTRICT,tenant owner
+cod_remittance_items,remittance_id,cod_remittances,"business_id,id",N:1,RESTRICT,composite tenant FK
+cod_remittance_items,collection_id,cod_collections,"business_id,id",N:1,RESTRICT,composite tenant FK
+accounts,business_id,businesses,id,N:1,RESTRICT,tenant owner
+accounts,outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+accounting_periods,business_id,businesses,id,N:1,RESTRICT,tenant owner
+period_closures,business_id,businesses,id,N:1,RESTRICT,tenant owner
+period_closures,period_id,accounting_periods,"business_id,id",N:1,RESTRICT,composite tenant FK
+period_closures,approval_id,approval_requests,"business_id,id",N:1,RESTRICT,composite tenant FK
+journal_entries,business_id,businesses,id,N:1,RESTRICT,tenant owner
+journal_entries,period_id,accounting_periods,"business_id,id",N:1,RESTRICT,composite tenant FK
+journal_entries,reversal_of,journal_entries,"business_id,id",N:1,RESTRICT,composite tenant FK
+journal_lines,business_id,businesses,id,N:1,RESTRICT,tenant owner
+journal_lines,entry_id,journal_entries,"business_id,id",N:1,RESTRICT,composite tenant FK
+journal_lines,account_id,accounts,"business_id,id",N:1,RESTRICT,composite tenant FK
+journal_lines,outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+cash_sessions,business_id,businesses,id,N:1,RESTRICT,tenant owner
+cash_sessions,outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+cash_sessions,cashier_id,profiles,id,N:1,RESTRICT,global reference
+cash_sessions,source_account_id,accounts,"business_id,id",N:1,RESTRICT,composite tenant FK
+cash_movements,business_id,businesses,id,N:1,RESTRICT,tenant owner
+cash_movements,session_id,cash_sessions,"business_id,id",N:1,RESTRICT,composite tenant FK
+cash_movements,entry_id,journal_entries,"business_id,id",N:1,RESTRICT,composite tenant FK
+shift_closures,business_id,businesses,id,N:1,RESTRICT,tenant owner
+shift_closures,session_id,cash_sessions,"business_id,id",N:1,RESTRICT,composite tenant FK
+shift_closures,approval_id,approval_requests,"business_id,id",N:1,RESTRICT,composite tenant FK
+cash_transfers,business_id,businesses,id,N:1,RESTRICT,tenant owner
+cash_transfers,from_account_id,accounts,"business_id,id",N:1,RESTRICT,composite tenant FK
+cash_transfers,to_account_id,accounts,"business_id,id",N:1,RESTRICT,composite tenant FK
+cash_transfers,approval_id,approval_requests,"business_id,id",N:1,RESTRICT,composite tenant FK
+equity_events,business_id,businesses,id,N:1,RESTRICT,tenant owner
+equity_events,account_id,accounts,"business_id,id",N:1,RESTRICT,composite tenant FK
+equity_events,approval_id,approval_requests,"business_id,id",N:1,RESTRICT,composite tenant FK
+expenses,business_id,businesses,id,N:1,RESTRICT,tenant owner
+expenses,outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+expenses,account_id,accounts,"business_id,id",N:1,RESTRICT,composite tenant FK
+expenses,proof_file_id,files,"business_id,id",N:1,RESTRICT,composite tenant FK
+expenses,approval_id,approval_requests,"business_id,id",N:1,RESTRICT,composite tenant FK
+expense_payments,business_id,businesses,id,N:1,RESTRICT,tenant owner
+expense_payments,expense_id,expenses,"business_id,id",N:1,RESTRICT,composite tenant FK
+expense_payments,method_id,payment_methods,"business_id,id",N:1,RESTRICT,composite tenant FK
+expense_payments,cash_session_id,cash_sessions,"business_id,id",N:1,RESTRICT,composite tenant FK
+merchant_accounts,business_id,businesses,id,N:1,RESTRICT,tenant owner
+settlements,business_id,businesses,id,N:1,RESTRICT,tenant owner
+settlements,merchant_id,merchant_accounts,"business_id,id",N:1,RESTRICT,composite tenant FK
+settlement_items,business_id,businesses,id,N:1,RESTRICT,tenant owner
+settlement_items,settlement_id,settlements,"business_id,id",N:1,RESTRICT,composite tenant FK
+settlement_items,payment_id,payments,"business_id,id",N:1,RESTRICT,composite tenant FK
+settlement_items,refund_id,refunds,"business_id,id",N:1,RESTRICT,composite tenant FK
+reconciliations,business_id,businesses,id,N:1,RESTRICT,tenant owner
+reconciliations,settlement_id,settlements,"business_id,id",N:1,RESTRICT,composite tenant FK
+reconciliations,journal_entry_id,journal_entries,"business_id,id",N:1,RESTRICT,composite tenant FK
+edc_terminals,business_id,businesses,id,N:1,RESTRICT,tenant owner
+edc_terminals,outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+edc_terminals,merchant_id,merchant_accounts,"business_id,id",N:1,RESTRICT,composite tenant FK
+edc_transactions,business_id,businesses,id,N:1,RESTRICT,tenant owner
+edc_transactions,terminal_id,edc_terminals,"business_id,id",N:1,RESTRICT,composite tenant FK
+edc_transactions,invoice_id,invoices,"business_id,id",N:1,RESTRICT,composite tenant FK
+edc_transactions,payment_id,payments,"business_id,id",N:1,RESTRICT,composite tenant FK
+edc_transactions,file_id,files,"business_id,id",N:1,RESTRICT,composite tenant FK
+merchant_withdrawals,business_id,businesses,id,N:1,RESTRICT,tenant owner
+merchant_withdrawals,merchant_id,merchant_accounts,"business_id,id",N:1,RESTRICT,composite tenant FK
+merchant_withdrawals,approval_id,approval_requests,"business_id,id",N:1,RESTRICT,composite tenant FK
+products,business_id,businesses,id,N:1,RESTRICT,tenant owner
+suppliers,business_id,businesses,id,N:1,RESTRICT,tenant owner
+uom_conversions,business_id,businesses,id,N:1,RESTRICT,tenant owner
+uom_conversions,product_id,products,"business_id,id",N:1,RESTRICT,composite tenant FK
+supplier_products,business_id,businesses,id,N:1,RESTRICT,tenant owner
+supplier_products,supplier_id,suppliers,"business_id,id",N:1,RESTRICT,composite tenant FK
+supplier_products,product_id,products,"business_id,id",N:1,RESTRICT,composite tenant FK
+stock_locations,business_id,businesses,id,N:1,RESTRICT,tenant owner
+stock_locations,outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+stock_locations,transfer_id,stock_transfers,"business_id,id",N:1,RESTRICT,composite tenant FK
+stock_balances,business_id,businesses,id,N:1,RESTRICT,tenant owner
+stock_balances,product_id,products,"business_id,id",N:1,RESTRICT,composite tenant FK
+stock_balances,location_id,stock_locations,"business_id,id",N:1,RESTRICT,composite tenant FK
+stock_movements,business_id,businesses,id,N:1,RESTRICT,tenant owner
+stock_movements,product_id,products,"business_id,id",N:1,RESTRICT,composite tenant FK
+stock_movements,location_id,stock_locations,"business_id,id",N:1,RESTRICT,composite tenant FK
+stock_return_allocations,business_id,businesses,id,N:1,RESTRICT,tenant owner
+stock_return_allocations,original_movement_id,stock_movements,"business_id,id",N:1,RESTRICT,composite tenant FK
+stock_return_allocations,return_movement_id,stock_movements,"business_id,id",N:1,RESTRICT,composite tenant FK
+purchase_orders,business_id,businesses,id,N:1,RESTRICT,tenant owner
+purchase_orders,supplier_id,suppliers,"business_id,id",N:1,RESTRICT,composite tenant FK
+purchase_orders,outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+purchase_items,business_id,businesses,id,N:1,RESTRICT,tenant owner
+purchase_items,purchase_id,purchase_orders,"business_id,id",N:1,RESTRICT,composite tenant FK
+purchase_items,product_id,products,"business_id,id",N:1,RESTRICT,composite tenant FK
+purchase_receipts,business_id,businesses,id,N:1,RESTRICT,tenant owner
+purchase_receipts,purchase_item_id,purchase_items,"business_id,id",N:1,RESTRICT,composite tenant FK
+supplier_invoices,business_id,businesses,id,N:1,RESTRICT,tenant owner
+supplier_invoices,purchase_id,purchase_orders,"business_id,id",N:1,RESTRICT,composite tenant FK
+stock_transfers,business_id,businesses,id,N:1,RESTRICT,tenant owner
+stock_transfers,origin_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+stock_transfers,destination_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+stock_transfer_items,business_id,businesses,id,N:1,RESTRICT,tenant owner
+stock_transfer_items,transfer_id,stock_transfers,"business_id,id",N:1,RESTRICT,composite tenant FK
+stock_transfer_items,product_id,products,"business_id,id",N:1,RESTRICT,composite tenant FK
+stock_transfer_events,business_id,businesses,id,N:1,RESTRICT,tenant owner
+stock_transfer_events,transfer_item_id,stock_transfer_items,"business_id,id",N:1,RESTRICT,composite tenant FK
+stock_counts,business_id,businesses,id,N:1,RESTRICT,tenant owner
+stock_counts,outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+stock_count_items,business_id,businesses,id,N:1,RESTRICT,tenant owner
+stock_count_items,count_id,stock_counts,"business_id,id",N:1,RESTRICT,composite tenant FK
+stock_count_items,product_id,products,"business_id,id",N:1,RESTRICT,composite tenant FK
+employees,business_id,businesses,id,N:1,RESTRICT,tenant owner
+employees,user_id,profiles,id,N:1,RESTRICT,global reference
+employee_assignments,business_id,businesses,id,N:1,RESTRICT,tenant owner
+employee_assignments,employee_id,employees,"business_id,id",N:1,RESTRICT,composite tenant FK
+employee_assignments,outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+work_shifts,business_id,businesses,id,N:1,RESTRICT,tenant owner
+work_shifts,outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+attendances,business_id,businesses,id,N:1,RESTRICT,tenant owner
+attendances,employee_id,employees,"business_id,id",N:1,RESTRICT,composite tenant FK
+attendances,shift_id,work_shifts,"business_id,id",N:1,RESTRICT,composite tenant FK
+attendance_corrections,business_id,businesses,id,N:1,RESTRICT,tenant owner
+attendance_corrections,attendance_id,attendances,"business_id,id",N:1,RESTRICT,composite tenant FK
+attendance_corrections,approval_id,approval_requests,"business_id,id",N:1,RESTRICT,composite tenant FK
+pay_rules,business_id,businesses,id,N:1,RESTRICT,tenant owner
+pay_rules,employee_id,employees,"business_id,id",N:1,RESTRICT,composite tenant FK
+pay_rules,outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+commission_events,business_id,businesses,id,N:1,RESTRICT,tenant owner
+commission_events,employee_id,employees,"business_id,id",N:1,RESTRICT,composite tenant FK
+commission_events,pay_rule_id,pay_rules,"business_id,id",N:1,RESTRICT,composite tenant FK
+commission_events,invoice_id,invoices,"business_id,id",N:1,RESTRICT,composite tenant FK
+commission_events,task_id,production_tasks,"business_id,id",N:1,RESTRICT,composite tenant FK
+employee_loans,business_id,businesses,id,N:1,RESTRICT,tenant owner
+employee_loans,employee_id,employees,"business_id,id",N:1,RESTRICT,composite tenant FK
+employee_loans,approval_id,approval_requests,"business_id,id",N:1,RESTRICT,composite tenant FK
+employee_loan_schedules,business_id,businesses,id,N:1,RESTRICT,tenant owner
+employee_loan_schedules,loan_id,employee_loans,"business_id,id",N:1,RESTRICT,composite tenant FK
+employee_loan_movements,business_id,businesses,id,N:1,RESTRICT,tenant owner
+employee_loan_movements,loan_id,employee_loans,"business_id,id",N:1,RESTRICT,composite tenant FK
+payrolls,business_id,businesses,id,N:1,RESTRICT,tenant owner
+payroll_items,business_id,businesses,id,N:1,RESTRICT,tenant owner
+payroll_items,payroll_id,payrolls,"business_id,id",N:1,RESTRICT,composite tenant FK
+payroll_items,employee_id,employees,"business_id,id",N:1,RESTRICT,composite tenant FK
+payroll_components,business_id,businesses,id,N:1,RESTRICT,tenant owner
+payroll_components,payroll_item_id,payroll_items,"business_id,id",N:1,RESTRICT,composite tenant FK
+payroll_components,commission_event_id,commission_events,"business_id,id",N:1,RESTRICT,composite tenant FK
+payroll_payouts,business_id,businesses,id,N:1,RESTRICT,tenant owner
+payroll_payouts,payroll_item_id,payroll_items,"business_id,id",N:1,RESTRICT,composite tenant FK
+promotions,business_id,businesses,id,N:1,RESTRICT,tenant owner
+promotion_versions,business_id,businesses,id,N:1,RESTRICT,tenant owner
+promotion_versions,promotion_id,promotions,"business_id,id",N:1,RESTRICT,composite tenant FK
+promo_accruals,business_id,businesses,id,N:1,RESTRICT,tenant owner
+promo_accruals,promotion_version_id,promotion_versions,"business_id,id",N:1,RESTRICT,composite tenant FK
+promo_accruals,customer_id,customers,"business_id,id",N:1,RESTRICT,composite tenant FK
+promo_accruals,invoice_id,invoices,"business_id,id",N:1,RESTRICT,composite tenant FK
+vouchers,business_id,businesses,id,N:1,RESTRICT,tenant owner
+vouchers,promotion_id,promotions,"business_id,id",N:1,RESTRICT,composite tenant FK
+voucher_redemptions,business_id,businesses,id,N:1,RESTRICT,tenant owner
+voucher_redemptions,voucher_id,vouchers,"business_id,id",N:1,RESTRICT,composite tenant FK
+voucher_redemptions,customer_id,customers,"business_id,id",N:1,RESTRICT,composite tenant FK
+voucher_redemptions,order_id,orders,"business_id,id",N:1,RESTRICT,composite tenant FK
+referrals,business_id,businesses,id,N:1,RESTRICT,tenant owner
+referrals,referrer_id,customers,"business_id,id",N:1,RESTRICT,composite tenant FK
+referral_attributions,business_id,businesses,id,N:1,RESTRICT,tenant owner
+referral_attributions,referral_id,referrals,"business_id,id",N:1,RESTRICT,composite tenant FK
+referral_attributions,customer_id,customers,"business_id,id",N:1,RESTRICT,composite tenant FK
+referral_attributions,invoice_id,invoices,"business_id,id",N:1,RESTRICT,composite tenant FK
+loyalty_rules,business_id,businesses,id,N:1,RESTRICT,tenant owner
+loyalty_lots,business_id,businesses,id,N:1,RESTRICT,tenant owner
+loyalty_lots,customer_id,customers,"business_id,id",N:1,RESTRICT,composite tenant FK
+loyalty_transactions,business_id,businesses,id,N:1,RESTRICT,tenant owner
+loyalty_transactions,customer_id,customers,"business_id,id",N:1,RESTRICT,composite tenant FK
+loyalty_allocations,business_id,businesses,id,N:1,RESTRICT,tenant owner
+loyalty_allocations,lot_id,loyalty_lots,"business_id,id",N:1,RESTRICT,composite tenant FK
+loyalty_allocations,transaction_id,loyalty_transactions,"business_id,id",N:1,RESTRICT,composite tenant FK
+segments,business_id,businesses,id,N:1,RESTRICT,tenant owner
+campaigns,business_id,businesses,id,N:1,RESTRICT,tenant owner
+campaigns,segment_id,segments,"business_id,id",N:1,RESTRICT,composite tenant FK
+campaigns,template_id,notification_templates,"business_id,id",N:1,RESTRICT,composite tenant FK
+campaign_recipients,business_id,businesses,id,N:1,RESTRICT,tenant owner
+campaign_recipients,campaign_id,campaigns,"business_id,id",N:1,RESTRICT,composite tenant FK
+campaign_recipients,customer_id,customers,"business_id,id",N:1,RESTRICT,composite tenant FK
+notification_templates,business_id,businesses,id,N:1,RESTRICT,tenant owner
+notification_template_versions,business_id,businesses,id,N:1,RESTRICT,tenant owner
+notification_template_versions,template_id,notification_templates,"business_id,id",N:1,RESTRICT,composite tenant FK
+notification_logs,business_id,businesses,id,N:1,RESTRICT,tenant owner
+notification_logs,template_version_id,notification_template_versions,"business_id,id",N:1,RESTRICT,composite tenant FK
+provider_delivery_attempts,business_id,businesses,id,N:1,RESTRICT,tenant owner
+provider_delivery_attempts,notification_id,notification_logs,"business_id,id",N:1,RESTRICT,composite tenant FK
+integrations,business_id,businesses,id,N:1,RESTRICT,tenant owner
+integrations,merchant_id,merchant_accounts,"business_id,id",N:1,RESTRICT,composite tenant FK
+integration_versions,business_id,businesses,id,N:1,RESTRICT,tenant owner
+integration_versions,integration_id,integrations,"business_id,id",N:1,RESTRICT,composite tenant FK
+outbox_events,business_id,businesses,id,N:1,RESTRICT,tenant owner
+webhook_events,business_id,businesses,id,N:1,RESTRICT,tenant owner
+webhook_events,merchant_id,merchant_accounts,"business_id,id",N:1,RESTRICT,composite tenant FK
+devices,business_id,businesses,id,N:1,RESTRICT,tenant owner
+devices,outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+devices,user_id,profiles,id,N:1,RESTRICT,global reference
+print_jobs,business_id,businesses,id,N:1,RESTRICT,tenant owner
+print_jobs,order_id,orders,"business_id,id",N:1,RESTRICT,composite tenant FK
+print_jobs,package_id,packages,"business_id,id",N:1,RESTRICT,composite tenant FK
+print_jobs,shipment_id,shipments,"business_id,id",N:1,RESTRICT,composite tenant FK
+print_jobs,device_id,devices,"business_id,id",N:1,RESTRICT,composite tenant FK
+print_attempts,business_id,businesses,id,N:1,RESTRICT,tenant owner
+print_attempts,job_id,print_jobs,"business_id,id",N:1,RESTRICT,composite tenant FK
+receipt_revisions,business_id,businesses,id,N:1,RESTRICT,tenant owner
+receipt_revisions,order_id,orders,"business_id,id",N:1,RESTRICT,composite tenant FK
+machines,business_id,businesses,id,N:1,RESTRICT,tenant owner
+machines,outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+machine_programs,business_id,businesses,id,N:1,RESTRICT,tenant owner
+machine_programs,machine_id,machines,"business_id,id",N:1,RESTRICT,composite tenant FK
+machine_device_epochs,business_id,businesses,id,N:1,RESTRICT,tenant owner
+machine_device_epochs,machine_id,machines,"business_id,id",N:1,RESTRICT,composite tenant FK
+machine_sessions,business_id,businesses,id,N:1,RESTRICT,tenant owner
+machine_sessions,machine_id,machines,"business_id,id",N:1,RESTRICT,composite tenant FK
+machine_sessions,program_id,machine_programs,"business_id,id",N:1,RESTRICT,composite tenant FK
+machine_sessions,invoice_id,invoices,"business_id,id",N:1,RESTRICT,composite tenant FK
+machine_commands,business_id,businesses,id,N:1,RESTRICT,tenant owner
+machine_commands,session_id,machine_sessions,"business_id,id",N:1,RESTRICT,composite tenant FK
+machine_commands,device_epoch_id,machine_device_epochs,"business_id,id",N:1,RESTRICT,composite tenant FK
+machine_events,business_id,businesses,id,N:1,RESTRICT,tenant owner
+machine_events,session_id,machine_sessions,"business_id,id",N:1,RESTRICT,composite tenant FK
+machine_events,device_epoch_id,machine_device_epochs,"business_id,id",N:1,RESTRICT,composite tenant FK
+investors,business_id,businesses,id,N:1,RESTRICT,tenant owner
+investors,user_id,profiles,id,N:1,RESTRICT,global reference
+investment_pools,business_id,businesses,id,N:1,RESTRICT,tenant owner
+investment_pools,outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+investments,business_id,businesses,id,N:1,RESTRICT,tenant owner
+investments,investor_id,investors,"business_id,id",N:1,RESTRICT,composite tenant FK
+investments,pool_id,investment_pools,"business_id,id",N:1,RESTRICT,composite tenant FK
+investment_versions,business_id,businesses,id,N:1,RESTRICT,tenant owner
+investment_versions,investment_id,investments,"business_id,id",N:1,RESTRICT,composite tenant FK
+profit_shares,business_id,businesses,id,N:1,RESTRICT,tenant owner
+profit_shares,investment_id,investments,"business_id,id",N:1,RESTRICT,composite tenant FK
+profit_shares,period_id,accounting_periods,"business_id,id",N:1,RESTRICT,composite tenant FK
+profit_share_payouts,business_id,businesses,id,N:1,RESTRICT,tenant owner
+profit_share_payouts,share_id,profit_shares,"business_id,id",N:1,RESTRICT,composite tenant FK
+profit_share_payouts,account_id,accounts,"business_id,id",N:1,RESTRICT,composite tenant FK
+subscriptions,business_id,businesses,id,N:1,RESTRICT,tenant owner
+subscriptions,plan_id,plans,id,N:1,RESTRICT,global reference
+billing_invoices,business_id,businesses,id,N:1,RESTRICT,tenant owner
+billing_invoices,subscription_id,subscriptions,"business_id,id",N:1,RESTRICT,composite tenant FK
+billing_payment_events,business_id,businesses,id,N:1,RESTRICT,tenant owner
+billing_payment_events,billing_invoice_id,billing_invoices,"business_id,id",N:1,RESTRICT,composite tenant FK
+platform_support_grants,business_id,businesses,id,N:1,RESTRICT,tenant owner
+platform_support_grants,actor_id,platform_admins,id,N:1,RESTRICT,global reference
+platform_support_grants,approved_by,profiles,id,N:1,RESTRICT,global reference
+insight_runs,business_id,businesses,id,N:1,RESTRICT,tenant owner
+insight_runs,actor_id,profiles,id,N:1,RESTRICT,global reference
+approval_policies,business_id,businesses,id,N:1,RESTRICT,tenant owner
+approval_requests,business_id,businesses,id,N:1,RESTRICT,tenant owner
+approval_requests,outlet_id,outlets,"business_id,id",N:1,RESTRICT,composite tenant FK
+approval_requests,requester_id,profiles,id,N:1,RESTRICT,global reference
+approval_requests,approver_id,profiles,id,N:1,RESTRICT,global reference
+approval_consumptions,business_id,businesses,id,N:1,RESTRICT,tenant owner
+approval_consumptions,approval_id,approval_requests,"business_id,id",N:1,RESTRICT,composite tenant FK
+audit_logs,business_id,businesses,id,N:1,RESTRICT,tenant owner
+audit_logs,actor_id,profiles,id,N:1,RESTRICT,global reference
+audit_archive_batches,business_id,businesses,id,N:1,RESTRICT,tenant owner
+audit_archive_batches,archive_file_id,files,"business_id,id",N:1,RESTRICT,composite tenant FK
+command_keys,business_id,businesses,id,N:1,RESTRICT,tenant owner
+idempotency_keys,business_id,businesses,id,N:1,RESTRICT,tenant owner
+idempotency_keys,actor_id,profiles,id,N:1,RESTRICT,global reference
+tracking_tokens,business_id,businesses,id,N:1,RESTRICT,tenant owner
+tracking_tokens,order_id,orders,"business_id,id",N:1,RESTRICT,composite tenant FK
+tracking_sessions,business_id,businesses,id,N:1,RESTRICT,tenant owner
+tracking_sessions,token_id,tracking_tokens,"business_id,id",N:1,RESTRICT,composite tenant FK
+files,business_id,businesses,id,N:1,RESTRICT,tenant owner
+files,owner_id,profiles,id,N:1,RESTRICT,global reference
+imports,business_id,businesses,id,N:1,RESTRICT,tenant owner
+imports,file_id,files,"business_id,id",N:1,RESTRICT,composite tenant FK
+imports,owner_id,profiles,id,N:1,RESTRICT,global reference
+import_rows,business_id,businesses,id,N:1,RESTRICT,tenant owner
+import_rows,import_id,imports,"business_id,id",N:1,RESTRICT,composite tenant FK
+exports,business_id,businesses,id,N:1,RESTRICT,tenant owner
+exports,file_id,files,"business_id,id",N:1,RESTRICT,composite tenant FK
+exports,owner_id,profiles,id,N:1,RESTRICT,global reference
+privacy_requests,business_id,businesses,id,N:1,RESTRICT,tenant owner
+privacy_requests,file_id,files,"business_id,id",N:1,RESTRICT,composite tenant FK
+privacy_tombstones,business_id,businesses,id,N:1,RESTRICT,tenant owner
+privacy_tombstones,request_id,privacy_requests,"business_id,id",N:1,RESTRICT,composite tenant FK
+legal_holds,business_id,businesses,id,N:1,RESTRICT,tenant owner
+sync_devices,business_id,businesses,id,N:1,RESTRICT,tenant owner
+sync_devices,user_id,profiles,id,N:1,RESTRICT,global reference
+sync_operations,business_id,businesses,id,N:1,RESTRICT,tenant owner
+sync_operations,device_id,sync_devices,"business_id,id",N:1,RESTRICT,composite tenant FK
+support_tickets,business_id,businesses,id,N:1,RESTRICT,tenant owner
+support_tickets,requester_id,profiles,id,N:1,RESTRICT,global reference
+support_messages,business_id,businesses,id,N:1,RESTRICT,tenant owner
+support_messages,ticket_id,support_tickets,"business_id,id",N:1,RESTRICT,composite tenant FK
+support_messages,actor_id,profiles,id,N:1,RESTRICT,global reference
+notifications,business_id,businesses,id,N:1,RESTRICT,tenant owner
+notifications,user_id,profiles,id,N:1,RESTRICT,global reference
