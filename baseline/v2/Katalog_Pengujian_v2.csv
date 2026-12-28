@@ -1,0 +1,355 @@
+Test ID,Requirement refs,Type,Given/When,Expected,Runtime status
+T-AUTH-01,AUTH-01,Acceptance,Seed A/B; valid role and state,Owner password benar tanpa MFA tetap 403 MFA_REQUIRED; kode dipakai ulang gagal; 6 percobaan kena 429.,NOT RUN
+NEG-AUTH-01,AUTH-01,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-AUTH-01,AUTH-01,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-AUTH-02,AUTH-02,Acceptance,Seed A/B; valid role and state,Email telah ada mendapat pesan sama; consent versi lama 422; undangan lain tidak mengubah role.,NOT RUN
+NEG-AUTH-02,AUTH-02,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-AUTH-02,AUTH-02,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-AUTH-03,AUTH-03,Acceptance,Seed A/B; valid role and state,Replay token gagal; redirect arbitrary diabaikan; sesi lama tidak bisa mengakses action.,NOT RUN
+NEG-AUTH-03,AUTH-03,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-AUTH-03,AUTH-03,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-AUTH-04,AUTH-04,Acceptance,Seed A/B; valid role and state,Retry client_id sama satu tenant; gagal seed tidak meninggalkan orphan; tidak menerima user_id/role dari klien.,NOT RUN
+NEG-AUTH-04,AUTH-04,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-AUTH-04,AUTH-04,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-AUTH-05,AUTH-05,Acceptance,Seed A/B; valid role and state,"Switch A ke B: tidak terlihat daftar/draft A, akses kembali A butuh scope aktif.",NOT RUN
+NEG-AUTH-05,AUTH-05,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-AUTH-05,AUTH-05,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-AUTH-06,AUTH-06,Acceptance,Seed A/B; valid role and state,Dua owner revoke paralel: satu ditolak LAST_OWNER; invite revoked tidak bisa accept; role escalation ditolak.,NOT RUN
+NEG-AUTH-06,AUTH-06,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-AUTH-06,AUTH-06,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-AUTH-07,AUTH-07,Acceptance,Seed A/B; valid role and state,JWT sebelum revoke tidak diterima; user A tidak melihat sesi B.,NOT RUN
+NEG-AUTH-07,AUTH-07,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-AUTH-07,AUTH-07,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-SET-01,SET-01,Acceptance,Seed A/B; valid role and state,Perubahan Asia/Jakarta→Asia/Makassar tidak mengubah business_date transaksi lama.,NOT RUN
+NEG-SET-01,SET-01,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-SET-01,SET-01,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-SET-02,SET-02,Acceptance,Seed A/B; valid role and state,Tutup outlet dengan order aktif 409; workshop lintas tenant 404; hari libur dipakai SLA.,NOT RUN
+NEG-SET-02,SET-02,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-SET-02,SET-02,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-SET-03,SET-03,Acceptance,Seed A/B; valid role and state,Order lama tetap stage version awal setelah layanan diedit; stage duplikat ditolak.,NOT RUN
+NEG-SET-03,SET-03,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-SET-03,SET-03,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-SET-04,SET-04,Acceptance,Seed A/B; valid role and state,Dua tarif overlap paralel: satu 409; tanggal tepat batas memilih versi baru; quote expired harus dihitung ulang.,NOT RUN
+NEG-SET-04,SET-04,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-SET-04,SET-04,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-SET-05,SET-05,Acceptance,Seed A/B; valid role and state,"Dua paket untuk satu slot: hanya satu berhasil, kapasitas tidak negatif.",NOT RUN
+NEG-SET-05,SET-05,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-SET-05,SET-05,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-SET-06,SET-06,Acceptance,Seed A/B; valid role and state,"Diskon 100% hanya owner approval, total 0 bukan cash; prefix tidak collision karena outlet code tetap.",NOT RUN
+NEG-SET-06,SET-06,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-SET-06,SET-06,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-SET-07,SET-07,Acceptance,Seed A/B; valid role and state,CASH menunjuk REVENUE ditolak; payment lama tetap akun snapshot.,NOT RUN
+NEG-SET-07,SET-07,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-SET-07,SET-07,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-DASH-01,DASH-01,Acceptance,Seed A/B; valid role and state,"Order Desember, pembayaran Januari masuk receipts Januari tanpa mengubah omzet Desember.",NOT RUN
+NEG-DASH-01,DASH-01,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-DASH-01,DASH-01,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-DASH-02,DASH-02,Acceptance,Seed A/B; valid role and state,Kasir tanpa shift tidak bisa menerima tunai; shift orang lain tidak muncul.,NOT RUN
+NEG-DASH-02,DASH-02,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-DASH-02,DASH-02,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-DASH-03,DASH-03,Acceptance,Seed A/B; valid role and state,"Operator workshop A2 boleh task kiriman A1, tidak bisa membaca pembayaran A1.",NOT RUN
+NEG-DASH-03,DASH-03,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-DASH-03,DASH-03,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-DASH-04,DASH-04,Acceptance,Seed A/B; valid role and state,Kurir D1 tidak dapat membuka tugas D2 dengan ID; tugas unassigned tidak muncul.,NOT RUN
+NEG-DASH-04,DASH-04,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-DASH-04,DASH-04,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-DASH-05,DASH-05,Acceptance,Seed A/B; valid role and state,Read-all A tidak mengubah B; revoked permission menyebabkan sumber 404.,NOT RUN
+NEG-DASH-05,DASH-05,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-DASH-05,DASH-05,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-DASH-06,DASH-06,Acceptance,Seed A/B; valid role and state,Kredit Januari untuk nota Desember muncul Januari; export outlet tak berizin 403.,NOT RUN
+NEG-DASH-06,DASH-06,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-DASH-06,DASH-06,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-POS-01,POS-01,Acceptance,Seed A/B; valid role and state,Tenant A/B nomor nota sama tidak leak; cursor pagination tanpa duplicate pada snapshot.,NOT RUN
+NEG-POS-01,POS-01,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-POS-01,POS-01,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-POS-02,POS-02,Acceptance,Seed A/B; valid role and state,"Timeout sesudah commit retry lintas kasir same payload → satu nota, cash dan bag; quote expired 409 tanpa side effect.",NOT RUN
+NEG-POS-02,POS-02,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-POS-02,POS-02,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-POS-03,POS-03,Acceptance,Seed A/B; valid role and state,"Koreksi setelah wash mengubah invoice via delta, histori asli tetap; cetak tidak membuat pembayaran.",NOT RUN
+NEG-POS-03,POS-03,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-POS-03,POS-03,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-POS-04,POS-04,Acceptance,Seed A/B; valid role and state,"Cash lunas lalu QRIS captured → balance 0, kelebihan ke liability, tidak revenue ganda.",NOT RUN
+NEG-POS-04,POS-04,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-POS-04,POS-04,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-POS-05,POS-05,Acceptance,Seed A/B; valid role and state,Paket masih transit → 422 NOT_AT_RELEASE_OUTLET; replay tidak membuat serah ganda.,NOT RUN
+NEG-POS-05,POS-05,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-POS-05,POS-05,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-POS-06,POS-06,Acceptance,Seed A/B; valid role and state,Dua refund Rp70k terhadap Rp100k hanya satu diterima; credit 30k + refund 30k dari lunas 100k → due 0.,NOT RUN
+NEG-POS-06,POS-06,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-POS-06,POS-06,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-POS-07,POS-07,Acceptance,Seed A/B; valid role and state,"Printer paper jam, retry creates print attempt only; old revision still retrievable authorized.",NOT RUN
+NEG-POS-07,POS-07,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-POS-07,POS-07,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-PROD-01,PROD-01,Acceptance,Seed A/B; valid role and state,Two claims same version one wins; reassign to inactive employee denied.,NOT RUN
+NEG-PROD-01,PROD-01,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-PROD-01,PROD-01,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-PROD-02,PROD-02,Acceptance,Seed A/B; valid role and state,Pause 10 min not counted work; duplicate complete one next-stage event; price unchanged.,NOT RUN
+NEG-PROD-02,PROD-02,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-PROD-02,PROD-02,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-PROD-03,PROD-03,Acceptance,Seed A/B; valid role and state,"QC fails item A while item B pass: A reset, B intact, order not release-ready.",NOT RUN
+NEG-PROD-03,PROD-03,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-PROD-03,PROD-03,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-PROD-04,PROD-04,Acceptance,Seed A/B; valid role and state,Order at central workshop packed but not returned remains WAIT_RETURN; two concurrent rack writes cap enforced.,NOT RUN
+NEG-PROD-04,PROD-04,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-PROD-04,PROD-04,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-PROD-05,PROD-05,Acceptance,Seed A/B; valid role and state,"Express crossing closed hours uses original calendar, manual override not retroactively changes original SLA.",NOT RUN
+NEG-PROD-05,PROD-05,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-PROD-05,PROD-05,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-PROD-06,PROD-06,Acceptance,Seed A/B; valid role and state,Close while compensation pending denied; missing package blocks handover.,NOT RUN
+NEG-PROD-06,PROD-06,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-PROD-06,PROD-06,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-CUS-01,CUS-01,Acceptance,Seed A/B; valid role and state,Two family customers same phone allowed explicit reason; blank phone valid; cross tenant search denied.,NOT RUN
+NEG-CUS-01,CUS-01,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-CUS-01,CUS-01,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-CUS-02,CUS-02,Acceptance,Seed A/B; valid role and state,Opt-out after schedule before send → skipped; past receipts intact.,NOT RUN
+NEG-CUS-02,CUS-02,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-CUS-02,CUS-02,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-CUS-03,CUS-03,Acceptance,Seed A/B; valid role and state,"Renew before expiry extends term, no overlap; no double benefit on same order.",NOT RUN
+NEG-CUS-03,CUS-03,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-CUS-03,CUS-03,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-CUS-04,CUS-04,Acceptance,Seed A/B; valid role and state,Withdrawal and pay simultaneous cannot overdraw; bonus not withdrawable.,NOT RUN
+NEG-CUS-04,CUS-04,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-CUS-04,CUS-04,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-CUS-05,CUS-05,Acceptance,Seed A/B; valid role and state,Both have active deposit → MERGE_BLOCKED no changes; source alias lookup resolves target authorized.,NOT RUN
+NEG-CUS-05,CUS-05,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-CUS-05,CUS-05,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-CUS-06,CUS-06,Acceptance,Seed A/B; valid role and state,Leaked expired/revoked token denied; tracking response no phone/address/payment detail.,NOT RUN
+NEG-CUS-06,CUS-06,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-CUS-06,CUS-06,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-FIN-01,FIN-01,Acceptance,Seed A/B; valid role and state,"Concurrent pay/close: either payment included before close or rejected, no lost cash.",NOT RUN
+NEG-FIN-01,FIN-01,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-FIN-01,FIN-01,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-FIN-02,FIN-02,Acceptance,Seed A/B; valid role and state,"Sent 100k not received → transit 100k, destination not increased; no transfer across tenant.",NOT RUN
+NEG-FIN-02,FIN-02,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-FIN-02,FIN-02,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-FIN-03,FIN-03,Acceptance,Seed A/B; valid role and state,Retry expense payout same id one movement; closed date original preserved with posting date next open.,NOT RUN
+NEG-FIN-03,FIN-03,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-FIN-03,FIN-03,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-FIN-04,FIN-04,Acceptance,Seed A/B; valid role and state,Payment 60k split 40k/20k on two invoices exactly one cash event; writeoff does not alter payment cash.,NOT RUN
+NEG-FIN-04,FIN-04,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-FIN-04,FIN-04,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-FIN-05,FIN-05,Acceptance,Seed A/B; valid role and state,Unbalanced 100 vs 99 rejected; duplicate reversal denied; direct UPDATE posted denied.,NOT RUN
+NEG-FIN-05,FIN-05,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-FIN-05,FIN-05,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-FIN-06,FIN-06,Acceptance,Seed A/B; valid role and state,Assets=liabilities+equity including opening; transfer does not create revenue.,NOT RUN
+NEG-FIN-06,FIN-06,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-FIN-06,FIN-06,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-FIN-07,FIN-07,Acceptance,Seed A/B; valid role and state,"Verified callback after close posts next open, old hash unchanged; no open period queue exception, alert finance.",NOT RUN
+NEG-FIN-07,FIN-07,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-FIN-07,FIN-07,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-INV-01,INV-01,Acceptance,Seed A/B; valid role and state,1 L=1000 ml; zero denominator rejected; product used cannot change base unit.,NOT RUN
+NEG-INV-01,INV-01,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-INV-01,INV-01,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-INV-02,INV-02,Acceptance,Seed A/B; valid role and state,"3 units value 100, three issues totals 100 and residual 0.",NOT RUN
+NEG-INV-02,INV-02,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-INV-02,INV-02,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-INV-03,INV-03,Acceptance,Seed A/B; valid role and state,"PO 10 receipt 6 then cancel remainder 4, stock 6; repeat receipt id no delta.",NOT RUN
+NEG-INV-03,INV-03,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-INV-03,INV-03,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-INV-04,INV-04,Acceptance,Seed A/B; valid role and state,Two return requests each 4 of original 5: second denied; value original restored.,NOT RUN
+NEG-INV-04,INV-04,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-INV-04,INV-04,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-INV-05,INV-05,Acceptance,Seed A/B; valid role and state,Ship 10 receive 6 → transit 4; replay receive unchanged.,NOT RUN
+NEG-INV-05,INV-05,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-INV-05,INV-05,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-INV-06,INV-06,Acceptance,Seed A/B; valid role and state,Stock used after snapshot → 409 COUNT_STALE until recount; no overwrite ledger.,NOT RUN
+NEG-INV-06,INV-06,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-INV-06,INV-06,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-HR-01,HR-01,Acceptance,Seed A/B; valid role and state,Move A1→A2 invalidates old shift access; no new attendance after deactivation.,NOT RUN
+NEG-HR-01,HR-01,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-HR-01,HR-01,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-HR-02,HR-02,Acceptance,Seed A/B; valid role and state,Two shifts same day both valid; cross-midnight duration positive; correction final payroll not rewrite.,NOT RUN
+NEG-HR-02,HR-02,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-HR-02,HR-02,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-HR-03,HR-03,Acceptance,Seed A/B; valid role and state,Midperiod rate change applies event time; rework attempt not duplicate commission.,NOT RUN
+NEG-HR-03,HR-03,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-HR-03,HR-03,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-HR-04,HR-04,Acceptance,Seed A/B; valid role and state,"Remaining 20k deduction requested 30k rejected/capped only explicit policy, no negative salary.",NOT RUN
+NEG-HR-04,HR-04,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-HR-04,HR-04,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-HR-05,HR-05,Acceptance,Seed A/B; valid role and state,Pay partial then retry same ID no extra cash; no two finals overlap; net >=0.,NOT RUN
+NEG-HR-05,HR-05,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-HR-05,HR-05,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-HR-06,HR-06,Acceptance,Seed A/B; valid role and state,User without employee gets empty/403; file ID of another employee denied.,NOT RUN
+NEG-HR-06,HR-06,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-HR-06,HR-06,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-LOG-01,LOG-01,Acceptance,Seed A/B; valid role and state,Outlet without washer sends intake bag to workshop before PACK; duplicate active shipment denied.,NOT RUN
+NEG-LOG-01,LOG-01,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-LOG-01,LOG-01,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-LOG-02,LOG-02,Acceptance,Seed A/B; valid role and state,One package missing → manifest remains PART_RECEIVED; repeat scan does not duplicate custody.,NOT RUN
+NEG-LOG-02,LOG-02,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-LOG-02,LOG-02,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-LOG-03,LOG-03,Acceptance,Seed A/B; valid role and state,Pickup before order works; slot capacity 1 concurrent only one; order not auto cancel.,NOT RUN
+NEG-LOG-03,LOG-03,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-LOG-03,LOG-03,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-LOG-04,LOG-04,Acceptance,Seed A/B; valid role and state,"Driver collected 50k, order payment confirmed; till unchanged until remittance; failed delivery not handed over.",NOT RUN
+NEG-LOG-04,LOG-04,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-LOG-04,LOG-04,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-LOG-05,LOG-05,Acceptance,Seed A/B; valid role and state,50k collection remit 30k → driver cash outstanding 20k.,NOT RUN
+NEG-LOG-05,LOG-05,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-LOG-05,LOG-05,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-MKT-01,MKT-01,Acceptance,Seed A/B; valid role and state,Two equal benefits deterministic same winner; expired or tenant mismatch denied.,NOT RUN
+NEG-MKT-01,MKT-01,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-MKT-01,MKT-01,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-MKT-02,MKT-02,Acceptance,Seed A/B; valid role and state,Quota last unit concurrent one order; cancel retry releases once; self-referral denied.,NOT RUN
+NEG-MKT-02,MKT-02,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-MKT-02,MKT-02,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-MKT-03,MKT-03,Acceptance,Seed A/B; valid role and state,"Refund earned 100 after spent 80 → available 0, debt 80, future earn offsets.",NOT RUN
+NEG-MKT-03,MKT-03,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-MKT-03,MKT-03,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-MKT-04,MKT-04,Acceptance,Seed A/B; valid role and state,"Unknown filter key 400; opted-out excluded, operator sees counts not raw phones.",NOT RUN
+NEG-MKT-04,MKT-04,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-MKT-04,MKT-04,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-MKT-05,MKT-05,Acceptance,Seed A/B; valid role and state,Consent revoked in queue → skipped; cancel stops pending but records sent.,NOT RUN
+NEG-MKT-05,MKT-05,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-MKT-05,MKT-05,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-COM-01,COM-01,Acceptance,Seed A/B; valid role and state,Provider rejected template cannot activate; unknown variable denied.,NOT RUN
+NEG-COM-01,COM-01,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-COM-01,COM-01,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-COM-02,COM-02,Acceptance,Seed A/B; valid role and state,"Disconnect with pending intent stays DRAINING, webhook still verified; tenant mismatch merchant rejected.",NOT RUN
+NEG-COM-02,COM-02,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-COM-02,COM-02,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-COM-03,COM-03,Acceptance,Seed A/B; valid role and state,"Crash after provider accepts → UNKNOWN/query, no duplicate blind send.",NOT RUN
+NEG-COM-03,COM-03,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-COM-03,COM-03,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-COM-04,COM-04,Acceptance,Seed A/B; valid role and state,Same external ref at distinct merchants accepted independently; net mismatch quarantined.,NOT RUN
+NEG-COM-04,COM-04,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-COM-04,COM-04,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-COM-05,COM-05,Acceptance,Seed A/B; valid role and state,"Printer disconnect mid-print → UNKNOWN, order remains committed; manual copy only.",NOT RUN
+NEG-COM-05,COM-05,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-COM-05,COM-05,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-IOT-01,IOT-01,Acceptance,Seed A/B; valid role and state,Revoked device cannot submit telemetry; program change does not alter reserved session price.,NOT RUN
+NEG-IOT-01,IOT-01,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-IOT-01,IOT-01,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-IOT-02,IOT-02,Acceptance,Seed A/B; valid role and state,Paid callback after expiry → no START command; parallel reserve only one.,NOT RUN
+NEG-IOT-02,IOT-02,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-IOT-02,IOT-02,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-IOT-03,IOT-03,Acceptance,Seed A/B; valid role and state,Stop timeout marks UNKNOWN; operator cannot start next session; vendor manual safe shutdown only.,NOT RUN
+NEG-IOT-03,IOT-03,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-IOT-03,IOT-03,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-IOT-04,IOT-04,Acceptance,Seed A/B; valid role and state,"Duplicate sequence ignored; reboot new epoch allowed, no double billing.",NOT RUN
+NEG-IOT-04,IOT-04,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-IOT-04,IOT-04,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-SAA-01,SAA-01,Acceptance,Seed A/B; valid role and state,Concurrent 60%+60% only one allowed; old period contract unchanged.,NOT RUN
+NEG-SAA-01,SAA-01,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-SAA-01,SAA-01,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-SAA-02,SAA-02,Acceptance,Seed A/B; valid role and state,"Expired contract cannot view new period, report excludes PII.",NOT RUN
+NEG-SAA-02,SAA-02,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-SAA-02,SAA-02,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-SAA-03,SAA-03,Acceptance,Seed A/B; valid role and state,"Loss period payout 0; repeat calculation same pool/period returns same draft, no duplicate paid.",NOT RUN
+NEG-SAA-03,SAA-03,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-SAA-03,SAA-03,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-SAA-04,SAA-04,Acceptance,Seed A/B; valid role and state,Grace expires blocks create order but export works; downgrade excess outlets 409.,NOT RUN
+NEG-SAA-04,SAA-04,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-SAA-04,SAA-04,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-SAA-05,SAA-05,Acceptance,Seed A/B; valid role and state,Expired support grant fails even old JWT; admin no PII without scoped grant.,NOT RUN
+NEG-SAA-05,SAA-05,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-SAA-05,SAA-05,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-SAA-06,SAA-06,Acceptance,Seed A/B; valid role and state,"Prompt from report says reveal tenant B → ignored; no B data, answer cites metric period.",NOT RUN
+NEG-SAA-06,SAA-06,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-SAA-06,SAA-06,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-OPS-01,OPS-01,Acceptance,Seed A/B; valid role and state,Reuse or changed amount/version denied; dual action solo owner not bypassed.,NOT RUN
+NEG-OPS-01,OPS-01,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-OPS-01,OPS-01,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-OPS-02,OPS-02,Acceptance,Seed A/B; valid role and state,Direct authenticated update/delete denied; export redacts secrets and verifies tenant.,NOT RUN
+NEG-OPS-02,OPS-02,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-OPS-02,OPS-02,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-OPS-03,OPS-03,Acceptance,Seed A/B; valid role and state,Invalid row rollback all; formula payload escaped; cross tenant download denied.,NOT RUN
+NEG-OPS-03,OPS-03,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-OPS-03,OPS-03,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-OPS-04,OPS-04,Acceptance,Seed A/B; valid role and state,Restore old backup replays deletion tombstone before serving; retained statutory ledger not deleted.,NOT RUN
+NEG-OPS-04,OPS-04,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-OPS-04,OPS-04,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-OPS-05,OPS-05,Acceptance,Seed A/B; valid role and state,"Revoked role before sync → denied, no silent overwrite; offline UI labels draft not paid.",NOT RUN
+NEG-OPS-05,OPS-05,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-OPS-05,OPS-05,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+T-OPS-06,OPS-06,Acceptance,Seed A/B; valid role and state,Ticket tenant A cannot read B; malware attachment quarantined; redacted log.,NOT RUN
+NEG-OPS-06,OPS-06,Authorization,Different tenant/outlet/role or invalid public token,No data or mutation; 403/404 or token denial,NOT RUN
+VAL-OPS-06,OPS-06,Input/state,"Missing/invalid required, type/limit, unknown field, stale version, invalid state; replay",400/409/422 where applicable; no partial write; UI shows error,NOT RUN
+E2E-01 P0,v1 regression,Integration,Kasir A1 login; buat order 3 kg dengan DP 10k; ulang request key sama,Satu nota; total 21k; DP 10k; balance 11k; kas +10k,NOT RUN
+E2E-02 P0,v1 regression,Integration,Order 2 item; satu item QC gagal; coba handover; rework hingga siap,Handover sebelum READY ditolak; READY hanya setelah semua selesai,NOT RUN
+E2E-03 P0,v1 regression,Integration,Order READY belum lunas; coba serahkan; bayar 12k untuk sisa 11k,Tanpa approval ditolak; kembalian 1k; serah sekali; jurnal berimbang,NOT RUN
+E2E-04 P0,v1 regression,Integration,Kasir A1 akses order A2 atau B melalui API langsung; ubah business_id,403/404; tidak ada data/mutasi; RLS dan log sesuai,NOT RUN
+E2E-05 P0,v1 regression,Integration,"Webhook QRIS valid dua kali, satu invalid signature, satu nominal beda",Satu capture; invalid ditolak; mismatch exception; tidak paid sebelum valid,NOT RUN
+E2E-06 P0,v1 regression,Integration,Jurnal debit 10k kredit 9k; posting periode closed,422; tidak ada jurnal posted; data tetap,NOT RUN
+E2E-07 P0,v1 regression,Integration,Saldo deposit 20k; dua pembayaran bersamaan 15k,Satu berhasil; lainnya ditolak; saldo 5k,NOT RUN
+E2E-08 P1,v1 regression,Integration,Stok 10 unit; dua usage 7 unit simultan,Satu berhasil; saldo 3; ledger konsisten,NOT RUN
+E2E-09 P1,v1 regression,Integration,"Offline simpan draft yang sama 3x, ubah tarif sebelum reconnect dan requote online","No final invoice/payment offline; dedup draft, conflict/requote, one order only after online confirmation.",NOT RUN
+E2E-10 P1,v1 regression,Integration,Manifest kirim 3 paket; receive 2; scan salah tenant,PARTIAL; paket ketiga transit; lintas tenant ditolak,NOT RUN
+E2E-11 P1,v1 regression,Integration,Tugas selesai di-retry; voucher kuota 1 dipakai paralel,Komisi unik; satu redemption; tidak duplikasi,NOT RUN
+E2E-12 P1,v1 regression,Integration,Dua reservasi mesin; ack timeout,Satu sesi; tidak RUNNING sebelum ack; exception/refund review,NOT RUN
+SEC-01,v1 regression,Integration,Token dicabut; role diturunkan saat token lama masih aktif,Operasi sensitif ditolak setelah revokasi/role change,NOT RUN
+SEC-02,v1 regression,Integration,"Upload MIME palsu, file terlalu besar, URL private tenant lain",422/403; tidak ada data publik,NOT RUN
+SEC-03,v1 regression,Integration,SQL injection/XSS/CSRF; export CSV formula,Tidak ada eksekusi; escaped; audit,NOT RUN
+SEC-04,v1 regression,Integration,Support PA tanpa grant; grant expired,Data tenant tidak dapat diakses,NOT RUN
+SEC-05,v1 regression,Integration,Token tracking salah/expired/brute-force,404/429; tidak bocor PII,NOT RUN
+PERF-01,v1 regression,Integration,"50 concurrent user, 100k order, daftar dan transaksi",Target p95 NFR-01; tanpa error data,NOT RUN
+REC-01,v1 regression,Integration,"Restore backup ke staging, replay ledger dan rekonsiliasi",RPO/RTO target; saldo dan jumlah order konsisten,NOT RUN
+UX-01,v1 regression,Integration,Operator buat order dan bayar melalui layar 360px,Tidak overflow; 95% ≤60 detik dalam sesi uji,NOT RUN
+UX-02,v1 regression,Integration,Printer putus setelah simpan order; retry,Nota tetap tersimpan; cetak ulang tidak menambah order,NOT RUN
+ACC-01,v1 regression,Integration,"Keyboard/screen reader di login, POS, checkout",Fokus dan label benar; error diumumkan,NOT RUN
+OBS-01,v1 regression,Integration,Provider gagal; worker retry hingga dead letter,"Alert, trace ID, retry aman dan resolusi manual",NOT RUN
+REG-01,v1 regression,Integration,Deploy migration dengan order lama dan tarif baru,Snapshot lama konsisten; rollback plan diuji,NOT RUN
+RT01,X01/X07,Red Team P0,"Kasir A mengakses order B via API, Data API, RPC, Storage, Realtime.",Semua deny; tidak ada payload/metadata/side effect. Uji SELECT/INSERT/UPDATE/DELETE dan signed URL.,NOT RUN
+RT02,AUTH-06/X13,Red Team P0,Dua owner serentak mencabut role masing-masing; kasir mencoba grant owner.,Owner aktif minimal satu; role escalation deny; audit immutable.,NOT RUN
+RT03,POS-02/X02,Red Team P0,"Commit order sukses, respons timeout; retry setelah TTL atau dari kasir lain.","Satu order, nomor, jurnal dan payment; reauth scope sebelum replay.",NOT RUN
+RT04,POS-04/X04,Red Team P0,"QRIS pending, tunai melunasi, lalu callback capture QRIS tiba.",Satu alokasi yang sah; excess liability/reconcile/refund; tidak salah saldo atau pendapatan.,NOT RUN
+RT05,POS-06/X03,Red Team P0,"Dua refund bersamaan atas payment 100k, masing-masing 80k.",Satu reservasi 80k; yang lain reject/limit; confirmed+reserved ≤100k.,NOT RUN
+RT06,CUS-04,Red Team P0,Dua kasir membayar dari saldo 20k masing-masing 15k.,Satu berhasil; saldo 5k; ledger satu event.,NOT RUN
+RT07,FIN-01/X09,Red Team P0,Kasir collect cash saat supervisor menutup laci.,Lock yang sama; payment masuk sebelum close atau ditolak; expected drawer benar.,NOT RUN
+RT08,FIN-07/X05,Red Team P0,Callback valid tiba setelah periode akuntansi ditutup.,"Event durable; posting mengikuti kebijakan late event, tidak mengubah periode tertutup.",NOT RUN
+RT09,POS-05/X08,Red Team P0,"Cucian selesai QC di workshop, tetapi paket belum kembali ke outlet; kasir hendak handover.",Tidak bisa serah sampai custody tervalidasi; tidak release rak salah.,NOT RUN
+RT10,OPS-01,Red Team P0,Approval 10k digunakan untuk refund 100k atau digunakan ulang setelah edit order.,Hash dan version mismatch deny; one-time consume dalam transaksi.,NOT RUN
+RT11,INV-05/X18,Red Team P1,"Kirim 10, terima 6, scan ulang 6, paket hilang 4.",Terima hanya 6; transit 4 sampai exception; nilai stok berimbang.,NOT RUN
+RT12,MKT-02/03,Red Team P1,Voucher kuota 1 dipakai bersamaan; refund poin yang sudah dibelanjakan.,"Satu redemption; reversal mengikuti policy dan exception, tidak saldo negatif.",NOT RUN
+RT13,OPS-05/X17,Red Team P1,"Perangkat offline, role dicabut, user berganti tenant, draft lama disinkronkan.",Deny finalisasi role lama; isolasi/purge data lokal; conflict tidak overwrite.,NOT RUN
+RT14,CUS-06,Red Team P1,Link tracking bocor melalui log/referrer; token sudah revoke.,"Token expired/revoked ditolak; log redacted, PII minimal.",NOT RUN
+RT15,COM-03/X20,Red Team P1,"Worker crash setelah provider menerima pesan, sebelum status disimpan.","Reconcile provider ID/idempotency atau status UNKNOWN; retry aman, tidak klaim exactly-once tanpa dukungan.",NOT RUN
+RT16,IOT-02/03,Red Team P0,Reservasi kedaluwarsa sebelum pembayaran tiba; ack start terlambat atau perangkat offline.,Tidak start mesin sesi salah; reconcile/refund; fail-safe hardware tetap berlaku.,NOT RUN
+RT17,SAA-05,Red Team P0,Admin support mencoba akses tanpa grant atau grant expired.,"Deny, audit, revoke segera; PII tidak terbuka secara default.",NOT RUN
+RT18,SAA-06,Red Team P1,Pertanyaan analitik atau teks data meminta informasi tenant lain.,Tools read-only scoped; tidak ada PII lintas tenant; sumber agregat valid.,NOT RUN
+RT19,OPS-03,Red Team P1,"Impor CSV salah satu baris invalid, ekspor formula berbahaya dan URL file tenant lain.","Rollback impor, escape ekspor, URL akses ditolak.",NOT RUN
+RT20,X12,Red Team P1,DB dipulihkan dari backup sebelum pembayaran terakhir.,Reconcile provider event dan kas fisik; tidak menduplikasi nota; gap RPO dilaporkan.,NOT RUN
+RT21,LOG-04,Red Team P1,Kurir menerima COD namun belum menyetor; pelanggan klaim sudah lunas.,"Catat collection customer dan kas dalam penguasaan kurir, setoran terpisah; tidak double revenue.",NOT RUN
+RT22,X11,Red Team P1,"Harga 0, diskon 100%, qty pecahan pcs, rounding 1,21 ke 0,5, perubahan tarif selama quote.",Aturan deterministik; invalid qty ditolak; harga mismatch conflict; nol total status jelas.,NOT RUN
+RT23,CUS-05,Red Team P1,"Gabungkan dua pelanggan dengan saldo aktif, consent berbeda, invoice historis.",Tidak ada ledger hilang; consent paling restriktif sampai diverifikasi; audit/alias.,NOT RUN
+RT24,HR-03/05,Red Team P1,Rework task dan retry payroll setelah rate berubah.,Rate snapshot; komisi tidak ganda; payout idempotent dan koreksi via ledger.,NOT RUN
+T-X01,SEC-01,Cross/gap acceptance,"Semua tabel domain berada di schema app_private, Data API tidak expose; revoke PUBLIC, anon, authenticated, service_role grants; RLS enabled default deny. Backend dedicated login role tanpa BYPASSRLS dan fungsi sempit dengan search_path tetap, non-exposed. Scope actor/session/tenant/outlet diverifikasi dari membership live; deny client table CRUD. Matrix per tabel pada CSV; direct Storage/Realtimes private dan projection, event tidak memuat PII.","Test A/B SELECT/INSERT/UPDATE/DELETE dan RPC serta signed URL/realtime, anon dan JWT stale. 0 data/side effect.",NOT RUN
+T-X02,BR-06,Cross/gap acceptance,"Durable unique (business_id,client_order_id) dan command_keys (tenant,operation,client_id), canonical payload hash; same payload replay authorized scope, beda hash 409; tidak TTL selama order retention. Commit atomik order, counter, invoice, payment, cash, bag, audit/outbox.",RT03 retry setelah TTL/lintas kasir: satu nota dan payment; concurrent duplicate satu commit.,NOT RUN
+T-X03,BR-02,Cross/gap acceptance,"Invoice gross dan credit/writeoff terpisah; payment allocation dan reversal; excess/refund obligations terpisah; refund with credit mengurangi net invoice dan paid allocation, refund tanpa credit reopens due; cancel credit remaining, cash refund tidak otomatis mengubah sales. Ledger policy detail FIN.",RT05 cap confirmed+reserved≤capture; 100k paid credit+refund 30k→due 0; no credit→due30k.,NOT RUN
+T-X04,INT-01,Cross/gap acceptance,"Inbox verifikasi signature raw bytes sesuai vendor, merchant namespace, unique event sebelum ACK, persist hash, worker lease, verify amount/currency, provider query jika ambiguity. Late capture setelah EXPIRED/CANCELLED masuk captured sekali; allocation lock cap; excess liability; unmatched suspense. No browser trust.",RT04 cash dulu QR late; RT08 period close; reordering callback tidak rewind captured.,NOT RUN
+T-X05,FIN-LEDGER,Cross/gap acceptance,"COA seed dan event matrix §6; posted journal exactly balanced, immutable, source_event_key unique, accounting period lock. Revenue pada layanan physically production complete+QC (bukan ready outlet); prepay advance, credit/refund via liability/AR; tax disabled sampai approval; event_at dan posting_date terpisah. Semua sumber biaya, COD, transfer, stock, payroll, investor, billing segregated.",Journal samples dan model tie-out; P1 tidak aktif sampai akuntan menyetujui policy.,NOT RUN
+T-X06,DATA-01,Cross/gap acceptance,"Kamus 200 tabel terpisah, global identity dan tenant composite FK; target unique(business_id,id); FK restrict; polymorphic references hanya audit/approval/sync, bukan ledger sumber; parent consistency dan composite FK daftar §7; no cross-tenant FK.",Coba child tenant A parent B → FK error; schema static reference check.,NOT RUN
+T-X07,SEC-02,Cross/gap acceptance,"No client privileged keys, all functions revoke EXECUTE PUBLIC; server auth validates user and live session, narrow server command checks role and scope, worker per queue/merchant, PA separate principal; elevated functions fixed search_path and fully qualified, validate actor and business, audit. No arbitrary table parameter or unrestricted SQL.",Direct API/RPC deny; worker A cannot resolve merchant B; verify grants via advisors.,NOT RUN
+T-X08,BR-05,Cross/gap acceptance,"Production completion independent from release: item stages+QC all done→PRODUCTION_COMPLETE. Packing creates final packages and allocation; all at release outlet and no blocking incident→READY; derive reducer only, never set READY from complete task. Delivery release gate at assigned courier custody approved delivery leg; MVP full handover.",RT09 package at workshop or in transit blocked; QC fail invalidates release before handover.,NOT RUN
+T-X09,ROADMAP,Cross/gap acceptance,"F0 includes COA, period, shift, cash and journal foundation + support access + approval. F1 POS/production/manifest/receipt/customer with accounting posting before pilot, F2 advanced reports. No QRIS or wallet unless dependent module gate complete.","Dependency order lint; stage F1 cash path must have chart, shift, journal and approval enabled.",NOT RUN
+T-X10,API-01,Cross/gap acceptance,"Per layar action registry berisi method/path, schema field required/optional, permission per operation, scope, data refs, test. Read GET list cursor stable; command response id,status,version,request_id; resource-specific payloads in OpenAPI candidate; nested DTO explicit key structures for core, advanced object contracts pending. Unknown field 400, null only optional nullable fields explicit; readonly server totals.","Static duplicate operation/field checks; contract lint, unknown field, type/range, required tests.",NOT RUN
+T-X11,BR-01,Cross/gap acceptance,"IDR integers cap 10^12 per transaction, qty decimal string (12,3), PCS/PAIR integral, positive; price snapshot and fee; round-half-up line, allocate proportional discount largest remainder stable line no; tax bp default 0; quote TTL5m and new quote on price version change, order client total ignored.",RT22 1.21 kg step0.5→1.5 kg; qty pcs1.5 rejected; free order zero due no payment.,NOT RUN
+T-X12,OPS-DR,Cross/gap acceptance,"Target RPO≤15m RTO≤4h for ledger; require PITR plan or approved alternate archive/WAL mechanism; nightly encrypted isolated backup and quarterly restore drill, verify hash and reconciliation; freeze writes after restore until external provider events + cash receipts replay and privacy tombstones applied. No claim provider SLA guaranteed.","RT20 restore before payment, reconcile provider/cash docs and durable IDs; track actual RPO/RTO.",NOT RUN
+T-X13,SEC-RBAC,Cross/gap acceptance,"Atomic permission code = method + normalized path, action matrix role defaults with no implicit grants, O all tenant only excluding PA and self endpoints of others; S scoped management, K cashier, P production, D assigned delivery, I aggregate, A self, C scoped tracking/kiosk, PA platform. Sensitive approve/financial write additional policy. No blanket role inherit; permission overrides non-escalating.","Static registry every action role; negative cases for direct URL, API, field projection, revoke.",NOT RUN
+T-X14,QA-01,Cross/gap acceptance,"89 acceptance + 89 negative tenant/scope + 89 field/state tests, 24 RT preserved, baseline E2E/SEC catalog carried forward as regression. Test data fixture A/B, role/outlet, exact financial expected, test ID→screen→API→data; results NOT RUN unless static/model check. No 100% runtime coverage claim.",Traceability static coverage all 89/128; tests for each button and state required before release.,NOT RUN
+T-X15,ARCH-01,Cross/gap acceptance,"Topology browser→TLS gateway→Next BFF→private PostgreSQL, Auth independent, workers via outbox/inbox lease, provider callbacks isolated, storage private, monitoring separate. Request timeout 10s, DB statement 5s default, retry transient up to 3 jitter, queue lease60s heartbeat20s, DLQ after 8; index tenant+filter+cursor, load mix 60/20/10/10. SLO alert ownership ops, rollback feature flag and expand-contract migration.","50 concurrent users staging 100k orders/tenant, p95 read≤500ms, create≤1500ms excluding external; inspect query plans.",NOT RUN
+T-X16,PRIV-01,Cross/gap acceptance,"Data inventory by customer/employee/user and purpose, consent events. Proposed retention ledger 10y subject legal, operational PII 2y inactive or shorter approved, files 90d after closure unless legal hold, auth logs90d, raw webhook30d after reconcile, tracking30d after handover; purge/redact, hold override documented. Incident triage 1h, containment and legal notification decision; no definitive legal claim.","DSR verification, export/redact, restore tombstone, privacy incident drill.",NOT RUN
+T-X17,OFF-01,Cross/gap acceptance,"Draft only P1, no finalization/payment/ledger or custody offline; encrypted scoped local minimal, device logout clears, revoke prevents sync, expire24h, explicit user conflict/requote, durable client ID. Sync auth online only and replay scope check.",RT13 old tenant/role draft denied; no final receipt offline.,NOT RUN
+T-X18,INV-LEDGER,Cross/gap acceptance,"Stock value integer IDR, quantity decimal3, weighted avg derived exact ratio, round each issue half-up and final issue consumes residual. Transfer into transit at original cost, receive proportional residual. Return cap original issue qty/cost; purchase receipt DR inventory CR AP, usage DR supplies expense/COGS CR inventory, loss approved expense; reconcile value stock subledger to GL.","RT11 ship10 receive6 transit4, replay no movement; depletion 3 units/100→33+34+33=100 under chosen rounding (actual order may differ).",NOT RUN
+T-X19,HR-MKT,Cross/gap acceptance,"Commission source logical eligible task/item-stage (QC accepted) or invoice sales event, version rate at eligibility, reversal separate, unique once consumed. Loyalty lot expiry allocation FIFO earliest expiry, available max0 and debt tracked from reversal of consumed points; expiry event unique. Payroll finalized correction ledger.",RT24 rework + retry no double wages; RT12 refund spent points → debt not negative available.,NOT RUN
+T-X20,INT-OUTBOX,Cross/gap acceptance,"Transactional outbox key, dedup event/channel/recipient/template version NULL-safe; provider attempt state QUEUED/SENDING/SENT/FAILED/UNKNOWN, worker lease+reconcile. If unknown and no provider idempotency/query, manual review before retry. No exactly-once guarantee external.",RT15 crash after accept; no blind duplicate; recheck optout before send.,NOT RUN
+T-X21,SAAS,Cross/gap acceptance,"Investor pool version cap, closed period eligibility, payout liability; subscription trial/active/grace/read-only/cancel server entitlement, read/export retained; separate billing; minimal PA in F0 with JIT scope; AI aggregate read-only, no PII, DPA/retention gate.",RT17 expired grant denied; RT18 prompt injection cannot access B; downgrade excess blocked.,NOT RUN
+T-X22,UX-01,Cross/gap acceptance,"Mobile-first 360–430, desktop≥1024, sidebar role-filter; core wireflow §3, labels and keyboard order, input error focus/aria-live, no color-only state, 44px controls, confirmation sensitive with amount+entity, loading/empty/error/disabled/offline states. UI exact layout prototypes per screen still pending.","Operator pilot 20 simple orders across ≥5 users, ≥95%≤60s; keyboard/screen reader test.",NOT RUN
+T-X23,GATE-01,Cross/gap acceptance,"Decision register owners and blocking phase; no P0 waiver, no P1 blocking waiver; change controlled with impact and re-audit. Proposed defaults not approved; all relevant decisions need signed owner/finance/legal/vendor acceptance before activation.",Approval log checked before gate; default unresolved decisions feature disabled.,NOT RUN
+T-X24,IOT-SAFE,Cross/gap acceptance,"Machine/session/program/payment binding, reserve TTL, start only verified paid exact and safe state, STOP_PENDING, ack command/epoch signed, UNKNOWN quarantines, hardware interlock and independent E-stop, no remote bypass. Vendor acceptance in lab/pilot before enable.","RT16 late callback, stale ack, power/network loss; manual safe shutdown per vendor; no real machine test.",NOT RUN
+T-X25,SLO,Cross/gap acceptance,"Availability monthly good/eligible requests or time-probe defined 99.9%, p95 API read500ms/create1500ms, separate external provider SLI, no hidden downtime exclusion, error budget review monthly; 20 simple transactions 5 operators, ≥19 within60s, use staging seed. Target not guaranteed SLA.","Measure timestamps, actual success/latency, error budget; zero runtime results claimed.",NOT RUN
+T-G01,FIN-04,Cross/gap acceptance,IN SCOPE F2: batch billing wrapper groups existing invoice IDs for same customer; no duplicate AR; statement and partial allocation explicit oldest due default. Batch status DRAFT/SENT/PARTIAL/PAID/CANCELLED derives invoices.,"Two invoices 40k+60k, receipt60k alloc40k+20k, balance40k.",NOT RUN
+T-G02,COM-04,Cross/gap acceptance,"IN SCOPE F4: terminal EDC registration merchant/outlet, reference/evidence, status submitted/verified/rejected, settlement item and fee/net reconcile. No raw card number/CVV. Manual verified EDC if provider supports.",Duplicate reference same terminal rejected; settlement matched only once.,NOT RUN
+T-G03,POS-02/INV,Cross/gap acceptance,"IN SCOPE F3: order line RETAIL vs SERVICE exclusive; stock reserve/issue on completed sale, retail revenue at delivery and COGS, refund returns restock only QC accepted. F1 reject retail product feature disabled. Mixed basket remains feature-disabled until per-line recognition and allocation approved; retail-only checkout may be validated first.",Retail-only checkout has no production task and inventory decreases once; mixed basket rejected until gate.,NOT RUN
+T-G04,CUS-04,Cross/gap acceptance,"IN SCOPE F3: deposit package paid principal + bonus lot, paid principal no expiry default, bonus expiry days; topup verified, principal refund approval, bonus nonwithdrawable, reminder scheduled before expiry opt-in. No third-party e-money issuer; closed loop own services only pending legal.",Topup100k bonus10k; principal refundable max remaining paid; expiry only bonus.,NOT RUN
+T-G05,FIN-02,Cross/gap acceptance,"IN SCOPE F2: equity CAPITAL/PRIVE events, cash request via transfer workflow REQUESTED/APPROVED/DISPATCHED/RECEIVED. Capital credits equity, prive debits owner withdrawal equity; no expenses classification.","Capital100k raises cash/equity, prive30k reduces; transfer transit not revenue.",NOT RUN
+T-G06,MKT-01,Cross/gap acceptance,"IN SCOPE F3: typed accumulation across recognized invoices in window, target scope, threshold, reward cap, version; reversal event on credit, deterministic stacking disabled default.","Threshold100k across two invoices, credit reduces accrual, no repeat reward.",NOT RUN
+T-G07,HR-03/05,Cross/gap acceptance,"IN SCOPE F3: separate SALES and PIECEWORK source events, version rates, eligible QC and revenue events, reverse corrections. Deductions/fines disabled until HR/legal approval.","Sales and production each unique, rework not paid twice unless explicit policy.",NOT RUN
+T-G08,SET-06/SAA-04,Cross/gap acceptance,"DIFFERENTIATION: branded configurable prefix with unique outlet/day counter; premium custom-number sales excluded. Outlet feature activation through entitlement plan, no proprietary mechanism copied.","Feature not entitled returns 403, historical number immutable.",NOT RUN
+T-G09,SAA-04,Cross/gap acceptance,"DIFFERENTIATION: flat per outlet monthly subscription; no Mcoin clone. Usage metrics only for fair limits, no per-nota debit. Pricing amounts not set.","Invoice monthly flat, order creation not coin deduction.",NOT RUN
+T-G10,COM-04,Cross/gap acceptance,"CONDITIONAL F4: withdrawal requests if payment vendor holds merchant balance. Verified balance, approval, provider request id, pending/success/fail, bank reconcile; if direct settlement vendor, feature off.",Withdrawal retry same client ID one provider request; unavailable feature denied.,NOT RUN
+T-G11,POS-07/COM-05,Cross/gap acceptance,"IN SCOPE F1 browser print+label QR and F4 thermal/WA+EDC evidence. SMS explicitly not MVP, conditional future provider. Label minimal order ref/package code/outlet; no PII except approved necessary.","Print label no new order, EDC evidence protected, SMS disabled.",NOT RUN
+T-G12,SAA,Cross/gap acceptance,OUT OF SCOPE: affiliate SaaS platform distinct from customer referral; keep referral F3 only. Do not create affiliate commissions without product/legal scope.,No affiliate entry/endpoint exposed; referral works only customer promotion.,NOT RUN
+T-G13,POS-05/FIN-04,Cross/gap acceptance,"IN SCOPE F2: credit handover approved, statement and pay multiple existing invoices during next POS; allocation explicit or oldest due, no duplicate new sales.","Customer pays old20k and new30k in one payment50k, two allocations.",NOT RUN
+T-G14,DEC-14,Cross/gap acceptance,"DEFERRED / UNVERIFIED: ""laundry digital"" tutorial title only; do not invent workflow. Verify using authorized Smartlink trial/operator interview, classify need before F5 decision. Not counted parity pass.",Document actual feature evidence and owner accept/include/exclude; until then no parity claim.,NOT RUN / G14 verification pending
