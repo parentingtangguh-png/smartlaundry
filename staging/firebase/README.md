@@ -2,6 +2,10 @@
 
 **Status: STAGING ONLY — belum tersambung ke proyek Firebase dan tidak live.**
 
+**Keputusan penyimpanan:** Firebase Realtime Database adalah sumber kebenaran tunggal untuk pelanggan, layanan, transaksi, pembayaran, pengeluaran, dan pengaturan. Tidak ada lagi fallback penyimpanan data bisnis ke browser pada staging. Bila Firebase tidak siap, transaksi diblokir dan halaman menampilkan petunjuk koneksi. Firebase Anonymous Auth dapat menyimpan sesi perangkat di browser, tetapi itu **bukan penyimpanan data transaksi**. Backup JSON hanya diunduh atas tindakan owner, bukan disimpan otomatis di browser.
+
+**Data lokal versi sebelumnya tidak diunggah otomatis** untuk menghindari duplikasi dan terungkapnya data yang mungkin tidak sengaja. Impor massal dinonaktifkan sampai tersedia proses migrasi manual yang dapat diaudit dan diuji.
+
 UI transaksi Smart Laundry di `app.js` disambungkan melalui `firebase.js` ke Firebase Realtime Database dengan SDK modular JavaScript **13.5.1** yang dipatok, sehingga owner & karyawan melihat data yang sama seketika di beberapa perangkat. Tidak ada login email atau password untuk pengguna: Firebase Auth membuat **identitas anonim perangkat secara otomatis**. Setiap perangkat wajib **disetujui owner terlebih dahulu**.
 
 ## Prasyarat Firebase
@@ -11,7 +15,7 @@ UI transaksi Smart Laundry di `app.js` disambungkan melalui `firebase.js` ke Fir
 3. Aktifkan **Authentication → Sign-in method → Anonymous**.
 4. Buat **Realtime Database** (region Asia tenggara bila tersedia), pilih aturan terkunci saat pembuatan. Tempel isi [`firebase/database.rules.json`](../../firebase/database.rules.json) ke **Realtime Database → Rules** lalu Publish. Jangan gunakan test mode publik.
 5. Tambahkan domain GitHub Pages `parentingtangguh-png.github.io` sebagai domain yang diizinkan di **Authentication → Settings → Authorized domains**. Untuk uji di localhost, tambahkan `localhost` secara eksplisit apabila tidak tersedia.
-6. Isi konfigurasi pada `firebase-config.js` sebelum menjalankan versi staging. Jalankan melalui HTTPS atau `http://localhost`, bukan `file://`. Situs GitHub Pages live di root (`main`) tetap tidak diubah oleh branch ini.
+6. Isi lima nilai konfigurasi Web App pada `firebase-config.js` sebelum menjalankan versi staging. Jangan mengira Project ID saja cukup. `databaseURL` harus disalin persis dari Realtime Database. Jalankan melalui HTTPS atau `http://localhost`, bukan `file://`. Situs GitHub Pages live di root (`main`) tetap tidak diubah oleh branch ini.
 
 ## Aktivasi perangkat owner pertama kali
 
