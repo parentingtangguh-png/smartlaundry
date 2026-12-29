@@ -1,4 +1,4 @@
-# SmartLaundry
+# Smart Laundry
 
 Workspace resmi pengembangan aplikasi laundry (benchmark fungsional Smartlink, implementasi independen).
 
@@ -13,7 +13,7 @@ Workspace resmi pengembangan aplikasi laundry (benchmark fungsional Smartlink, i
 
 Lihat `docs/v3/` untuk paket rekonstruksi dan bukti verifikasi ketika tersedia.
 
-## Demo aplikasi web — Bilas POS (MVP)
+## Demo aplikasi web — Smart Laundry (MVP)
 
 Kode aplikasi saat ini tersedia di [index.html](./index.html). Demo GitHub Pages direncanakan pada:
 
@@ -33,7 +33,11 @@ Pemilik repository perlu sekali saja:
 
 1. Buka **Settings → Pages** pada repository.
 2. Di bagian **Build and deployment**, ubah **Source** menjadi **GitHub Actions**.
-3. Buka tab **Actions → Publish Bilas POS to GitHub Pages**, lalu **Re-run all jobs** (atau jalankan workflow secara manual).
+3. Buka tab **Actions → Publish Smart Laundry to GitHub Pages**, lalu **Re-run all jobs** (atau jalankan workflow secara manual).
 4. Pastikan job `deploy` berstatus **Success** sebelum membagikan alamat demo.
 
 Tautan pengaturan: https://github.com/parentingtangguh-png/smartlaundry/settings/pages
+
+
+### Nama aplikasi
+Nama resmi dan tampilan publik adalah **Smart Laundry**. Kunci penyimpanan browser lawas `bilas-pos-v1` sengaja dipertahankan agar riwayat data lokal dan backup lama tetap kompatibel. Perubahan ini tidak mengubah status NO-GO untuk produksi.
