@@ -14,6 +14,12 @@ assert 'serverTimestamp' in bridge and 'state.fb.update' in bridge
 assert 'state.fb.set' in bridge and 'showTeam' in bridge
 assert 'createdByName' in app and 'updatedByName' in app and 'cloud-team' in app
 assert 'sb_publishable_' not in conf
+# Cloud version must fail closed: no persistent browser storage for business transactions.
+assert "const cloud=window.BILAS_CLOUD_BRIDGE" in app
+assert "if(!cloud){" in app and "return;" in app
+assert "let db=blank()" in app and "cloud.commit(db)" in app
+assert 'localStorage' not in app and "const seed=" not in app and "const load=" not in app
+assert "Data transaksi utama disimpan di Firebase Realtime Database" in app
 assert rules['.read'] is False and rules['.write'] is False
 assert rules['data']['orders']['$id']['.validate']
 assert "auth.uid" in rules['data']['orders']['$id']['.validate']
