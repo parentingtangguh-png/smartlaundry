@@ -1,12 +1,12 @@
-# Bilas POS Realtime — staging (Firebase)
+# Smart Laundry Realtime — staging (Firebase)
 
 **Status: STAGING ONLY — belum tersambung ke proyek Firebase dan tidak live.**
 
-UI transaksi Bilas POS di `app.js` disambungkan melalui `firebase.js` ke Firebase Realtime Database dengan SDK modular JavaScript **13.5.1** yang dipatok, sehingga owner & karyawan melihat data yang sama seketika di beberapa perangkat. Tidak ada login email atau password untuk pengguna: Firebase Auth membuat **identitas anonim perangkat secara otomatis**. Setiap perangkat wajib **disetujui owner terlebih dahulu**.
+UI transaksi Smart Laundry di `app.js` disambungkan melalui `firebase.js` ke Firebase Realtime Database dengan SDK modular JavaScript **13.5.1** yang dipatok, sehingga owner & karyawan melihat data yang sama seketika di beberapa perangkat. Tidak ada login email atau password untuk pengguna: Firebase Auth membuat **identitas anonim perangkat secara otomatis**. Setiap perangkat wajib **disetujui owner terlebih dahulu**.
 
 ## Prasyarat Firebase
 
-1. Buat proyek Firebase baru khusus Bilas POS; jangan gunakan proyek lain tanpa izin pemilik. Perhatikan batas paket/gratis dan biaya penggunaan.
+1. Buat proyek Firebase baru khusus Smart Laundry; jangan gunakan proyek lain tanpa izin pemilik. Perhatikan batas paket/gratis dan biaya penggunaan.
 2. Daftarkan **Web App**. Catat `apiKey`, `authDomain`, `databaseURL`, `projectId`, `appId`. Data konfigurasi web bukan kunci rahasia, tetapi **jangan masukkan private key, token admin, credential service account** ke GitHub.
 3. Aktifkan **Authentication → Sign-in method → Anonymous**.
 4. Buat **Realtime Database** (region Asia tenggara bila tersedia), pilih aturan terkunci saat pembuatan. Tempel isi [`firebase/database.rules.json`](../../firebase/database.rules.json) ke **Realtime Database → Rules** lalu Publish. Jangan gunakan test mode publik.
