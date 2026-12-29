@@ -1,4 +1,4 @@
-name: Publish Bilas POS to GitHub Pages
+name: Publish Smart Laundry to GitHub Pages
 
 on:
   push:
