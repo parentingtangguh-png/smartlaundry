@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Identitas Owner | Smart Laundry</title>
+<style>body{font:16px system-ui,Arial,sans-serif;background:#f2f6fc;color:#203451;margin:0;padding:25px}main{margin:35px auto;max-width:600px;background:#fff;border-radius:18px;padding:28px;box-shadow:0 10px 35px #283d5315}h1{font-size:24px;margin:5px 0 10px}p,li{line-height:1.7}small{color:#62758f}code{display:block;overflow-wrap:anywhere;background:#eef3fb;padding:14px;border-radius:9px;margin:12px 0;font-size:14px}button{background:#315cf5;color:white;border:0;padding:12px 20px;border-radius:10px;font-weight:700;cursor:pointer}#ready{display:none}#error{color:#b5222a}</style>
+</head><body><main><small>SMART LAUNDRY · KONFIGURASI FIREBASE</small><h1>Identitas perangkat owner</h1><p>Halaman persiapan ini hanya membuat identitas anonim Firebase. <strong>Tidak membaca atau menulis transaksi.</strong></p><p id="status" role="status">Menghubungkan Firebase Authentication…</p>
+<section id="ready"><p><strong>UID perangkat Anda:</strong></p><code id="uid"></code><button id="copy" type="button">Salin UID</button><p id="copy-note" role="status"></p><p>Selanjutnya, di Firebase Console → Realtime Database → <strong>Data</strong>, buat node <code>staff / [UID perangkat]</code> dengan isi:</p><code>{"name":"Owner Laundry","role":"owner","active":true}</code></section>
+<p id="error" role="alert"></p><p><small>Gunakan browser/profil yang sama saat memakai Smart Laundry. Jika data situs dihapus atau Anda menggunakan mode samaran, UID dapat berubah. Aturan database tetap terkunci sampai selesai diuji.</small></p></main>
+<script>
+(async()=>{
+  const status=document.getElementById('status'),err=document.getElementById('error');
+  try {
+    const base='https://www.gstatic.com/firebasejs/13.5.1/';
+    const [app,auth]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js')]);
+    const config={apiKey:'AIzaSyCwwhNjIZ-EIv5PxTRAtzVtZ1752T0OjzY',authDomain:'smartlaundry-5c0cd.firebaseapp.com',projectId:'smartlaundry-5c0cd',appId:'1:333620061528:web:f28fc35d45f2752cddb12d'};
+    const instance=app.initializeApp(config),a=auth.getAuth(instance);
+    await auth.setPersistence(a,auth.browserLocalPersistence);
+    await a.authStateReady();
+    const user=a.currentUser||(await auth.signInAnonymously(a)).user;
+    if(!user?.uid)throw new Error('Identitas anonim belum tersedia.');
+    document.getElementById('uid').textContent=user.uid;
+    document.getElementById('ready').style.display='block';
+    status.textContent='Perangkat berhasil memperoleh identitas anonim.';
+    document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(user.uid);document.getElementById('copy-note').textContent='UID tersalin.'}catch(e){document.getElementById('copy-note').textContent='Salin UID secara manual dari kotak di atas.'}});
+  }catch(e){status.textContent='Gagal menghubungkan perangkat.';err.textContent=(e?.message||String(e))+' Periksa internet, Anonymous Authentication dan Authorized domains.'}
+})();
+</script></body></html>
