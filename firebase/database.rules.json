@@ -1,0 +1,60 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "requests": {
+      ".read": "auth != null && root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !data.exists() && !root.child('staff').child(auth.uid).exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['name', 'createdAt']) && newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 60 && newData.child('createdAt').val() === now"
+      }
+    },
+    "staff": {
+      ".read": "auth != null && root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() === true && newData.exists()",
+        ".validate": "newData.hasChildren(['name', 'role', 'active']) && newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 60 && (newData.child('role').val() === 'owner' || newData.child('role').val() === 'staff') && newData.child('active').isBoolean()"
+      }
+    },
+    "data": {
+      ".read": "auth != null && root.child('staff').child(auth.uid).child('active').val() === true",
+      "orders": {
+        "$id": {
+          ".write": "auth != null && root.child('staff').child(auth.uid).child('active').val() === true && newData.exists()",
+          ".validate": "newData.hasChildren(['id', 'revision', 'createdByUid', 'createdByName', 'updatedByUid', 'updatedByName', 'updatedAt']) && newData.child('id').val() === $id && newData.child('revision').isNumber() && newData.child('revision').val() === (data.exists() ? data.child('revision').val() + 1 : 1) && newData.child('createdByUid').val() === (data.exists() ? data.child('createdByUid').val() : auth.uid) && newData.child('createdByName').val() === (data.exists() ? data.child('createdByName').val() : root.child('staff').child(auth.uid).child('name').val()) && newData.child('updatedByUid').val() === auth.uid && newData.child('updatedByName').val() === root.child('staff').child(auth.uid).child('name').val() && newData.child('updatedAt').val() === now && (newData.child('deleted').val() !== true || data.exists())"
+        }
+      },
+      "customers": {
+        "$id": {
+          ".write": "auth != null && root.child('staff').child(auth.uid).child('active').val() === true && newData.exists()",
+          ".validate": "newData.hasChildren(['id', 'revision', 'createdByUid', 'createdByName', 'updatedByUid', 'updatedByName', 'updatedAt']) && newData.child('id').val() === $id && newData.child('revision').isNumber() && newData.child('revision').val() === (data.exists() ? data.child('revision').val() + 1 : 1) && newData.child('createdByUid').val() === (data.exists() ? data.child('createdByUid').val() : auth.uid) && newData.child('createdByName').val() === (data.exists() ? data.child('createdByName').val() : root.child('staff').child(auth.uid).child('name').val()) && newData.child('updatedByUid').val() === auth.uid && newData.child('updatedByName').val() === root.child('staff').child(auth.uid).child('name').val() && newData.child('updatedAt').val() === now && (newData.child('deleted').val() !== true || data.exists())"
+        }
+      },
+      "services": {
+        "$id": {
+          ".write": "auth != null && root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() === true && newData.exists()",
+          ".validate": "newData.hasChildren(['id', 'revision', 'createdByUid', 'createdByName', 'updatedByUid', 'updatedByName', 'updatedAt']) && newData.child('id').val() === $id && newData.child('revision').isNumber() && newData.child('revision').val() === (data.exists() ? data.child('revision').val() + 1 : 1) && newData.child('createdByUid').val() === (data.exists() ? data.child('createdByUid').val() : auth.uid) && newData.child('createdByName').val() === (data.exists() ? data.child('createdByName').val() : root.child('staff').child(auth.uid).child('name').val()) && newData.child('updatedByUid').val() === auth.uid && newData.child('updatedByName').val() === root.child('staff').child(auth.uid).child('name').val() && newData.child('updatedAt').val() === now"
+        }
+      },
+      "expenses": {
+        "$id": {
+          ".write": "auth != null && root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() === true && newData.exists()",
+          ".validate": "newData.hasChildren(['id', 'revision', 'createdByUid', 'createdByName', 'updatedByUid', 'updatedByName', 'updatedAt']) && newData.child('id').val() === $id && newData.child('revision').isNumber() && newData.child('revision').val() === (data.exists() ? data.child('revision').val() + 1 : 1) && newData.child('createdByUid').val() === (data.exists() ? data.child('createdByUid').val() : auth.uid) && newData.child('createdByName').val() === (data.exists() ? data.child('createdByName').val() : root.child('staff').child(auth.uid).child('name').val()) && newData.child('updatedByUid').val() === auth.uid && newData.child('updatedByName').val() === root.child('staff').child(auth.uid).child('name').val() && newData.child('updatedAt').val() === now && (newData.child('deleted').val() !== true || data.exists())"
+        }
+      },
+      "settings": {
+        ".write": "auth != null && root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() === true && newData.exists()",
+        ".validate": "newData.hasChildren(['name','revision','createdByUid','createdByName','updatedByUid','updatedByName','updatedAt']) && newData.child('revision').isNumber() && newData.child('revision').val() === (data.exists() ? data.child('revision').val() + 1 : 1) && newData.child('createdByUid').val() === (data.exists() ? data.child('createdByUid').val() : auth.uid) && newData.child('createdByName').val() === (data.exists() ? data.child('createdByName').val() : root.child('staff').child(auth.uid).child('name').val()) && newData.child('updatedByUid').val() === auth.uid && newData.child('updatedByName').val() === root.child('staff').child(auth.uid).child('name').val() && newData.child('updatedAt').val() === now"
+      }
+    },
+    "activity": {
+      ".read": "auth != null && root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() === true",
+      "$eventId": {
+        ".write": "auth != null && root.child('staff').child(auth.uid).child('active').val() === true && !data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['actorUid','actorName','entity','targetId','action','at']) && newData.child('actorUid').val() === auth.uid && newData.child('actorName').val() === root.child('staff').child(auth.uid).child('name').val() && newData.child('at').val() === now && newData.child('targetId').isString() && newData.child('targetId').val().length <= 120 && (newData.child('entity').val() === 'orders' || newData.child('entity').val() === 'customers' || newData.child('entity').val() === 'services' || newData.child('entity').val() === 'expenses' || newData.child('entity').val() === 'settings') && (newData.child('action').val() === 'tambah' || newData.child('action').val() === 'ubah' || newData.child('action').val() === 'hapus' || newData.child('action').val() === 'status' || newData.child('action').val() === 'pembayaran' || newData.child('action').val() === 'catatan')"
+      }
+    }
+  }
+}
