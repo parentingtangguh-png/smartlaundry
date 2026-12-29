@@ -12,3 +12,15 @@ Workspace resmi pengembangan aplikasi laundry (benchmark fungsional Smartlink, i
 - Gunakan data sintetis, bukan data pelanggan, token atau kredensial nyata.
 
 Lihat `docs/v3/` untuk paket rekonstruksi dan bukti verifikasi ketika tersedia.
+
+## Demo aplikasi web — Bilas POS (MVP)
+
+Kode aplikasi saat ini tersedia di [index.html](./index.html). Demo GitHub Pages direncanakan pada:
+
+**https://parentingtangguh-png.github.io/smartlaundry/**
+
+Deployment statis diatur oleh [workflow Pages](./.github/workflows/pages.yml) dari branch `main`. Status deployment harus dicek di tab **Actions** dan **Settings → Pages**; URL di atas bukan bukti bahwa site telah aktif.
+
+Fitur MVP: dashboard, transaksi laundry kiloan/satuan, pelanggan, layanan dan harga, tahapan pengerjaan, pembayaran DP/pelunasan (pencatatan manual), nota cetak, tautan WhatsApp, pengeluaran, laporan, ekspor CSV, serta backup/impor JSON.
+
+**Peringatan keamanan:** Ini **demo publik** dan **bukan aplikasi siap produksi**. Data tersimpan hanya pada `localStorage` browser pengguna, belum ada login, kontrol akses, server, enkripsi backend, dan sinkronisasi. Jangan masukkan data pelanggan asli/sensitif sampai implementasi keamanan, privasi, dan backup yang sesuai selesai. Catatan **NO-GO** pada bagian atas tidak berubah dengan adanya demo ini.
