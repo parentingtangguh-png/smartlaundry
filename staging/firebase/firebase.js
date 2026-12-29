@@ -1,4 +1,4 @@
-/* Bilas POS Realtime — staging only. Firebase SDK 13.5.1 pinned. */
+/* Smart Laundry Realtime — staging only. Firebase SDK 13.5.1 pinned. */
 (()=>{'use strict';
   const conf=window.BILAS_FIREBASE_CONFIG||{};
   const appNode=()=>document.getElementById('app');
@@ -6,7 +6,7 @@
   const overlay=()=>document.getElementById('firebase-overlay');
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const clone=x=>JSON.parse(JSON.stringify(x));
-  const empty=()=>({version:1,settings:{name:'Bilas Laundry',address:'',phone:'',footer:'Terima kasih!'},customers:[],services:[],orders:[],expenses:[]});
+  const empty=()=>({version:1,settings:{name:'Smart Laundry',address:'',phone:'',footer:'Terima kasih!'},customers:[],services:[],orders:[],expenses:[]});
   const types=['orders','customers','services','expenses'];
   const state={ready:false,connected:false,stopped:false,blocked:false,role:null,actorName:'',uid:'',pending:0,
     fb:null,auth:null,db:null,member:null,remote:{},base:null,queue:Promise.resolve(),onData:null,modalOpen:null,
