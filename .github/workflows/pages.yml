@@ -29,7 +29,7 @@ jobs:
           from pathlib import Path
           import re
           html = Path('index.html').read_text(encoding='utf-8')
-          scripts = re.findall(r'<script\\b[^>]*>(.*?)</script\\s*>', html, flags=re.I|re.S)
+          scripts = re.findall(r'<script[^>]*>(.*?)</script>', html, flags=re.I|re.S)
           assert scripts, 'No embedded JavaScript found'
           for n, script in enumerate(scripts):
               Path(f'/tmp/smart-laundry-script-{n}.js').write_text(script, encoding='utf-8')
