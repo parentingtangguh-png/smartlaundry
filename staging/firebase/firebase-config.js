@@ -1,9 +1,9 @@
 /* Konfigurasi publik Firebase Web App Smart Laundry. Jangan simpan service account atau private key di frontend. */
-/* databaseURL diisi setelah Realtime Database dibuat dan alamatnya diketahui. */
+/* Alamat Realtime Database Singapore, sesuai Firebase Console pemilik proyek. */
 window.BILAS_FIREBASE_CONFIG = {
   apiKey: 'AIzaSyCwwhNjIZ-EIv5PxTRAtzVtZ1752T0OjzY',
   authDomain: 'smartlaundry-5c0cd.firebaseapp.com',
-  databaseURL: '', // BELUM DIKONFIGURASI: jangan mengarang URL regional database.
+  databaseURL: 'https://smartlaundry-5c0cd-default-rtdb.asia-southeast1.firebasedatabase.app',
   projectId: 'smartlaundry-5c0cd',
   storageBucket: 'smartlaundry-5c0cd.firebasestorage.app',
   messagingSenderId: '333620061528',
