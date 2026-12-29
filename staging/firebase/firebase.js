@@ -107,7 +107,12 @@
     if(kind==='orders'&&now){
       const history=item.history||[];
       if(history.length&&(!current||history.length>(current.history||[]).length)){
-        const h=history[history.length-1];if(h&&!h.byUid){h.byUid=state.uid;h.byName=member.name}
+        const h=history[history.length-1];if(h){h.byUid=state.uid;h.byName=member.name}
+      }
+      // Trace every new payment to the approved device, not just the order's latest editor.
+      const previousPaymentIds=new Set((current?.payments||[]).map(p=>p.id));
+      for(const p of item.payments||[]){
+        if(!previousPaymentIds.has(p.id)){p.byUid=state.uid;p.byName=member.name}
       }
     }
     const auditId=state.fb.push(state.fb.ref(state.db,'activity')).key;
