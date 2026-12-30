@@ -72,6 +72,20 @@ try{
   await t('staff cannot add structurally incomplete order',false,set(ref(staff,'data/orders/ord2'),audit('staff-test','Rina','ord2')));
   await t('staff cannot add order with negative discount',false,set(ref(staff,'data/orders/ord1'),{...order(),discount:-100}));
   await t('staff can create a complete order',true,set(ref(staff,'data/orders/ord1'),order()));
+  // Replicate the exact client operation: a staff member writes a fresh
+  // order and audit event together via a multi-location root update.
+  const rootOrder={
+    ...order(),id:'BL-20261230-TCLIENT',
+    items:[item(),{...item(),qty:10}],
+    history:[{status:'diterima',at:'2026-12-30T22:08:00',byUid:'staff-test',byName:'Rina'}],
+  };
+  await t('staff root multi-path write: new order + activity',true,update(ref(staff),{
+    'data/orders/BL-20261230-TCLIENT':rootOrder,
+    'activity/client-order-test':{
+      actorUid:'staff-test',actorName:'Rina',entity:'orders',
+      targetId:'BL-20261230-TCLIENT',action:'tambah',at:clock()
+    }
+  }));
   await t('staff cannot reuse an old revision',false,update(ref(staff,'data/orders/ord1'),{status:'dicuci',updatedAt:clock()}));
   await t('staff cannot record negative payment',false,update(ref(staff,'data/orders/ord1'),{
     revision:2,updatedAt:clock(),updatedByUid:'staff-test',updatedByName:'Rina',
