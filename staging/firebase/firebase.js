@@ -57,7 +57,7 @@
     const user=state.currentUser;
     const name=String(user?.displayName||user?.email?.split('@')[0]||'Pengguna Google').slice(0,60);
     screen('Akun Google menunggu persetujuan',`Akun ${user?.email||''} sudah masuk, tetapi belum memiliki akses Smart Laundry. ${message}`,
-      `<p class="cloud-note">Nama akun: <strong>${esc(name)}</strong></p><label>UID akun Google (untuk owner pertama)</label><code class="cloud-code">${esc(state.uid)}</code>`+
+      `<p class="cloud-note">Nama akun: <strong>${esc(name)}</strong></p><label>UID akun Google (untuk owner pertama)</label><code class="cloud-code">${esc(state.uid)}</code><button type="button" data-fb-action="copy-google-uid">Salin UID akun Google</button>`+
       (prior?`<p class="cloud-note">Permintaan atas nama ${esc(prior.name)} sudah dikirim. Owner dapat menyetujuinya dari menu Tim & Aktivitas.</p>`:
        '<button type="button" data-fb-action="request-google">Minta akses kepada owner</button>')+
       '<p class="cloud-note">Untuk owner pertama: setelah login Google, daftarkan UID akun ini dengan role <strong>owner</strong> melalui Firebase Console (bukan dari aplikasi).</p><button type="button" data-fb-action="google-logout">Keluar dari akun Google</button>');
@@ -201,6 +201,11 @@
         await state.authAPI.signInWithPopup(state.auth,provider);
       }
       if(op==='google-logout'){await state.authAPI.signOut(state.auth)}
+      if(op==='copy-google-uid'){
+        if(!state.uid)throw Error('UID Google belum tersedia.');
+        await navigator.clipboard.writeText(state.uid);
+        alert('UID akun Google tersalin. Daftarkan UID ini di Firebase Console sebagai owner pertama.');
+      }
       if(op==='request-google'){
         const user=state.currentUser;
         if(!signedInGoogle(user))throw Error('Masuk dengan akun Google terlebih dahulu.');
