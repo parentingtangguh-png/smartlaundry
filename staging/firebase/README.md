@@ -45,6 +45,14 @@ UI transaksi Smart Laundry di `app.js` disambungkan melalui `firebase.js` ke Fir
 - Revisi per-entitas dan pengecekan snapshot memblokir penimpaan jika dua perangkat mengubah entitas yang sama secara bersamaan. Jika ada konflik, aplikasi menghentikan perubahan, memberikan pesan jelas, dan meminta refresh.
 - **Tidak menjanjikan offline sync**: saat offline aplikasi bersifat baca-saja. Koneksi internet diperlukan saat mencatat transaksi dan sinkronisasi. Ekspor JSON dari UI tetap bisa dilakukan sebagai cadangan.
 
+## Pengujian aturan Firebase (emulator lokal)
+
+- Aturan di `firebase/database.rules.json` diperketat: memvalidasi kolom utama transaksi, angka dan tarif positif, nilai pembayaran historis tidak boleh diganti, serta membatasi pemberian role owner dari klien.
+- Sebanyak **30 pemeriksaan** izin akses dan struktur data telah **lulus** pada Firebase Realtime Database Emulator menggunakan project tiruan `demo-smart-laundry-test`. Tidak ada akses ke database produksi saat pengujian.
+- Pengujian dapat diulang lewat workflow `.github/workflows/firebase-security-emulator.yml` dan kode `firebase/tests/security-rules.mjs`.
+- **File aturan terbaru berbeda dari draf awal yang sempat disalin ke Firebase Console.** Sebelum uji coba, ganti seluruh isi editor Rules dengan versi terbaru dari GitHub lalu Publish.
+- Kelulusan emulator **bukan** jaminan keamanan produksi. Tidak semua manipulasi pembayaran/riwayat dapat dicegah sepenuhnya tanpa backend tepercaya, misalnya percobaan penghapusan sebagian pembayaran dan penyisipan pembayaran pengganti. Jangan masukkan transaksi pelanggan nyata sebelum uji integrasi perangkat serta evaluasi audit pembayaran selesai.
+
 ## Batasan keamanan yang wajib diketahui
 
 - **Tidak memakai login harian bukan berarti tanpa autentikasi**: Firebase Anonymous Authentication tetap diperlukan di belakang layar. Persetujuan perangkat dan security rules mencegah akses publik bebas.
