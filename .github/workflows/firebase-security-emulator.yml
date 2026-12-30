@@ -5,11 +5,13 @@ on:
       - feature/firebase-realtime
     paths:
       - 'firebase/**'
+      - 'functions/**'
       - '.github/workflows/firebase-security-emulator.yml'
   pull_request:
     paths:
       - 'firebase/**'
       - 'staging/firebase/**'
+      - 'functions/**'
       - '.github/workflows/firebase-security-emulator.yml'
   workflow_dispatch:
 permissions:
