@@ -43,7 +43,7 @@ const customer=id=>db.customers.find(c=>c.id===id)||{name:'Pelanggan dihapus',ph
 const service=id=>db.services.find(s=>s.id===id);
 const totalsFor=orders=>orders.reduce((s,o)=>s+total(o),0);
 const inRange=(d,n)=>n==='all'||String(d||'').slice(0,10)>=dateShift(1-Number(n));
-const revenueIn=n=>db.orders.reduce((s,o)=>s+(o.payments||[]).filter(p=>inRange(p.at,n)).reduce((ss,p)=>ss+num(p.amount),0),0);
+const revenueIn=n=>db.orders.reduce((s,o)=>s+orderPayments(o).filter(p=>inRange(p.at,n)).reduce((ss,p)=>ss+num(p.amount),0),0);
 const expensesIn=n=>db.expenses.filter(x=>inRange(x.date,n)).reduce((s,x)=>s+num(x.amount),0);
 const payRemaining=o=>Math.max(0,total(o)-paid(o));
 const titleFor={home:'Dashboard',orders:'Pesanan',people:'Pelanggan',services:'Layanan & Harga',wallet:'Pengeluaran',reports:'Laporan',settings:'Pengaturan'};
