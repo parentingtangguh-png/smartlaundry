@@ -67,6 +67,8 @@ submit({
 assert.ok(saved,'payment sent to Firebase bridge');
 assert.equal(saved.orders[0].payments.length,1);
 assert.equal(saved.orders[0].payments[0].amount,10000);
+assert.equal(saved.orders[0].payments[0].byName,'Ida Ismayani');
+assert.match(node('modal-root').innerHTML,/oleh Ida Ismayani/);
 assert.match(node('modal-root').innerHTML,/Rp 10.000/);
 assert.match(node('modal-root').innerHTML,/Rp 86.000/);
 console.log('PASS unpaid-order detail + payment entry: Firebase omitted payments array');
