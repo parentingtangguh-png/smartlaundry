@@ -14,10 +14,14 @@ const t=async(label,pass,promise)=>{
   console.log((pass?'ALLOW':'DENY ')+' '+label);
 };
 const anon=env.unauthenticatedContext().database();
-const outsider=env.authenticatedContext('outsider-test').database();
-const disabled=env.authenticatedContext('disabled-test').database();
-const staff=env.authenticatedContext('staff-test').database();
-const owner=env.authenticatedContext('owner-test').database();
+const google=(email)=>({email,email_verified:true,firebase:{sign_in_provider:'google.com'}});
+const outsider=env.authenticatedContext('outsider-test',google('guest@example.com')).database();
+const disabled=env.authenticatedContext('disabled-test',google('disabled@example.com')).database();
+const staff=env.authenticatedContext('staff-test',google('rina@example.com')).database();
+const owner=env.authenticatedContext('owner-test',google('owner@example.com')).database();
+const anonymousOwner=env.authenticatedContext('owner-test',{firebase:{sign_in_provider:'anonymous'}}).database();
+const unverifiedOwner=env.authenticatedContext('owner-test',{...google('owner@example.com'),email_verified:false}).database();
+const mismatchedOwner=env.authenticatedContext('owner-test',google('other@example.com')).database();
 const clock=()=>serverTimestamp();
 const audit=(uid,name,id)=>({
   id,revision:1,createdByUid:uid,createdByName:name,
@@ -34,12 +38,16 @@ const order=()=>({
 try{
   await env.withSecurityRulesDisabled(async(ctx)=>{
     await set(ref(ctx.database(),'staff'),{
-      'owner-test':{name:'Owner Laundry',role:'owner',active:true},
-      'staff-test':{name:'Rina',role:'staff',active:true},
-      'disabled-test':{name:'Diblokir',role:'staff',active:false}
+      'owner-test':{name:'Owner Laundry',email:'owner@example.com',role:'owner',active:true},
+      'staff-test':{name:'Rina',email:'rina@example.com',role:'staff',active:true},
+      'disabled-test':{name:'Diblokir',email:'disabled@example.com',role:'staff',active:false}
     });
+    await set(ref(ctx.database(),'requests/new-staff'),{name:'Dani',email:'dani@example.com',createdAt:1798590200000});
   });
   await t('public cannot read transactions',false,get(ref(anon,'data')));
+  await t('former anonymous owner cannot read transactions',false,get(ref(anonymousOwner,'data')));
+  await t('unverified Google cannot read transactions',false,get(ref(unverifiedOwner,'data')));
+  await t('Google account with wrong email cannot impersonate owner',false,get(ref(mismatchedOwner,'data')));
   await t('unapproved cannot read transactions',false,get(ref(outsider,'data')));
   await t('disabled member cannot read transactions',false,get(ref(disabled,'data')));
   await t('staff can read shared transactions',true,get(ref(staff,'data')));
@@ -47,11 +55,12 @@ try{
   await t('staff cannot read all staff identities',false,get(ref(staff,'staff')));
   await t('staff can read their own membership',true,get(ref(staff,'staff/staff-test')));
   await t('unapproved cannot edit owner permission',false,set(ref(outsider,'staff/owner-test'),{name:'Attacker',role:'owner',active:true}));
-  await t('staff cannot promote self to owner',false,set(ref(staff,'staff/staff-test'),{name:'Rina',role:'owner',active:true}));
-  await t('owner cannot grant another owner through web client',false,set(ref(owner,'staff/new-owner'),{name:'Other Owner',role:'owner',active:true}));
-  await t('owner can approve a staff device',true,set(ref(owner,'staff/new-staff'),{name:'Dani',role:'staff',active:true}));
-  await t('outsider may request only own approval',true,set(ref(outsider,'requests/outsider-test'),{name:'Guest Person',createdAt:clock()}));
-  await t('outsider cannot forge other approval request',false,set(ref(outsider,'requests/not-me'),{name:'Guest Person',createdAt:clock()}));
+  await t('staff cannot promote self to owner',false,set(ref(staff,'staff/staff-test'),{name:'Rina',email:'rina@example.com',role:'owner',active:true}));
+  await t('owner cannot grant another owner through web client',false,set(ref(owner,'staff/new-owner'),{name:'Other Owner',email:'other@example.com',role:'owner',active:true}));
+  await t('owner can approve a staff account',true,set(ref(owner,'staff/new-staff'),{name:'Dani',email:'dani@example.com',role:'staff',active:true}));
+  await t('outsider may request only own approval',true,set(ref(outsider,'requests/outsider-test'),{name:'Guest Person',email:'guest@example.com',createdAt:clock()}));
+  await t('outsider cannot request access for another Google email',false,set(ref(outsider,'requests/outsider-test'),{name:'Guest Person',email:'fake@example.com',createdAt:clock()}));
+  await t('outsider cannot forge other approval request',false,set(ref(outsider,'requests/not-me'),{name:'Guest Person',email:'guest@example.com',createdAt:clock()}));
   await t('outsider cannot write shared transactions',false,set(ref(outsider,'data/customers/c2'),{name:'Bad entry'}));
 
   const validService={...audit('owner-test','Owner Laundry','svc1'),name:'Cuci Kering',unit:'kg',price:7000,duration:24,desc:'Cuci tanpa setrika',active:true};
