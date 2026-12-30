@@ -30,7 +30,7 @@ export async function verifyIdToken(raw,project,fetcher=fetch,now=Date.now()){
     if(!Array.isArray(body.keys))throw Error('Sertifikat Google rusak.');
     keyCache={keys:body.keys,until:now+300000};
   }
-  const key=keyCache.keys.find(k=>k.kid===header.kid&&k.kty==='RSA'&&k.alg==='RS256');
+  const key=keyCache.keys.find(k=>k.kid===header.kid&&k.kty==='RSA'&&(!k.alg||k.alg==='RS256'));
   if(!key)throw Error('Sertifikat token tidak dikenal.');
   const imported=await crypto.subtle.importKey('jwk',key,
     {name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
