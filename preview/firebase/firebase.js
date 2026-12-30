@@ -19,7 +19,10 @@
     if(state.blocked){const backup=document.createElement('button');backup.type='button';backup.setAttribute('data-action','export-backup');backup.textContent='Unduh data belum tersimpan';e.appendChild(backup);
       const b=document.createElement('button');b.textContent='Muat ulang (setelah cadangan)';b.onclick=()=>{if(confirm('Perubahan yang tidak tersimpan akan dibuang. Muat ulang?'))location.reload()};e.appendChild(b)}
   }
-  function safeState(raw){const result=empty();for(const type of types){result[type]=Object.values(raw[type]||{}).filter(x=>x&&!x.deleted)}result.settings=raw.settings&&!raw.settings.deleted?raw.settings:result.settings;return result}
+  function safeState(raw){const result=empty();for(const type of types){result[type]=Object.values(raw[type]||{}).filter(x=>x&&!x.deleted)}
+    // RTDB can return numerically keyed lists as objects after reload.
+    result.orders=result.orders.map(o=>({...o,items:values(o.items),history:values(o.history),payments:values(o.payments)}));
+    result.settings=raw.settings&&!raw.settings.deleted?raw.settings:result.settings;return result}
   function rowMap(x){return new Map((x||[]).map(v=>[v.id,v]))}
   const values=x=>Array.isArray(x)?x:Object.values(x||{});
   function equivalent(a,b){
@@ -44,7 +47,7 @@
   }
   function actionName(d){if(!d.now)return 'hapus';if(!d.prior)return 'tambah';if(d.kind==='orders'){
     if(d.prior.status!==d.now.status)return 'status';
-    if((d.prior.payments||[]).length<(d.now.payments||[]).length)return 'pembayaran';
+    if(values(d.prior.payments).length<values(d.now.payments).length)return 'pembayaran';
     if((d.prior.note||'')!==(d.now.note||''))return 'catatan';
   }return 'ubah'}
   function showCurrent(force=false){
@@ -83,7 +86,17 @@
     if(state.ready&&state.member?.role===member.role&&state.member?.name===member.name&&state.member?.email===member.email)return;
     clearData();state.member=member;state.role=member.role==='owner'?'admin':'kasir';state.actorName=member.name;state.ready=true;state.first=true;
     screen('Menyiapkan data bersama','Menghubungkan transaksi dari Firebase Realtime Database ...');
-    state.dataUnsub=state.fb.onValue(state.fb.ref(state.db,'data'),snapshot=>{state.remote=snapshot.val()||{};showCurrent();status('Realtime terhubung · '+state.actorName+(state.connected?'':' · koneksi terputus'),!state.connected)},e=>{state.blocked=true;status('Data tidak dapat dibaca: '+e.message,true)});
+    // Owner reads all business records. Staff listens only to operational data;
+    // a member must not read expense records through Firebase APIs.
+    const dataPaths=member.role==='owner'?['data']:['data/orders','data/customers','data/services','data/settings'];
+    const initial=new Set(dataPaths);
+    const subscriptions=dataPaths.map(path=>state.fb.onValue(state.fb.ref(state.db,path),snapshot=>{
+      if(path==='data')state.remote=snapshot.val()||{};
+      else state.remote[path.slice('data/'.length)]=snapshot.val()||{};
+      initial.delete(path);
+      if(initial.size===0)showCurrent();
+    },e=>{state.blocked=true;state.notice='Akses baca ditolak untuk '+path+': '+e.message;status('Data tidak dapat dibaca: '+e.message,true)}));
+    state.dataUnsub=()=>subscriptions.forEach(unsubscribe=>unsubscribe());
     if(member.role==='owner')attachOwner();
   }
   function memberChanged(s){const member=s.val();if(member?.active===true&&(member.role==='owner'||member.role==='staff')&&typeof member.name==='string'&&member.email===state.currentUser?.email)activate(member);else{
@@ -185,8 +198,16 @@
       if(state.blocked||!state.connected)throw Error('Koneksi terputus sebelum transaksi disimpan.');
       const updates={};for(const ch of list)Object.assign(updates,makePatch(ch));
       await state.fb.update(state.fb.ref(state.db),updates);
-      const confirmed=await state.fb.get(state.fb.ref(state.db,'data'));
-      state.remote=confirmed.val()||{};
+      if(state.member.role==='owner'){
+        const confirmed=await state.fb.get(state.fb.ref(state.db,'data'));
+        state.remote=confirmed.val()||{};
+      }else{
+        const entries=await Promise.all(['orders','customers','services','settings'].map(async kind=>{
+          const snap=await state.fb.get(state.fb.ref(state.db,'data/'+kind));
+          return [kind,snap.val()||{}];
+        }));
+        state.remote=Object.fromEntries(entries);
+      }
     });
     state.queue=work;
     work.then(()=>{state.pending--;if(state.pending===0){state.base=clone(safeState(state.remote));state.notice='';status('Tersimpan realtime · '+state.actorName);showCurrent() }},e=>{
