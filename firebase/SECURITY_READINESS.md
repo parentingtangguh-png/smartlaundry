@@ -4,6 +4,15 @@ Tanggal review: 30 Desember 2026
 Lingkup: Firebase Realtime Database, Firebase Google Authentication, POS uji pada `/preview/firebase/`, dan jalur deployment GitHub Pages.  
 **Keputusan: NO-GO untuk transaksi pelanggan nyata; versi uji tetap boleh dipakai dengan data uji.**
 
+## Pembaruan 31 Desember 2026 — backend kandidat telah dibuat, **belum aktif**
+
+- Di cabang pengembangan sekarang ada `functions/index.js` (Cloud Functions v2), `functions/ledger-core.cjs` (validasi pembayaran/status) dan `functions/test/ledger.test.cjs` (uji fraud/retry/idempotency).
+- Backend memproses **pembuatan pesanan, perubahan status, dan pencatatan pembayaran** memakai transaksi pada satu node pesanan. Harga/total/sisa dihitung dari data di server; actor UID/nama dicek berdasarkan Firebase Auth Google dan `staff/`. Riwayat permanen disimpan di `data/orders/{id}/auditEvents`, serta proyeksi audit baru di `secureActivity`.
+- Rules kandidat `data/orders/$id/.write=false` menolak **semua** penulisan order dari browser, sedangkan `secureActivity/.write=false` menolak pemalsuan audit. Log lama di `activity` diberi penanda **Catatan Lama**, berbeda dengan **Audit Server**.
+- `staging/firebase/firebase.js` kini memakai `httpsCallable` untuk pesanan, status dan pembayaran. Versi preview di cabang main **belum diubah** karena backend belum dipasang di Firebase, sehingga pengguna uji tidak terkunci secara prematur.
+- **PENTING: fitur baru belum melindungi database live.** Sebelum menyebut P0 selesai wajib deploy Cloud Functions (Blaze), publikasikan Rules baru, ganti preview dalam jendela pemeliharaan, uji end-to-end dua akun, dan pastikan backup. Prosedur dan batasan lengkap: [functions/README.md](../functions/README.md).
+- Pembayaran lama tetap data historis, bukan otomatis menjadi ledger terverifikasi. Transfer/QRIS tetap manual dan memerlukan rekonsiliasi eksternal.
+
 ## Bukti yang sudah diverifikasi
 
 - Dari uji pengguna: Google Owner dan Karyawan terpisah berhasil login; 2 akun aktif; 0 permintaan akses; sinkronisasi order, status, DP, dan jejak aktivitas antarbrowser berjalan.
