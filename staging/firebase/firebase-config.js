@@ -9,3 +9,7 @@ window.BILAS_FIREBASE_CONFIG = {
   messagingSenderId: '333620061528',
   appId: '1:333620061528:web:f28fc35d45f2752cddb12d'
 };
+
+// Diisi HANYA setelah Worker gratis tersedia dan diuji; URL saja, BUKAN secret.
+// Kosong => aplikasi kandidat hanya baca, tidak boleh menyimpan transaksi.
+window.SMART_LAUNDRY_BACKEND_URL = '';
