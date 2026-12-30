@@ -151,22 +151,48 @@
     screen('Menghubungkan Google','Menyiapkan login akun Google Smart Laundry ...');
     try{
       const base='https://www.gstatic.com/firebasejs/13.5.1/';
-      const [app,auth,db,func]=await Promise.all([
+      const [app,auth,db]=await Promise.all([
         import(base+'firebase-app.js'),import(base+'firebase-auth.js'),
-        import(base+'firebase-database.js'),import(base+'firebase-functions.js')
+        import(base+'firebase-database.js')
       ]);
       const firebaseApp=app.initializeApp(conf);
       state.fb={...db};state.authAPI=auth;state.auth=auth.getAuth(firebaseApp);state.db=db.getDatabase(firebaseApp);
-      const callable=func.getFunctions(firebaseApp,'asia-southeast1');
-      state.callables={
-        createOrder:func.httpsCallable(callable,'createOrder'),
-        advanceOrderStatus:func.httpsCallable(callable,'advanceOrderStatus'),
-        recordPayment:func.httpsCallable(callable,'recordPayment')
-      };
+      // Google ID token authenticates requests to the independent free Worker.
+      // Service account credentials never enter the browser or GitHub.
+      let endpoint=null;
+      try{
+        const url=new URL(String(window.SMART_LAUNDRY_BACKEND_URL||'').trim());
+        if(url.protocol==='https:'&&!url.username&&!url.password&&!url.search&&!url.hash)
+          endpoint=url.origin+(url.pathname.endsWith('/')?url.pathname.slice(0,-1):url.pathname);
+      }catch(_){}
+      if(endpoint){
+        const call=async(action,data)=>{
+          const user=state.auth.currentUser;
+          if(!user||user.uid!==state.uid)throw Error('Sesi Google berubah; masuk kembali.');
+          const token=await user.getIdToken();
+          const response=await fetch(endpoint,{
+            method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+            body:JSON.stringify({action,data}),cache:'no-store'
+          });
+          const result=await response.json().catch(()=>({error:'Respons backend tidak valid.'}));
+          if(!response.ok)throw Error(result.error||'Backend menolak transaksi.');
+          return result;
+        };
+        state.callables={
+          createOrder:data=>call('createOrder',data),
+          advanceOrderStatus:data=>call('advanceOrderStatus',data),
+          recordPayment:data=>call('recordPayment',data)
+        };
+      }else{
+        state.callables=null;
+        state.notice='Backend gratis belum dikonfigurasi. Data dapat dibaca, transaksi diblokir.';
+      }
       await auth.setPersistence(state.auth,auth.browserLocalPersistence);
       db.onValue(db.ref(state.db,'.info/connected'),snap=>{
         state.connected=snap.val()===true;
-        if(state.ready)status(state.connected?'Realtime terhubung · '+state.actorName:'Offline: transaksi diblokir sampai tersambung.',!state.connected)
+        if(state.ready)status(!state.callables?'Mode baca saja: backend gratis belum aktif.':
+          state.connected?'Realtime terhubung · '+state.actorName:'Offline: transaksi diblokir sampai tersambung.',
+          !state.connected||!state.callables)
       });
       auth.onAuthStateChanged(state.auth,user=>attachIdentity(user),e=>screen('Gagal membaca akun Google',e.message));
       window.setInterval(()=>{if(state.deferred&&state.pending===0&&!state.modalOpen?.())showCurrent()},900);
@@ -191,7 +217,7 @@
     return {[`data/${kind}${kind==='settings'?'':'/'+id}`]:item,[`activity/${auditId}`]:event};
   }
   async function applyOrderChange(change){
-    if(!state.callables)throw Error('Backend pembayaran belum tersedia; transaksi dihentikan.');
+    if(!state.callables)throw Error('Backend gratis belum diaktifkan; transaksi dihentikan.');
     const {id,prior,now}=change;
     const invoke=async(name,payload)=>{
       const result=await state.callables[name](payload);
@@ -242,7 +268,7 @@
     state.pending++;status('Menyimpan '+list.length+' perubahan ...');
     const work=state.queue.catch(()=>{}).then(async()=>{
       if(state.blocked||!state.connected)throw Error('Koneksi terputus sebelum transaksi disimpan.');
-      // Order mutations are exclusively authenticated Cloud Functions. The
+      // Order mutations are exclusively via the authenticated Free Worker. The
       // browser is never allowed to write order payments, history or audit.
       for(const ch of list.filter(x=>x.kind==='orders'))await applyOrderChange(ch);
       const updates={};
@@ -315,6 +341,6 @@
       if(op==='toggle')await toggle(uid);
     }catch(err){alert('Gagal: '+err.message+' · Pastikan Google Sign-In diaktifkan pada Firebase Console dan domain aplikasi diizinkan.')}
   },true);
-  window.BILAS_CLOUD_BRIDGE={boot,commit,get ready(){return state.ready&&state.connected},get blocked(){return state.blocked||!state.connected},get role(){return state.role},get actorName(){return state.actorName},get pending(){return state.pending},get failureReason(){return state.notice||''},showTeam:renderOwnerOverlay,
+  window.BILAS_CLOUD_BRIDGE={boot,commit,get ready(){return state.ready&&state.connected&&!!state.callables},get blocked(){return state.blocked||!state.connected||!state.callables},get role(){return state.role},get actorName(){return state.actorName},get pending(){return state.pending},get failureReason(){return state.notice||''},showTeam:renderOwnerOverlay,
     logout(){return state.authAPI?.signOut(state.auth);}}
 })();
