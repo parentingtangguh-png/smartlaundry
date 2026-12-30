@@ -30,6 +30,16 @@ assert "auth.uid" in rules['data']['orders']['$id']['.validate']
 assert "root.child('staff')" in rules['data']['orders']['$id']['.write']
 assert "root.child('staff')" in rules['staff']['$uid']['.write']
 assert 'owner' in rules['data']['settings']['.write']
+# An employee needs operational data but must not read owner-only expenses
+# (hiding the menu alone is not an access-control boundary).
+assert "role').val() === 'owner'" in rules['data']['.read']
+assert "role').val() === 'owner'" in rules['data']['expenses']['.read']
+for kind in ('orders','customers','services','settings'):
+    assert "active').val() === true" in rules['data'][kind]['.read']
+assert "['data/orders','data/customers','data/services','data/settings']" in bridge
+assert "state.fb.get(state.fb.ref(state.db,'data/'+kind))" in bridge
+assert 'numChildren()' not in json.dumps(rules)
+
 for file in (root/'staging/firebase/app.js',root/'staging/firebase/firebase.js',root/'staging/firebase/firebase-config.js'):
     subprocess.check_call(['node','--check',str(file)])
 print('Static staging checks passed (NOT a Firebase integration/security test).')
