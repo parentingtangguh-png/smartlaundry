@@ -78,6 +78,7 @@ function createOrder(current,input,actor,services,customerExists,at){
   const initialPaid=amount(input.initialPaid,'Pembayaran awal');
   if(initialPaid>0){
     const paymentId=requiredId(input.initialPaymentId,'ID pembayaran awal');
+    if(paymentId===actionId)reject('ID pembayaran dan pembuatan harus berbeda.');
     if(!METHODS.includes(input.method))reject('Metode pembayaran tidak dikenali.');
     if(initialPaid>total(order))reject('Pembayaran melebihi tagihan.');
     order.payments.push({id:paymentId,amount:initialPaid,method:input.method,
@@ -100,7 +101,7 @@ function advanceOrderStatus(current,input,actor,at){
   if(input.expectedStatus!==current.status)reject('Status telah berubah di perangkat lain.','failed-precondition');
   const order=copy(current),status=STATUS[from+1],stamp=new Date(at).toISOString();
   order.status=status;
-  order.history=values(order.history).concat([{status,at:stamp,byUid:actor.uid,byName:actor.name}]);
+  order.history=values(order.history).concat([{id:actionId,status,at:stamp,byUid:actor.uid,byName:actor.name}]);
   order.revision=current.revision+1;
   eventEntry(order,audit(order.id,actionId,'status',actor,at,{from:current.status,to:status}));
   return order;
