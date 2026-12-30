@@ -74,6 +74,7 @@ exports.createOrder=onCall(options,async request=>{
     const input=requirePayload(request),actor=await requireActor(request);
     const id=core.validId(input.orderId)?input.orderId:null;
     if(!id)throw new HttpsError('invalid-argument','Nomor pesanan tidak valid.');
+    if(!core.validId(input.customerId))throw new HttpsError('invalid-argument','ID pelanggan tidak valid.');
     const [customer,services]=await Promise.all([
       db.ref('data/customers/'+String(input.customerId||'')).get(),
       db.ref('data/services').get()
