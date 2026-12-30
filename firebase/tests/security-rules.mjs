@@ -50,7 +50,13 @@ try{
   await t('Google account with wrong email cannot impersonate owner',false,get(ref(mismatchedOwner,'data')));
   await t('unapproved cannot read transactions',false,get(ref(outsider,'data')));
   await t('disabled member cannot read transactions',false,get(ref(disabled,'data')));
-  await t('staff can read shared transactions',true,get(ref(staff,'data')));
+  await t('staff cannot read complete business root including expenses',false,get(ref(staff,'data')));
+  await t('staff can read operational order records',true,get(ref(staff,'data/orders')));
+  await t('staff can read customers',true,get(ref(staff,'data/customers')));
+  await t('staff can read services and current prices',true,get(ref(staff,'data/services')));
+  await t('staff can read receipt settings',true,get(ref(staff,'data/settings')));
+  await t('staff cannot read owner-only expenses',false,get(ref(staff,'data/expenses')));
+  await t('staff cannot read individual expense',false,get(ref(staff,'data/expenses/e1')));
   await t('owner can read shared transactions',true,get(ref(owner,'data')));
   await t('staff cannot read all staff identities',false,get(ref(staff,'staff')));
   await t('staff can read their own membership',true,get(ref(staff,'staff/staff-test')));
@@ -71,6 +77,9 @@ try{
   await t('staff cannot add nameless customer',false,set(ref(staff,'data/customers/c2'),{...audit('staff-test','Rina','c2'),phone:'',address:''}));
   await t('staff cannot add structurally incomplete order',false,set(ref(staff,'data/orders/ord2'),audit('staff-test','Rina','ord2')));
   await t('staff cannot add order with negative discount',false,set(ref(staff,'data/orders/ord1'),{...order(),discount:-100}));
+  await t('staff cannot inflate order item price',false,set(ref(staff,'data/orders/forged-price'),{...order(),id:'forged-price',items:[{...item(),price:700000}]}));
+  await t('staff cannot forge a service name or unit',false,set(ref(staff,'data/orders/forged-name'),{...order(),id:'forged-name',items:[{...item(),name:'VIP palsu'}]}));
+  await t('staff cannot create order already marked finished',false,set(ref(staff,'data/orders/skip-state'),{...order(),id:'skip-state',status:'selesai'}));
   await t('staff can create a complete order',true,set(ref(staff,'data/orders/ord1'),order()));
   // Replicate the exact client operation: a staff member writes a fresh
   // order and audit event together via a multi-location root update.
@@ -95,11 +104,32 @@ try{
     revision:2,updatedAt:clock(),updatedByUid:'staff-test',updatedByName:'Rina',
     'payments/0':{id:'pay-1',amount:5000,method:'Tunai',at:'2026-12-30T08:01:00',byUid:'staff-test',byName:'Rina'}
   }));
+  await t('staff cannot rewrite order discount to hide revenue',false,update(ref(staff,'data/orders/ord1'),{
+    revision:3,updatedAt:clock(),updatedByUid:'staff-test',updatedByName:'Rina',discount:14000
+  }));
+  await t('staff cannot rewrite accepted item quantity',false,update(ref(staff,'data/orders/ord1'),{
+    revision:3,updatedAt:clock(),updatedByUid:'staff-test',updatedByName:'Rina','items/0/qty':1
+  }));
+  await t('staff cannot jump status directly to finished',false,update(ref(staff,'data/orders/ord1'),{
+    revision:3,updatedAt:clock(),updatedByUid:'staff-test',updatedByName:'Rina',status:'selesai',
+    'history/1':{status:'selesai',at:'2026-12-30T08:02:00',byUid:'staff-test',byName:'Rina'}
+  }));
+  await t('staff cannot spoof previous history attribution',false,update(ref(staff,'data/orders/ord1'),{
+    revision:3,updatedAt:clock(),updatedByUid:'staff-test',updatedByName:'Rina','history/0/byName':'Other Cashier'
+  }));
+  await t('staff can advance one valid status',true,update(ref(staff,'data/orders/ord1'),{
+    revision:3,updatedAt:clock(),updatedByUid:'staff-test',updatedByName:'Rina',status:'dicuci',
+    'history/1':{status:'dicuci',at:'2026-12-30T08:02:00',byUid:'staff-test',byName:'Rina'}
+  }));
+  await t('staff cannot rewind completed stage',false,update(ref(staff,'data/orders/ord1'),{
+    revision:4,updatedAt:clock(),updatedByUid:'staff-test',updatedByName:'Rina',status:'diterima',
+    'history/2':{status:'diterima',at:'2026-12-30T08:03:00',byUid:'staff-test',byName:'Rina'}
+  }));
   await t('staff cannot rewrite recorded payment amount',false,update(ref(staff,'data/orders/ord1'),{
-    revision:3,updatedAt:clock(),updatedByUid:'staff-test',updatedByName:'Rina','payments/0/amount':100
+    revision:4,updatedAt:clock(),updatedByUid:'staff-test',updatedByName:'Rina','payments/0/amount':100
   }));
   await t('staff cannot remove all recorded payments',false,update(ref(staff,'data/orders/ord1'),{
-    revision:3,updatedAt:clock(),updatedByUid:'staff-test',updatedByName:'Rina',payments:null
+    revision:4,updatedAt:clock(),updatedByUid:'staff-test',updatedByName:'Rina',payments:null
   }));
   await t('staff cannot record expenses',false,set(ref(staff,'data/expenses/e1'),{...audit('staff-test','Rina','e1'),name:'Bensin',category:'Transportasi',date:'2026-12-30',amount:20000}));
   await t('owner can record a valid expense',true,set(ref(owner,'data/expenses/e1'),{...audit('owner-test','Owner Laundry','e1'),name:'Bensin',category:'Transportasi',date:'2026-12-30',amount:20000}));
