@@ -8,7 +8,7 @@ let src=fs.readFileSync('staging/firebase/firebase.js','utf8');
 const anchor='  window.BILAS_CLOUD_BRIDGE=';
 assert.equal(src.split(anchor).length,2);
 src=src.replace(anchor,'  window.__firebaseTest={state,equivalent,makePatch};\n'+anchor);
-const sandbox={window:{BILAS_FIREBASE_CONFIG:{}},console};
+const sandbox={window:{BILAS_FIREBASE_CONFIG:{}},document:{addEventListener(){}},console};
 vm.runInNewContext(src,sandbox,{filename:'staging/firebase/firebase.js'});
 const {state,equivalent,makePatch}=sandbox.window.__firebaseTest;
 const timestamp=()=>({'.sv':'timestamp'});
