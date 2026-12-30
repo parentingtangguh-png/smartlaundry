@@ -1,0 +1,18 @@
+.cloud-fullscreen{position:fixed;inset:0;display:grid;place-items:center;z-index:101;background:linear-gradient(145deg,#edf4ff,#f9fbff);padding:20px}
+.cloud-card{width:100%;max-width:480px;background:white;border:1px solid #e3eaf5;border-radius:22px;padding:30px;box-shadow:0 22px 65px rgba(36,72,144,.13)}
+.cloud-card h1{font-size:24px;color:#18345c;letter-spacing:-.7px;margin:0 0 10px}.cloud-card p{color:#63738d;font-size:13px;line-height:1.65}
+.cloud-card label{display:block;font-size:12px;font-weight:750;margin:14px 0 6px;color:#3d5171}
+.cloud-card input{display:block;width:100%;padding:13px;border-radius:10px;border:1px solid #dbe4f0;background:#fff;font:inherit}
+.cloud-card button,.firebase-primary{background:#315cf5;color:white;border:0;padding:11px 15px;border-radius:10px;font-weight:750;cursor:pointer}
+.cloud-card button{width:100%;margin-top:15px}.cloud-error{color:#c43d4e;font-size:12px;min-height:19px;margin-top:9px}
+.cloud-note{font-size:11px;line-height:1.6;color:#71829b;margin-top:10px}
+.cloud-code{display:block;word-break:break-all;border-radius:8px;padding:12px;background:#f2f5fb;font-family:ui-monospace,monospace;font-size:11px;color:#31415c}
+#cloud-status{position:fixed;bottom:14px;right:16px;z-index:100;border:1px solid #dbe4f2;background:white;color:#375279;box-shadow:0 6px 22px #1a327012;border-radius:10px;padding:8px 12px;font-size:12px;display:none;max-width:min(95vw,620px)}
+#cloud-status.cloud-danger{border-color:#f1b8ba;color:#a7283e;background:#fff4f4}
+#cloud-status button{margin-left:12px;border:1px solid #bbcadf;border-radius:7px;background:white;color:inherit;padding:5px 8px;cursor:pointer}
+.firebase-layer{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:rgba(8,22,46,.57);padding:16px}
+.firebase-panel{width:min(760px,100%);max-height:90vh;overflow:auto;background:white;border-radius:18px;padding:25px;box-shadow:0 24px 75px rgba(0,0,0,.24)}
+.firebase-panel h2{margin:0 0 12px}.firebase-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #ecf1f7;padding:11px 0;font-size:13px}
+.firebase-row small{display:block;color:#8492a6;margin-top:3px}.firebase-row button,.firebase-close{padding:7px 11px;border:1px solid #d8e3f2;background:#f5f8fe;color:#264fae;border-radius:9px;cursor:pointer}
+.firebase-pill{display:inline-block;background:#e8f5f0;color:#15795d;font-size:11px;padding:3px 8px;border-radius:8px}
+.firebase-empty{color:#7a879c;font-size:12px}.firebase-actions{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
