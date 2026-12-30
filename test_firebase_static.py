@@ -27,7 +27,10 @@ assert "root.child('requests')" in rules['staff']['$uid']['.validate'] and "newD
 assert "auth.token.email" in rules['requests']['$uid']['.validate']
 assert rules['data']['orders']['$id']['.validate']
 assert "auth.uid" in rules['data']['orders']['$id']['.validate']
-assert "root.child('staff')" in rules['data']['orders']['$id']['.write']
+assert rules['data']['orders']['$id']['.write'] is False
+assert "newData.child('entity').val() !== 'orders'" in rules['activity']['$eventId']['.write']
+assert "func.httpsCallable" in bridge and "applyOrderChange" in bridge
+assert "state.callables[name]" in bridge
 assert "root.child('staff')" in rules['staff']['$uid']['.write']
 assert 'owner' in rules['data']['settings']['.write']
 # An employee needs operational data but must not read owner-only expenses
