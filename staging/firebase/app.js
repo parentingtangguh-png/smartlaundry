@@ -120,7 +120,7 @@ function handleClick(e){const target=e.target.closest('[data-action]');if(!targe
 if(action==='cloud-team'){cloud?.showTeam();return}
 if(action==='cloud-logout'){if(confirm('Keluar dari akun Google di Smart Laundry pada browser ini?'))cloud.logout().catch(e=>notify('Gagal keluar: '+e.message,true));return}
 if(cloud){
- if(!cloud.ready||cloud.blocked){if(cloud.blocked&&action==='export-backup'){downloadFile('smart-laundry-pemulihan-unsynced-'+dateShift()+'.json',JSON.stringify(db,null,2),'application/json');notify('Salinan lokal diunduh; belum tersimpan di server.');return}notify('Sinkronisasi belum siap atau terhenti; transaksi diblokir.',true);return}
+ if(!cloud.ready||cloud.blocked){if(cloud.blocked&&action==='export-backup'){downloadFile('smart-laundry-pemulihan-unsynced-'+dateShift()+'.json',JSON.stringify(db,null,2),'application/json');notify('Salinan lokal diunduh; belum tersimpan di server.');return}notify(cloud.failureReason?'Penyimpanan dihentikan: '+cloud.failureReason+'. Gunakan tombol Unduh data belum tersimpan sebelum memuat ulang.':'Koneksi Firebase belum siap; tunggu sampai terhubung sebelum mencoba lagi.',true);return}
  const adminOnly=['new-service','edit-service','toggle-service','new-expense','delete-expense','export-expenses','reset-demo','import-backup'];
  if(cloud.role==='kasir'&&(adminOnly.includes(action)||(action==='navigate'&&!['orders','people'].includes(target.dataset.page)))){notify('Aksi ini khusus Admin.',true);return}
  if(['reset-demo','import-backup'].includes(action)){notify('Reset dan impor massal dinonaktifkan di Cloud untuk mencegah kehilangan data.',true);return}
