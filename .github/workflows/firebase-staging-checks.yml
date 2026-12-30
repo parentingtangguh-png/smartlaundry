@@ -7,6 +7,7 @@ on:
       - 'test_firebase_static.py'
       - 'test_firebase_unpaid_order.cjs'
       - 'test_firebase_optimistic.cjs'
+      - 'test_firebase_modal.cjs'
       - '.github/workflows/firebase-staging-checks.yml'
   workflow_dispatch:
 permissions:
@@ -22,3 +23,5 @@ jobs:
         run: node test_firebase_unpaid_order.cjs
       - name: Verify consecutive Firebase status updates from open order modal
         run: node test_firebase_optimistic.cjs
+      - name: Verify modal close, pending lock, and live status updates
+        run: node test_firebase_modal.cjs
