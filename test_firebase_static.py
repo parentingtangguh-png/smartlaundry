@@ -29,7 +29,9 @@ assert rules['data']['orders']['$id']['.validate']
 assert "auth.uid" in rules['data']['orders']['$id']['.validate']
 assert rules['data']['orders']['$id']['.write'] is False
 assert "newData.child('entity').val() !== 'orders'" in rules['activity']['$eventId']['.write']
-assert "func.httpsCallable" in bridge and "applyOrderChange" in bridge
+assert "window.SMART_LAUNDRY_BACKEND_URL" in bridge and "applyOrderChange" in bridge
+assert "user.getIdToken()" in bridge and "fetch(endpoint" in bridge
+assert "firebase-functions.js" not in bridge
 assert "state.callables[name]" in bridge
 assert "root.child('staff')" in rules['staff']['$uid']['.write']
 assert 'owner' in rules['data']['settings']['.write']
