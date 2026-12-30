@@ -4,6 +4,12 @@ Tanggal review: 30 Desember 2026
 Lingkup: Firebase Realtime Database, Firebase Google Authentication, POS uji pada `/preview/firebase/`, dan jalur deployment GitHub Pages.  
 **Keputusan: NO-GO untuk transaksi pelanggan nyata; versi uji tetap boleh dipakai dengan data uji.**
 
+## Keputusan arsitektur 31 Desember 2026 — **Spark gratis, tanpa Blaze**
+
+Pemilik memilih **tetap di paket Firebase Spark Free**. Cloud Functions **dibatalkan sebagai target deployment** karena membutuhkan Blaze. Jalur alternatif di cabang `feature/firebase-realtime` sekarang memakai **Cloudflare Workers Free**, backend pihak ketiga gratis yang menangani validasi pembayaran dan pencatatan audit server melalui Firebase RTDB REST dengan transaksi ETag/If-Match. Google ID token diverifikasi terhadap kunci publik Google, akun diverifikasi pada `staff/{uid}`, sedangkan kredensial layanan **hanya boleh disimpan sebagai secret Cloudflare**. Client staging menggunakan URL Worker; tanpa URL transaksi **fail-closed**.
+
+**Belum dideploy atau diuji langsung**: Worker memerlukan akun Cloudflare gratis, secret Firebase yang dikelola pemilik, pengujian live dan cutover RTDB Rules terkoordinasi. Versi preview lama dan root aplikasi utama tidak berubah. Prosedur & batas kuota: [worker/README.md](../worker/README.md). Catatan lama bukan audit server. **NO-GO tetap berlaku** sampai semua tes live dan backup tuntas.
+
 ## Pembaruan 31 Desember 2026 — backend kandidat telah dibuat, **belum aktif**
 
 - Di cabang pengembangan sekarang ada `functions/index.js` (Cloud Functions v2), `functions/ledger-core.cjs` (validasi pembayaran/status) dan `functions/test/ledger.test.cjs` (uji fraud/retry/idempotency).
