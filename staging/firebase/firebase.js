@@ -10,7 +10,7 @@
   const types=['orders','customers','services','expenses'];
   const state={ready:false,connected:false,stopped:false,blocked:false,role:null,actorName:'',uid:'',pending:0,
     fb:null,auth:null,db:null,member:null,remote:{},base:null,queue:Promise.resolve(),onData:null,modalOpen:null,
-    first:true,deferred:false,activity:[],requests:{},staff:{},unsubs:[],dataUnsub:null,teamUnsubs:[],notice:''};
+    first:true,deferred:false,activity:[],requests:{},staff:{},unsubs:[],dataUnsub:null,teamUnsubs:[],identityUnsubs:[],authAPI:null,currentUser:null,notice:''};
   const cfgOK=()=>/^[A-Za-z0-9_-]{10,}$/.test(conf.projectId||'')&&/^https:\/\/.+\.firebaseio\.com\/?$|^https:\/\/.+\.firebasedatabase\.app\/?$/.test(conf.databaseURL||'')&&!!conf.apiKey&&!!conf.appId&&!!conf.authDomain;
   function screen(title,description,extra=''){
     appNode().innerHTML=`<section class="cloud-fullscreen"><div class="cloud-card"><h1>${esc(title)}</h1><p>${esc(description)}</p>${extra}</div></section>`;
@@ -46,14 +46,21 @@
   }
   function openOverlay(html){overlay().innerHTML=`<div class="firebase-layer"><section class="firebase-panel" role="dialog" aria-modal="true">${html}</section></div>`}
   function closeOverlay(){overlay().innerHTML=''}
+  function loginScreen(message=''){
+    state.ready=false;
+    screen('Masuk ke Smart Laundry','Owner dan karyawan menggunakan akun Google masing-masing. Satu akun dapat dipakai di beberapa perangkat tanpa pendaftaran browser berulang.',
+      `<div class="firebase-row" style="margin:16px 0"><button type="button" data-fb-action="google-login">Masuk dengan Google</button></div><p class="cloud-note">Akses transaksi hanya diberikan setelah akun Google disetujui owner. ${esc(message)}</p>`);
+  }
   function requestScreen(message=''){
     state.ready=false;state.blocked=false;
     const prior=state.requests[state.uid];
-    screen('Perangkat menunggu persetujuan',`Aplikasi tidak memakai login email atau password. Owner harus menyetujui perangkat ini sebelum dapat melihat data laundry. ${message}`,
-      `<label>ID perangkat (salin untuk owner)</label><code class="cloud-code">${esc(state.uid)}</code>`+
-      (prior?`<p class="cloud-note">Permintaan atas nama <strong>${esc(prior.name)}</strong> telah dikirim. Persetujuan muncul otomatis ketika owner menyetujui.</p>`:
-       `<form id="firebase-request"><label for="firebase-name">Nama karyawan / pemilik perangkat</label><input id="firebase-name" name="employee" maxlength="60" required placeholder="Contoh: Andi"><button type="submit">Ajukan akses perangkat</button><p class="cloud-error" id="firebase-error"></p></form>`)+
-      `<p class="cloud-note">Identitas perangkat berasal dari Firebase Anonymous Auth. Menghapus data browser atau berpindah browser menghasilkan identitas baru dan memerlukan persetujuan ulang.</p>`);
+    const user=state.currentUser;
+    const name=String(user?.displayName||user?.email?.split('@')[0]||'Pengguna Google').slice(0,60);
+    screen('Akun Google menunggu persetujuan',`Akun ${user?.email||''} sudah masuk, tetapi belum memiliki akses Smart Laundry. ${message}`,
+      `<p class="cloud-note">Nama akun: <strong>${esc(name)}</strong></p><label>UID akun Google (untuk owner pertama)</label><code class="cloud-code">${esc(state.uid)}</code>`+
+      (prior?`<p class="cloud-note">Permintaan atas nama ${esc(prior.name)} sudah dikirim. Owner dapat menyetujuinya dari menu Tim & Aktivitas.</p>`:
+       '<button type="button" data-fb-action="request-google">Minta akses kepada owner</button>')+
+      '<p class="cloud-note">Untuk owner pertama: setelah login Google, daftarkan UID akun ini dengan role <strong>owner</strong> melalui Firebase Console (bukan dari aplikasi).</p><button type="button" data-fb-action="google-logout">Keluar dari akun Google</button>');
   }
   function clearData(){if(state.dataUnsub){state.dataUnsub();state.dataUnsub=null}for(const u of state.teamUnsubs)u();state.teamUnsubs=[];state.ready=false;state.role=null;state.actorName='';state.base=null;state.remote={};state.queue=Promise.resolve();state.pending=0;state.blocked=false;}
   function attachOwner(){
@@ -63,33 +70,57 @@
     state.teamUnsubs.push(onValue(query(ref(state.db,'activity'),limitToLast(100)),s=>{state.activity=Object.values(s.val()||{}).sort((a,b)=>(b.at||0)-(a.at||0));if(overlay().querySelector('.firebase-layer'))renderOwnerOverlay()},e=>status('Gagal membaca aktivitas: '+e.message,true)));
   }
   function activate(member){
-    if(state.ready&&state.member?.role===member.role&&state.member?.name===member.name)return;
+    if(state.ready&&state.member?.role===member.role&&state.member?.name===member.name&&state.member?.email===member.email)return;
     clearData();state.member=member;state.role=member.role==='owner'?'admin':'kasir';state.actorName=member.name;state.ready=true;state.first=true;
     screen('Menyiapkan data bersama','Menghubungkan transaksi dari Firebase Realtime Database ...');
     state.dataUnsub=state.fb.onValue(state.fb.ref(state.db,'data'),snapshot=>{state.remote=snapshot.val()||{};showCurrent();status('Realtime terhubung · '+state.actorName+(state.connected?'':' · koneksi terputus'),!state.connected)},e=>{state.blocked=true;status('Data tidak dapat dibaca: '+e.message,true)});
     if(member.role==='owner')attachOwner();
   }
-  function memberChanged(s){const member=s.val();if(member?.active===true&&(member.role==='owner'||member.role==='staff')&&typeof member.name==='string')activate(member);else{
+  function memberChanged(s){const member=s.val();if(member?.active===true&&(member.role==='owner'||member.role==='staff')&&typeof member.name==='string'&&member.email===state.currentUser?.email)activate(member);else{
     if(state.ready)clearData();state.member=null;
-    requestScreen(member?'Akses perangkat dicabut atau dinonaktifkan.':'');
+    requestScreen(member?'Akun Google ini tidak memiliki akses atau telah dinonaktifkan.':'');
   }}
+  function clearIdentity(){
+    for(const unsubscribe of state.identityUnsubs)unsubscribe();
+    state.identityUnsubs=[];
+    clearData();closeOverlay();
+    state.currentUser=null;state.uid='';state.requests={};state.staff={};state.member=null;
+  }
+  function signedInGoogle(user){
+    return !!user&&!user.isAnonymous&&user.emailVerified===true&&user.providerData?.some(p=>p.providerId==='google.com');
+  }
+  function attachIdentity(user){
+    clearIdentity();
+    if(!signedInGoogle(user)){
+      if(user){state.authAPI.signOut(state.auth).catch(e=>loginScreen(e.message))}
+      loginScreen();
+      return;
+    }
+    state.currentUser=user;state.uid=user.uid;
+    screen('Memeriksa akun Google','Memeriksa apakah akun ini telah disetujui oleh owner ...');
+    state.identityUnsubs.push(state.fb.onValue(state.fb.ref(state.db,'requests/'+state.uid),snap=>{
+      if(snap.exists())state.requests[state.uid]=snap.val();else delete state.requests[state.uid];
+      if(!state.ready)requestScreen();
+    },()=>{}));
+    state.identityUnsubs.push(state.fb.onValue(state.fb.ref(state.db,'staff/'+state.uid),memberChanged,
+      e=>screen('Gagal memeriksa izin akun',e.message)));
+  }
   async function boot(onData,modalOpen){
     state.onData=onData;state.modalOpen=modalOpen;
-    if(!cfgOK()){screen('Firebase belum dihubungkan','Kode realtime sudah disiapkan, tetapi proyek Firebase dan konfigurasi Web App belum terhubung. Isi firebase-config.js dan terapkan database.rules.json sebelum menguji. Situs utama tidak berubah.');return}
-    screen('Menghubungkan perangkat','Memeriksa identitas perangkat secara otomatis tanpa formulir login ...');
+    if(!cfgOK()){screen('Firebase belum dihubungkan','Kode realtime belum memiliki konfigurasi Firebase lengkap. Hubungi owner.');return}
+    screen('Menghubungkan Google','Menyiapkan login akun Google Smart Laundry ...');
     try{
       const base='https://www.gstatic.com/firebasejs/13.5.1/';
       const [app,auth,db]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-database.js')]);
-      state.fb={...db};state.auth=auth.getAuth(app.initializeApp(conf));state.db=db.getDatabase();
+      state.fb={...db};state.authAPI=auth;state.auth=auth.getAuth(app.initializeApp(conf));state.db=db.getDatabase();
       await auth.setPersistence(state.auth,auth.browserLocalPersistence);
-      await state.auth.authStateReady();
-      const user=state.auth.currentUser|| (await auth.signInAnonymously(state.auth)).user;
-      state.uid=user.uid;
-      db.onValue(db.ref(state.db,'.info/connected'),s=>{state.connected=s.val()===true;if(state.ready){status(state.connected?'Realtime terhubung · '+state.actorName:'Offline: transaksi hanya dapat dibaca. Jangan menambah catatan.',!state.connected)} });
-      db.onValue(db.ref(state.db,'requests/'+state.uid),s=>{if(s.exists()){state.requests[state.uid]=s.val();if(!state.ready)requestScreen()}},()=>{});
-      db.onValue(db.ref(state.db,'staff/'+state.uid),memberChanged,e=>screen('Gagal memeriksa izin',e.message));
+      db.onValue(db.ref(state.db,'.info/connected'),snap=>{
+        state.connected=snap.val()===true;
+        if(state.ready)status(state.connected?'Realtime terhubung · '+state.actorName:'Offline: transaksi diblokir sampai tersambung.',!state.connected)
+      });
+      auth.onAuthStateChanged(state.auth,user=>attachIdentity(user),e=>screen('Gagal membaca akun Google',e.message));
       window.setInterval(()=>{if(state.deferred&&state.pending===0&&!state.modalOpen?.())showCurrent()},900);
-    }catch(e){screen('Gagal menghubungkan Firebase',e.message+' · Periksa konfigurasi, Anonymous Authentication, domain resmi, serta koneksi internet.','<button id="firebase-retry">Coba lagi</button>')}
+    }catch(e){screen('Gagal menghubungkan Google',e.message+' · Periksa Google Sign-In, authorized domain, dan koneksi internet.','<button id="firebase-retry">Coba lagi</button>')}
   }
   function makePatch(change){
     const {kind,id,prior,now}=change;
@@ -144,31 +175,45 @@
     if(state.role!=='admin')return;
     const waiting=Object.entries(state.requests).filter(([uid])=>!state.staff[uid]);
     const staff=Object.entries(state.staff);
-    const rows=waiting.map(([uid,req])=>`<div class="firebase-row"><div><strong>${esc(req.name)}</strong><small>ID: ${esc(uid.slice(0,10))}…</small></div><button data-fb-action="approve" data-uid="${esc(uid)}">Setujui karyawan</button></div>`).join('')||'<p class="firebase-empty">Tidak ada perangkat baru.</p>';
-    const personnel=staff.map(([uid,x])=>`<div class="firebase-row"><div><strong>${esc(x.name)}</strong> <span class="firebase-pill">${esc(x.role==='owner'?'Owner':'Karyawan')}</span><small>${x.active?'Aktif':'Nonaktif'} · ${esc(uid.slice(0,10))}…</small></div>${x.role==='staff'?`<button data-fb-action="toggle" data-uid="${esc(uid)}">${x.active?'Nonaktifkan':'Aktifkan'}</button>`:''}</div>`).join('');
+    const rows=waiting.map(([uid,req])=>`<div class="firebase-row"><div><strong>${esc(req.name)}</strong><small>${esc(req.email||uid)}</small></div><button data-fb-action="approve" data-uid="${esc(uid)}">Setujui akun karyawan</button></div>`).join('')||'<p class="firebase-empty">Tidak ada perangkat baru.</p>';
+    const personnel=staff.map(([uid,x])=>`<div class="firebase-row"><div><strong>${esc(x.name)}</strong> <span class="firebase-pill">${esc(x.role==='owner'?'Owner':'Karyawan')}</span><small>${x.active?'Aktif':'Nonaktif'} · ${esc(x.email||uid)}</small></div>${x.role==='staff'?`<button data-fb-action="toggle" data-uid="${esc(uid)}">${x.active?'Nonaktifkan':'Aktifkan'}</button>`:''}</div>`).join('');
     const acts=state.activity.slice(0,50).map(e=>`<div class="firebase-row"><div><strong>${esc(e.actorName||e.actorUid)}</strong> · ${esc(e.action)} ${esc(e.entity)} <strong>${esc(e.targetId)}</strong><small>${Number.isFinite(+e.at)?new Date(e.at).toLocaleString('id-ID'):'—'}</small></div></div>`).join('')||'<p class="firebase-empty">Belum ada aktivitas yang tercatat.</p>';
-    openOverlay(`<div class="firebase-actions"><h2>Tim & Aktivitas Realtime</h2><button class="firebase-close" data-fb-action="close">Tutup</button></div><h3>Permintaan persetujuan (${waiting.length})</h3>${rows}<h3>Perangkat yang disetujui (${staff.length})</h3>${personnel}<h3>Aktivitas terbaru</h3>${acts}<p class="cloud-note">Jejak aktivitas menunjukkan identitas Firebase perangkat dan nama yang disetujui owner. Ini bukan verifikasi biometrik identitas manusia.</p>`);
+    openOverlay(`<div class="firebase-actions"><h2>Tim & Aktivitas Realtime</h2><button class="firebase-close" data-fb-action="close">Tutup</button></div><h3>Permintaan persetujuan (${waiting.length})</h3>${rows}<h3>Perangkat yang disetujui (${staff.length})</h3>${personnel}<h3>Aktivitas terbaru</h3>${acts}<p class="cloud-note">Jejak aktivitas terkait UID akun Google yang masuk dan nama yang disetujui owner. Untuk keperluan audit yang kuat tetap diperlukan pencatatan backend.</p>`);
   }
   async function approve(uid){if(state.role!=='admin'||!state.requests[uid]||state.staff[uid])return;const name=state.requests[uid].name;
-    if(!confirm(`Izinkan perangkat atas nama ${name} sebagai KARYAWAN?`))return;
-    await state.fb.set(state.fb.ref(state.db,'staff/'+uid),{name,role:'staff',active:true,approvedAt:state.fb.serverTimestamp()});
+    const email=state.requests[uid].email;
+    if(!email||!confirm(`Setujui akun Google ${email} sebagai KARYAWAN?`))return;
+    await state.fb.set(state.fb.ref(state.db,'staff/'+uid),{name,email,role:'staff',active:true,approvedAt:state.fb.serverTimestamp()});
   }
   async function toggle(uid){const staff=state.staff[uid];if(!staff||staff.role!=='staff'||state.role!=='admin')return;
     if(!confirm(`${staff.active?'Nonaktifkan':'Aktifkan'} akses ${staff.name}?`))return;
     await state.fb.update(state.fb.ref(state.db,'staff/'+uid),{active:!staff.active});
   }
-  document.addEventListener('submit',async e=>{
-    if(e.target.id!=='firebase-request')return;e.preventDefault();e.stopImmediatePropagation();
-    const name=String(new FormData(e.target).get('employee')||'').trim();if(name.length<2||name.length>60)return;
-    e.target.querySelector('button').disabled=true;
-    try{await state.fb.set(state.fb.ref(state.db,'requests/'+state.uid),{name,createdAt:state.fb.serverTimestamp()});requestScreen('Permintaan berhasil dikirim.')}catch(err){document.getElementById('firebase-error').textContent=err.message;e.target.querySelector('button').disabled=false}
-  },true);
   document.addEventListener('click',async e=>{
     if(e.target.id==='firebase-retry'){location.reload();return}
     const b=e.target.closest('[data-fb-action]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
     const op=b.dataset.fbAction,uid=b.dataset.uid;
-    try{if(op==='close')closeOverlay();if(op==='approve')await approve(uid);if(op==='toggle')await toggle(uid)}catch(err){alert('Gagal: '+err.message)}
+    try{
+      if(op==='google-login'){
+        if(!state.authAPI||!state.auth)throw Error('Firebase Auth belum siap.');
+        const provider=new state.authAPI.GoogleAuthProvider();
+        provider.setCustomParameters({prompt:'select_account'});
+        await state.authAPI.signInWithPopup(state.auth,provider);
+      }
+      if(op==='google-logout'){await state.authAPI.signOut(state.auth)}
+      if(op==='request-google'){
+        const user=state.currentUser;
+        if(!signedInGoogle(user))throw Error('Masuk dengan akun Google terlebih dahulu.');
+        const name=String(user.displayName||user.email.split('@')[0]).trim().slice(0,60);
+        if(name.length<2)throw Error('Nama akun Google terlalu pendek.');
+        await state.fb.set(state.fb.ref(state.db,'requests/'+user.uid),{name,email:user.email,createdAt:state.fb.serverTimestamp()});
+        requestScreen('Permintaan berhasil dikirim.');
+      }
+      if(op==='close')closeOverlay();
+      if(op==='approve')await approve(uid);
+      if(op==='toggle')await toggle(uid);
+    }catch(err){alert('Gagal: '+err.message+' · Pastikan Google Sign-In diaktifkan pada Firebase Console dan domain aplikasi diizinkan.')}
   },true);
   window.BILAS_CLOUD_BRIDGE={boot,commit,get ready(){return state.ready&&state.connected},get blocked(){return state.blocked||!state.connected},get role(){return state.role},get actorName(){return state.actorName},get pending(){return state.pending},showTeam:renderOwnerOverlay,
-    logout(){/* Perangkat tetap terdaftar; tanpa log-out untuk alur tanpa login. */alert('Perangkat ini menggunakan akses tanpa login. Owner dapat menonaktifkan perangkat dari menu Tim & Aktivitas.');}}
+    logout(){return state.authAPI?.signOut(state.auth);}}
 })();
