@@ -88,7 +88,7 @@ try{
     items:[item(),{...item(),qty:10}],
     history:[{status:'diterima',at:'2026-12-30T22:08:00',byUid:'staff-test',byName:'Rina'}],
   };
-  await t('staff root multi-path write: new order + activity',true,update(ref(staff),{
+  await t('staff root multi-path write: new order + activity is blocked',false,update(ref(staff),{
     'data/orders/BL-20261230-TCLIENT':rootOrder,
     'activity/client-order-test':{
       actorUid:'staff-test',actorName:'Rina',entity:'orders',
@@ -100,7 +100,7 @@ try{
     revision:2,updatedAt:clock(),updatedByUid:'staff-test',updatedByName:'Rina',
     'payments/0':{id:'pay-bad',amount:-100,method:'Tunai',at:'2026-12-30T08:01:00',byUid:'staff-test',byName:'Rina'}
   }));
-  await t('staff can append valid payment',true,update(ref(staff,'data/orders/ord1'),{
+  await t('staff cannot append valid-looking payment directly',false,update(ref(staff,'data/orders/ord1'),{
     revision:2,updatedAt:clock(),updatedByUid:'staff-test',updatedByName:'Rina',
     'payments/0':{id:'pay-1',amount:5000,method:'Tunai',at:'2026-12-30T08:01:00',byUid:'staff-test',byName:'Rina'}
   }));
@@ -117,38 +117,29 @@ try{
   await t('staff cannot spoof previous history attribution',false,update(ref(staff,'data/orders/ord1'),{
     revision:3,updatedAt:clock(),updatedByUid:'staff-test',updatedByName:'Rina','history/0/byName':'Other Cashier'
   }));
-  await t('staff can advance one valid status',true,update(ref(staff,'data/orders/ord1'),{
+  await t('staff cannot advance status directly',false,update(ref(staff,'data/orders/ord1'),{
     revision:3,updatedAt:clock(),updatedByUid:'staff-test',updatedByName:'Rina',status:'dicuci',
     'history/1':{status:'dicuci',at:'2026-12-30T08:02:00',byUid:'staff-test',byName:'Rina'}
   }));
-  // Owner takes over the same order after a staff status change: attribution
-  // must follow the current authenticated writer, not the order creator.
-  await t('owner cannot submit status pretending to be staff',false,update(ref(owner,'data/orders/ord1'),{
-    revision:4,updatedAt:clock(),updatedByUid:'staff-test',updatedByName:'Rina',status:'dikeringkan',
-    'history/2':{status:'dikeringkan',at:'2026-12-30T08:03:00',byUid:'staff-test',byName:'Rina'}
+  // Both roles must use Cloud Functions; the Auth token alone cannot alter
+  // orders or forge an order-related audit event in Firebase RTDB.
+  await t('owner cannot directly change status of staff-created order',false,update(ref(owner,'data/orders/ord1'),{
+    revision:2,updatedAt:clock(),updatedByUid:'owner-test',updatedByName:'Owner Laundry',
+    status:'dicuci','history/1':{status:'dicuci',at:'2026-12-30T08:02:00',byUid:'owner-test',byName:'Owner Laundry'}
   }));
-  await t('owner can update staff-created order using own identity',true,update(ref(owner),{
-    'data/orders/ord1/revision':4,
-    'data/orders/ord1/updatedAt':clock(),
-    'data/orders/ord1/updatedByUid':'owner-test',
-    'data/orders/ord1/updatedByName':'Owner Laundry',
-    'data/orders/ord1/status':'dikeringkan',
-    'data/orders/ord1/history/2':{status:'dikeringkan',at:'2026-12-30T08:03:00',byUid:'owner-test',byName:'Owner Laundry'},
-    'activity/owner-handoff':{actorUid:'owner-test',actorName:'Owner Laundry',entity:'orders',targetId:'ord1',action:'status',at:clock()}
-  }));
-  const ownerUpdated=(await get(ref(owner,'data/orders/ord1'))).val();
-  if(ownerUpdated.updatedByUid!=='owner-test'||ownerUpdated.updatedByName!=='Owner Laundry'||ownerUpdated.history[2].byUid!=='owner-test')
-    throw Error('Owner takeover attribution did not persist as owner');
-  const ownerEvent=(await get(ref(owner,'activity/owner-handoff'))).val();
-  if(ownerEvent.actorUid!=='owner-test'||ownerEvent.actorName!=='Owner Laundry')
-    throw Error('Owner takeover activity recorded the wrong identity');
   await t('staff cannot forge an owner audit event',false,set(ref(staff,'activity/forged-owner-actor'),{
     actorUid:'owner-test',actorName:'Owner Laundry',entity:'orders',targetId:'ord1',action:'status',at:clock()
   }));
-  await t('owner cannot backdate staff-authored history as owner',false,update(ref(owner,'data/orders/ord1'),{
-    revision:5,updatedAt:clock(),updatedByUid:'owner-test',updatedByName:'Owner Laundry',
-    'history/1/byName':'Owner Laundry'
+  await t('owner cannot forge their own order payment audit event',false,set(ref(owner,'activity/forged-payment'),{
+    actorUid:'owner-test',actorName:'Owner Laundry',entity:'orders',targetId:'ord1',action:'pembayaran',at:clock()
   }));
+  await t('staff cannot delete an existing payment',false,set(ref(staff,'data/orders/ord1/payments/0'),null));
+  await t('owner cannot delete or overwrite an entire existing order',false,set(ref(owner,'data/orders/ord1'),null));
+  await t('owner cannot inject a paid order directly',false,set(ref(owner,'data/orders/injected'),{
+    ...order(),id:'injected',updatedByUid:'owner-test',updatedByName:'Owner Laundry'
+  }));
+  await t('staff can still read a staff-created order',true,get(ref(staff,'data/orders/ord1')));
+  await t('owner can still read the same order',true,get(ref(owner,'data/orders/ord1')));
   await t('staff cannot rewind completed stage',false,update(ref(staff,'data/orders/ord1'),{
     revision:4,updatedAt:clock(),updatedByUid:'staff-test',updatedByName:'Rina',status:'diterima',
     'history/2':{status:'diterima',at:'2026-12-30T08:03:00',byUid:'staff-test',byName:'Rina'}
