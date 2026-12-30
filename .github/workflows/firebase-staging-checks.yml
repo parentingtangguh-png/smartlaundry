@@ -9,6 +9,7 @@ on:
       - 'test_firebase_optimistic.cjs'
       - 'test_firebase_modal.cjs'
       - 'functions/**'
+      - 'worker/**'
       - '.github/workflows/firebase-staging-checks.yml'
   workflow_dispatch:
 permissions:
@@ -28,3 +29,5 @@ jobs:
         run: node test_firebase_modal.cjs
       - name: Backend security unit tests without secrets or live database
         run: npm --prefix functions test
+      - name: Spark free backend tests (mock Google + RTDB, no private credentials)
+        run: node --test worker/test/backend.test.mjs
