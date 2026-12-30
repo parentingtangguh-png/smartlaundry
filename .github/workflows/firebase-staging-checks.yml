@@ -8,6 +8,7 @@ on:
       - 'test_firebase_unpaid_order.cjs'
       - 'test_firebase_optimistic.cjs'
       - 'test_firebase_modal.cjs'
+      - 'functions/**'
       - '.github/workflows/firebase-staging-checks.yml'
   workflow_dispatch:
 permissions:
@@ -25,3 +26,5 @@ jobs:
         run: node test_firebase_optimistic.cjs
       - name: Verify modal close, pending lock, and live status updates
         run: node test_firebase_modal.cjs
+      - name: Backend security unit tests without secrets or live database
+        run: npm --prefix functions test
