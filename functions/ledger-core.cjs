@@ -84,6 +84,10 @@ function createOrder(current,input,actor,services,customerExists,at){
       at:createdAt,byUid:actor.uid,byName:actor.name});
   }
   eventEntry(order,audit(id,actionId,'tambah',actor,at,{status:'diterima',initialPaid}));
+  if(initialPaid>0){
+    eventEntry(order,audit(id,input.initialPaymentId,'pembayaran',actor,at,
+      {paymentId:input.initialPaymentId,amount:initialPaid,method:input.method,initial:true}));
+  }
   return order;
 }
 function advanceOrderStatus(current,input,actor,at){
