@@ -20,8 +20,17 @@
   }
   function safeState(raw){const result=empty();for(const type of types){result[type]=Object.values(raw[type]||{}).filter(x=>x&&!x.deleted)}result.settings=raw.settings&&!raw.settings.deleted?raw.settings:result.settings;return result}
   function rowMap(x){return new Map((x||[]).map(v=>[v.id,v]))}
+  const values=x=>Array.isArray(x)?x:Object.values(x||{});
   function equivalent(a,b){
-    const drop=(v)=>{if(!v)return null;const c=clone(v);for(const k of ['revision','createdByUid','createdByName','updatedByUid','updatedByName','updatedAt','deleted'])delete c[k];return c};
+    const drop=(v)=>{if(!v)return null;const c=clone(v);for(const k of ['revision','createdByUid','createdByName','updatedByUid','updatedByName','updatedAt','deleted'])delete c[k];
+      // The server enriches status/payment history with actor metadata. An
+      // optimistic local order may not yet have those fields while its modal
+      // stays open. They must not be treated as a competing business edit.
+      for(const key of ['history','payments']){
+        if(c[key])c[key]=values(c[key]).map(entry=>{const e=clone(entry);delete e.byUid;delete e.byName;return e});
+      }
+      return c;
+    };
     return JSON.stringify(drop(a))===JSON.stringify(drop(b));
   }
   function differences(prev,next){
@@ -136,15 +145,29 @@
     item.updatedByUid=state.uid;item.updatedByName=member.name;
     item.updatedAt=state.fb.serverTimestamp();
     if(kind==='orders'&&now){
-      const history=item.history||[];
-      if(history.length&&(!current||history.length>(current.history||[]).length)){
-        const h=history[history.length-1];if(h){h.byUid=state.uid;h.byName=member.name}
+      // Never overwrite the authoritative actor attribution on existing
+      // history/payments with the older, unenriched modal snapshot.
+      const existingHistory=values(current?.history);
+      const submittedHistory=values(item.history);
+      if(submittedHistory.length<existingHistory.length)throw Error('Riwayat status pesanan tidak boleh dihapus.');
+      for(let i=0;i<existingHistory.length;i++){
+        if(submittedHistory[i]?.status!==existingHistory[i]?.status||submittedHistory[i]?.at!==existingHistory[i]?.at)
+          throw Error('Riwayat status telah berubah. Periksa pesanan terbaru.');
       }
-      // Trace every new payment to the approved device, not just the order's latest editor.
-      const previousPaymentIds=new Set((current?.payments||[]).map(p=>p.id));
-      for(const p of item.payments||[]){
-        if(!previousPaymentIds.has(p.id)){p.byUid=state.uid;p.byName=member.name}
+      item.history=[...clone(existingHistory),...submittedHistory.slice(existingHistory.length)];
+      for(let i=existingHistory.length;i<item.history.length;i++){
+        item.history[i].byUid=state.uid;
+        item.history[i].byName=member.name;
       }
+      const existingPayments=values(current?.payments);
+      const submittedPayments=values(item.payments);
+      const originalPayments=new Map(existingPayments.map(p=>[p.id,p]));
+      for(const saved of existingPayments){
+        if(!submittedPayments.some(p=>p.id===saved.id))throw Error('Riwayat pembayaran tidak boleh dihapus.');
+      }
+      item.payments=submittedPayments.map(p=>originalPayments.has(p.id)?clone(originalPayments.get(p.id)):{
+        ...p,byUid:state.uid,byName:member.name
+      });
     }
     const auditId=state.fb.push(state.fb.ref(state.db,'activity')).key;
     const event={actorUid:state.uid,actorName:member.name,entity:kind,targetId:id,action:actionName(change),at:state.fb.serverTimestamp()};
@@ -165,8 +188,8 @@
       state.remote=confirmed.val()||{};
     });
     state.queue=work;
-    work.then(()=>{state.pending--;if(state.pending===0){status('Tersimpan realtime · '+state.actorName);showCurrent() }},e=>{
-      state.pending=Math.max(0,state.pending-1);state.blocked=true;
+    work.then(()=>{state.pending--;if(state.pending===0){state.base=clone(safeState(state.remote));state.notice='';status('Tersimpan realtime · '+state.actorName);showCurrent() }},e=>{
+      state.pending=Math.max(0,state.pending-1);state.blocked=true;state.notice=e.message;
       status('GAGAL SIMPAN: '+e.message+'. Jangan lanjutkan transaksi; ekspor data lalu muat ulang.',true);
     });
     return work;
