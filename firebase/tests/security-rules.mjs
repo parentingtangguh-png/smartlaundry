@@ -1,0 +1,85 @@
+import {readFileSync} from 'node:fs';
+import {initializeTestEnvironment, assertFails, assertSucceeds} from '@firebase/rules-unit-testing';
+import {ref, get, set, update, serverTimestamp} from 'firebase/database';
+
+// Runs ONLY against a local Firebase Database emulator, never a live project.
+const env=await initializeTestEnvironment({
+  projectId:'demo-smart-laundry-test',
+  database:{host:'127.0.0.1',port:9000,rules:readFileSync('firebase/database.rules.json','utf8')}
+});
+let count=0;
+const t=async(label,pass,promise)=>{
+  await (pass?assertSucceeds(promise):assertFails(promise));
+  count++;
+  console.log((pass?'ALLOW':'DENY ')+' '+label);
+};
+const anon=env.unauthenticatedContext().database();
+const outsider=env.authenticatedContext('outsider-test').database();
+const disabled=env.authenticatedContext('disabled-test').database();
+const staff=env.authenticatedContext('staff-test').database();
+const owner=env.authenticatedContext('owner-test').database();
+const clock=()=>serverTimestamp();
+const audit=(uid,name,id)=>({
+  id,revision:1,createdByUid:uid,createdByName:name,
+  updatedByUid:uid,updatedByName:name,updatedAt:clock()
+});
+const item=()=>({serviceId:'svc1',name:'Cuci Kering',unit:'kg',price:7000,qty:2});
+const order=()=>({
+  ...audit('staff-test','Rina','ord1'),
+  customerId:'c1',createdAt:'2026-12-30T08:00:00',dueAt:'2027-01-01',
+  items:[item()],status:'diterima',discount:0,deliveryFee:0,
+  history:[{status:'diterima',at:'2026-12-30T08:00:00',byUid:'staff-test',byName:'Rina'}],
+  payments:[]
+});
+try{
+  await env.withSecurityRulesDisabled(async(ctx)=>{
+    await set(ref(ctx.database(),'staff'),{
+      'owner-test':{name:'Owner Laundry',role:'owner',active:true},
+      'staff-test':{name:'Rina',role:'staff',active:true},
+      'disabled-test':{name:'Diblokir',role:'staff',active:false}
+    });
+  });
+  await t('public cannot read transactions',false,get(ref(anon,'data')));
+  await t('unapproved cannot read transactions',false,get(ref(outsider,'data')));
+  await t('disabled member cannot read transactions',false,get(ref(disabled,'data')));
+  await t('staff can read shared transactions',true,get(ref(staff,'data')));
+  await t('owner can read shared transactions',true,get(ref(owner,'data')));
+  await t('staff cannot read all staff identities',false,get(ref(staff,'staff')));
+  await t('staff can read their own membership',true,get(ref(staff,'staff/staff-test')));
+  await t('unapproved cannot edit owner permission',false,set(ref(outsider,'staff/owner-test'),{name:'Attacker',role:'owner',active:true}));
+  await t('staff cannot promote self to owner',false,set(ref(staff,'staff/staff-test'),{name:'Rina',role:'owner',active:true}));
+  await t('owner cannot grant another owner through web client',false,set(ref(owner,'staff/new-owner'),{name:'Other Owner',role:'owner',active:true}));
+  await t('owner can approve a staff device',true,set(ref(owner,'staff/new-staff'),{name:'Dani',role:'staff',active:true}));
+  await t('outsider may request only own approval',true,set(ref(outsider,'requests/outsider-test'),{name:'Guest Person',createdAt:clock()}));
+  await t('outsider cannot forge other approval request',false,set(ref(outsider,'requests/not-me'),{name:'Guest Person',createdAt:clock()}));
+  await t('outsider cannot write shared transactions',false,set(ref(outsider,'data/customers/c2'),{name:'Bad entry'}));
+
+  const validService={...audit('owner-test','Owner Laundry','svc1'),name:'Cuci Kering',unit:'kg',price:7000,duration:24,desc:'Cuci tanpa setrika',active:true};
+  await t('staff cannot define service prices',false,set(ref(staff,'data/services/svc2'),validService));
+  await t('owner can define service prices',true,set(ref(owner,'data/services/svc1'),validService));
+  await t('owner cannot save a negative price',false,set(ref(owner,'data/services/svc3'),{...validService,id:'svc3',price:-7000}));
+  await t('staff can add valid customer',true,set(ref(staff,'data/customers/c1'),{...audit('staff-test','Rina','c1'),name:'Pelanggan Uji',phone:'',address:''}));
+  await t('staff cannot add nameless customer',false,set(ref(staff,'data/customers/c2'),{...audit('staff-test','Rina','c2'),phone:'',address:''}));
+  await t('staff cannot add structurally incomplete order',false,set(ref(staff,'data/orders/ord2'),audit('staff-test','Rina','ord2')));
+  await t('staff cannot add order with negative discount',false,set(ref(staff,'data/orders/ord1'),{...order(),discount:-100}));
+  await t('staff can create a complete order',true,set(ref(staff,'data/orders/ord1'),order()));
+  await t('staff cannot reuse an old revision',false,update(ref(staff,'data/orders/ord1'),{status:'dicuci',updatedAt:clock()}));
+  await t('staff cannot record negative payment',false,update(ref(staff,'data/orders/ord1'),{
+    revision:2,updatedAt:clock(),updatedByUid:'staff-test',updatedByName:'Rina',
+    'payments/0':{id:'pay-bad',amount:-100,method:'Tunai',at:'2026-12-30T08:01:00',byUid:'staff-test',byName:'Rina'}
+  }));
+  await t('staff can append valid payment',true,update(ref(staff,'data/orders/ord1'),{
+    revision:2,updatedAt:clock(),updatedByUid:'staff-test',updatedByName:'Rina',
+    'payments/0':{id:'pay-1',amount:5000,method:'Tunai',at:'2026-12-30T08:01:00',byUid:'staff-test',byName:'Rina'}
+  }));
+  await t('staff cannot rewrite recorded payment amount',false,update(ref(staff,'data/orders/ord1'),{
+    revision:3,updatedAt:clock(),updatedByUid:'staff-test',updatedByName:'Rina','payments/0/amount':100
+  }));
+  await t('staff cannot remove all recorded payments',false,update(ref(staff,'data/orders/ord1'),{
+    revision:3,updatedAt:clock(),updatedByUid:'staff-test',updatedByName:'Rina',payments:null
+  }));
+  await t('staff cannot record expenses',false,set(ref(staff,'data/expenses/e1'),{...audit('staff-test','Rina','e1'),name:'Bensin',category:'Transportasi',date:'2026-12-30',amount:20000}));
+  await t('owner can record a valid expense',true,set(ref(owner,'data/expenses/e1'),{...audit('owner-test','Owner Laundry','e1'),name:'Bensin',category:'Transportasi',date:'2026-12-30',amount:20000}));
+  await t('owner cannot record a negative expense',false,set(ref(owner,'data/expenses/e2'),{...audit('owner-test','Owner Laundry','e2'),name:'Bensin',category:'Transportasi',date:'2026-12-30',amount:-20000}));
+  console.log('Passed '+count+' isolated RTDB security rule checks.');
+}finally{await env.cleanup()}
