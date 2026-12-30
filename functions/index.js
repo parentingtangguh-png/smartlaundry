@@ -45,11 +45,14 @@ async function mirrorActivity(order,ids){
     const key='order_'+order.id+'_'+id;
     const record={actorUid:event.actorUid,actorName:event.actorName,entity:'orders',
       targetId:order.id,action:event.action,at:event.at};
-    await db.ref('activity/'+key).transaction(v=>v===null?record:undefined,undefined,false);
+    await db.ref('secureActivity/'+key).transaction(v=>v===null?record:undefined,undefined,false);
   }
 }
 async function transact(id,operation,ids){
   const ref=db.ref('data/orders/'+id);
+  // Prime RTDB's local cache: the initial transaction callback may otherwise
+  // receive null for an existing order and abort a valid status/payment write.
+  await ref.get();
   let fault=null;
   const result=await ref.transaction(current=>{
     try{
