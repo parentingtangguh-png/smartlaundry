@@ -26,16 +26,26 @@
   function rowMap(x){return new Map((x||[]).map(v=>[v.id,v]))}
   const values=x=>Array.isArray(x)?x:Object.values(x||{});
   function equivalent(a,b){
-    const drop=(v)=>{if(!v)return null;const c=clone(v);for(const k of ['revision','createdByUid','createdByName','updatedByUid','updatedByName','updatedAt','deleted'])delete c[k];
-      // The server enriches status/payment history with actor metadata. An
-      // optimistic local order may not yet have those fields while its modal
-      // stays open. They must not be treated as a competing business edit.
-      for(const key of ['history','payments']){
-        if(c[key])c[key]=values(c[key]).map(entry=>{const e=clone(entry);delete e.byUid;delete e.byName;return e});
-      }
-      return c;
+    // RTDB reorders object properties, represents numeric-key lists as either
+    // arrays or objects, and omits empty lists. Compare the business values
+    // canonically while retaining field-level conflict detection.
+    const canonical=v=>{
+      if(Array.isArray(v))return v.map(canonical);
+      if(v&&typeof v==='object')return Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])]));
+      return v;
     };
-    return JSON.stringify(drop(a))===JSON.stringify(drop(b));
+    const business=v=>{
+      if(!v)return null;
+      const c=clone(v);
+      for(const k of ['revision','createdByUid','createdByName','updatedByUid','updatedByName','updatedAt','deleted'])delete c[k];
+      if('items' in c||'history' in c||'payments' in c){
+        c.items=values(c.items);
+        c.history=values(c.history).map(entry=>{const e=clone(entry);delete e.byUid;delete e.byName;return e});
+        c.payments=values(c.payments).map(entry=>{const e=clone(entry);delete e.byUid;delete e.byName;return e});
+      }
+      return canonical(c);
+    };
+    return JSON.stringify(business(a))===JSON.stringify(business(b));
   }
   function differences(prev,next){
     const out=[];
