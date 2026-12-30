@@ -38,6 +38,8 @@ const paid=(order)=>{
   return value;
 };
 const copy=v=>JSON.parse(JSON.stringify(v));
+// POS dashboard groups by the YYYY-MM-DD prefix in the laundry's WIB timezone.
+const jakartaStamp=ms=>new Date(ms+7*60*60*1000).toISOString().slice(0,19)+'+07:00';
 const ensureActor=(actor)=>{
   if(!actor||!validId(actor.uid)||typeof actor.name!=='string'||!actor.name.trim()||
      !['owner','staff'].includes(actor.role))reject('Akun Google tidak memiliki izin aktif.','permission-denied');
@@ -88,7 +90,7 @@ function createOrder(current,input,actor,services,customerExists,at){
   if(discount>subtotal)reject('Diskon melebihi subtotal.');
   if(subtotal-discount+deliveryFee>1000000000)reject('Total pesanan terlalu besar.');
   if(typeof input.note!=='string'||input.note.length>1000)reject('Catatan terlalu panjang.');
-  const createdAt=new Date(at).toISOString();
+  const createdAt=jakartaStamp(at);
   const order={id,customerId:input.customerId,createdAt,dueAt:input.dueAt,items,
     discount,deliveryFee,note:input.note,status:'diterima',revision:1,
     createdByUid:actor.uid,createdByName:actor.name,history:[{status:'diterima',at:createdAt,byUid:actor.uid,byName:actor.name}],
@@ -117,7 +119,7 @@ function advanceOrderStatus(current,input,actor,at){
   const from=STATUS.indexOf(current.status);
   if(from<0||from===STATUS.length-1)reject('Pesanan sudah selesai.','failed-precondition');
   if(input.expectedStatus!==current.status)reject('Status telah berubah di perangkat lain.','failed-precondition');
-  const order=copy(current),status=STATUS[from+1],stamp=new Date(at).toISOString();
+  const order=copy(current),status=STATUS[from+1],stamp=jakartaStamp(at);
   order.status=status;
   order.history=values(order.history).concat([{id:actionId,status,at:stamp,byUid:actor.uid,byName:actor.name}]);
   order.revision=current.revision+1;
@@ -145,7 +147,7 @@ function recordPayment(current,input,actor,at){
   if(sum>total(current)-paid(current))reject('Nominal melebihi sisa tagihan.','failed-precondition');
   const order=copy(current);
   order.payments=values(order.payments).concat([{id:paymentId,amount:sum,method:input.method,
-    at:new Date(at).toISOString(),byUid:actor.uid,byName:actor.name}]);
+    at:jakartaStamp(at),byUid:actor.uid,byName:actor.name}]);
   order.revision=current.revision+1;
   eventEntry(order,audit(order.id,actionId,'pembayaran',actor,at,{paymentId,amount:sum,method:input.method}));
   return order;
