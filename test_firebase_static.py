@@ -8,11 +8,12 @@ bridge=(root/'staging/firebase/firebase.js').read_text()
 conf=(root/'staging/firebase/firebase-config.js').read_text()
 rules=json.loads((root/'firebase/database.rules.json').read_text())['rules']
 assert 'Realtime' in index and 'firebase.js' in index and 'firebase-config.js' in index
-assert 'supabase' not in bridge.lower() and 'signInAnonymously' in bridge
-assert 'authStateReady' in bridge and 'onValue' in bridge
+assert 'supabase' not in bridge.lower() and 'signInWithPopup' in bridge and 'GoogleAuthProvider' in bridge
+assert 'signInAnonymously' not in bridge and 'signedInGoogle' in bridge
+assert 'onAuthStateChanged' in bridge and 'onValue' in bridge and 'signOut' in bridge
 assert 'serverTimestamp' in bridge and 'state.fb.update' in bridge
 assert 'state.fb.set' in bridge and 'showTeam' in bridge
-assert 'createdByName' in app and 'updatedByName' in app and 'cloud-team' in app
+assert 'createdByName' in app and 'updatedByName' in app and 'cloud-team' in app and 'cloud-logout' in app
 assert 'sb_publishable_' not in conf
 # Cloud version must fail closed: no persistent browser storage for business transactions.
 assert "const cloud=window.BILAS_CLOUD_BRIDGE" in app
@@ -21,6 +22,9 @@ assert "let db=blank()" in app and "cloud.commit(db)" in app
 assert 'localStorage' not in app and "const seed=" not in app and "const load=" not in app
 assert "Data transaksi utama disimpan di Firebase Realtime Database" in app
 assert rules['.read'] is False and rules['.write'] is False
+assert "google.com" in rules['data']['.read'] and "email_verified" in rules['data']['.read']
+assert "auth.token.email" in rules['staff']['$uid']['.validate']
+assert "auth.token.email" in rules['requests']['$uid']['.validate']
 assert rules['data']['orders']['$id']['.validate']
 assert "auth.uid" in rules['data']['orders']['$id']['.validate']
 assert "root.child('staff')" in rules['data']['orders']['$id']['.write']
