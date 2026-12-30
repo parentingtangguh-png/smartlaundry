@@ -6,6 +6,11 @@ on:
     paths:
       - 'firebase/**'
       - '.github/workflows/firebase-security-emulator.yml'
+  pull_request:
+    paths:
+      - 'firebase/**'
+      - 'staging/firebase/**'
+      - '.github/workflows/firebase-security-emulator.yml'
   workflow_dispatch:
 permissions:
   contents: read
