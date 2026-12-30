@@ -1,3 +1,5 @@
+> **PENTING: RENCANA CLOUD FUNCTIONS INI DIARSIPKAN / TIDAK DIPAKAI.** Pemilik Smart Laundry memilih Firebase **Spark gratis** pada 31 Desember 2026. Jangan menjalankan perintah deploy di bawah atau mengaktifkan Blaze. Implementasi yang disiapkan untuk Spark memakai **Cloudflare Workers Free**: lihat [worker/README.md](../worker/README.md). Domain bisnis di `ledger-core.cjs` dipakai bersama, tetapi `functions/index.js` bukan target deployment. Database live dan preview lama belum dimigrasikan.
+
 # Smart Laundry — backend pembayaran dan audit pesanan (kandidat, belum live)
 
 **Status:** siap diuji di emulator / cabang `feature/firebase-realtime`, **BELUM dideploy** ke proyek Firebase. Aplikasi utama di root GitHub Pages tidak berubah. Jangan menyalin aturan baru ke Firebase Console sebelum Cloud Functions tersedia.
