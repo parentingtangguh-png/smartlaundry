@@ -23,7 +23,7 @@ assert 'localStorage' not in app and "const seed=" not in app and "const load=" 
 assert "Data transaksi utama disimpan di Firebase Realtime Database" in app
 assert rules['.read'] is False and rules['.write'] is False
 assert "google.com" in rules['data']['.read'] and "email_verified" in rules['data']['.read']
-assert "auth.token.email" in rules['staff']['$uid']['.validate']
+assert "root.child('requests')" in rules['staff']['$uid']['.validate'] and "newData.child('email')" in rules['staff']['$uid']['.validate']
 assert "auth.token.email" in rules['requests']['$uid']['.validate']
 assert rules['data']['orders']['$id']['.validate']
 assert "auth.uid" in rules['data']['orders']['$id']['.validate']
