@@ -15,10 +15,28 @@ const amount=(n,name,max=1000000000)=>{
 };
 const values=(v)=>Array.isArray(v)?v:Object.values(v||{});
 const total=(order)=>{
-  const subtotal=values(order.items).reduce((sum,it)=>sum+Math.round(it.price*it.qty),0);
-  return subtotal-order.discount+order.deliveryFee;
+  if(!Number.isSafeInteger(order.discount)||order.discount<0||
+     !Number.isSafeInteger(order.deliveryFee)||order.deliveryFee<0)
+    reject('Nilai keuangan pesanan historis tidak valid.','failed-precondition');
+  const subtotal=values(order.items).reduce((sum,it)=>{
+    if(!Number.isSafeInteger(it.price)||it.price<=0||!Number.isFinite(it.qty)||it.qty<=0)
+      reject('Rincian harga historis tidak valid.','failed-precondition');
+    return sum+Math.round(it.price*it.qty);
+  },0);
+  const value=subtotal-order.discount+order.deliveryFee;
+  if(!Number.isSafeInteger(value)||value<0||value>1000000000)
+    reject('Total pesanan tidak valid.','failed-precondition');
+  return value;
 };
-const paid=(order)=>values(order.payments).reduce((sum,p)=>sum+p.amount,0);
+const paid=(order)=>{
+  const value=values(order.payments).reduce((sum,p)=>{
+    if(!Number.isSafeInteger(p.amount)||p.amount<=0)
+      reject('Riwayat pembayaran lama tidak valid.','failed-precondition');
+    return sum+p.amount;
+  },0);
+  if(!Number.isSafeInteger(value)||value<0)reject('Akumulasi pembayaran tidak valid.','failed-precondition');
+  return value;
+};
 const copy=v=>JSON.parse(JSON.stringify(v));
 const ensureActor=(actor)=>{
   if(!actor||!validId(actor.uid)||typeof actor.name!=='string'||!actor.name.trim()||
@@ -115,8 +133,12 @@ function recordPayment(current,input,actor,at){
   if(sum===0)reject('Pembayaran harus lebih dari nol.');
   const existing=values(current.payments).find(p=>p.id===paymentId);
   if(existing){
-    if(existing.amount===sum&&existing.method===input.method&&existing.byUid===actor.uid)return current;
-    reject('ID pembayaran sudah digunakan untuk nominal berbeda.','already-exists');
+    // Do not silently certify a legacy client-written payment as a backend
+    // payment by accepting an idempotency retry for a missing server audit.
+    if(existing.amount===sum&&existing.method===input.method&&existing.byUid===actor.uid&&
+       current.auditEvents?.[paymentId]?.action==='pembayaran'&&
+       current.auditEvents[paymentId].actorUid===actor.uid)return current;
+    reject('ID pembayaran sudah digunakan atau berasal dari catatan lama.','already-exists');
   }
   const actionId=paymentId;
   if(current.auditEvents?.[actionId])reject('ID pembayaran bertabrakan dengan riwayat.','already-exists');
