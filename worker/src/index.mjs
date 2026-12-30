@@ -63,9 +63,7 @@ async function authorize(env,fetcher,header){
   if(!match)throw err('unauthenticated','Token akun Google tidak ditemukan.');
   const project=env.FIREBASE_PROJECT_ID;
   if(project!=='smartlaundry-5c0cd')throw err('unavailable','Project Firebase tidak sesuai.');
-  let verified;
-  try{verified=await verifyIdToken(match[1],project,fetcher);}
-  catch{throw err('unauthenticated','Identitas Google tidak sah atau sesi sudah kedaluwarsa.');}
+  const verified=await verifyIdToken(match[1],project,fetcher);
   const token=await serviceAccessToken(env.SMART_LAUNDRY_SERVICE_ACCOUNT_JSON,fetcher);
   const person=(await dbGet(env,fetcher,token,'staff/'+verified.uid)).value;
   if(!person||person.active!==true||!['owner','staff'].includes(person.role)||
