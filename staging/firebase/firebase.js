@@ -16,7 +16,8 @@
     appNode().innerHTML=`<section class="cloud-fullscreen"><div class="cloud-card"><h1>${esc(title)}</h1><p>${esc(description)}</p>${extra}</div></section>`;
   }
   function status(message,error=false){const e=statusNode();if(!e)return;e.style.display='block';e.className=error?'cloud-danger':'';e.textContent=message;
-    if(state.blocked){const b=document.createElement('button');b.textContent='Muat ulang server';b.onclick=()=>{if(confirm('Perubahan yang tidak tersimpan akan dibuang. Muat ulang?'))location.reload()};e.appendChild(b)}
+    if(state.blocked){const backup=document.createElement('button');backup.type='button';backup.setAttribute('data-action','export-backup');backup.textContent='Unduh data belum tersimpan';e.appendChild(backup);
+      const b=document.createElement('button');b.textContent='Muat ulang (setelah cadangan)';b.onclick=()=>{if(confirm('Perubahan yang tidak tersimpan akan dibuang. Muat ulang?'))location.reload()};e.appendChild(b)}
   }
   function safeState(raw){const result=empty();for(const type of types){result[type]=Object.values(raw[type]||{}).filter(x=>x&&!x.deleted)}result.settings=raw.settings&&!raw.settings.deleted?raw.settings:result.settings;return result}
   function rowMap(x){return new Map((x||[]).map(v=>[v.id,v]))}
@@ -242,6 +243,6 @@
       if(op==='toggle')await toggle(uid);
     }catch(err){alert('Gagal: '+err.message+' · Pastikan Google Sign-In diaktifkan pada Firebase Console dan domain aplikasi diizinkan.')}
   },true);
-  window.BILAS_CLOUD_BRIDGE={boot,commit,get ready(){return state.ready&&state.connected},get blocked(){return state.blocked||!state.connected},get role(){return state.role},get actorName(){return state.actorName},get pending(){return state.pending},showTeam:renderOwnerOverlay,
+  window.BILAS_CLOUD_BRIDGE={boot,commit,get ready(){return state.ready&&state.connected},get blocked(){return state.blocked||!state.connected},get role(){return state.role},get actorName(){return state.actorName},get pending(){return state.pending},get failureReason(){return state.notice||''},showTeam:renderOwnerOverlay,
     logout(){return state.authAPI?.signOut(state.auth);}}
 })();
