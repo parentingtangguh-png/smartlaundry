@@ -80,7 +80,20 @@ try{
   await t('staff cannot inflate order item price',false,set(ref(staff,'data/orders/forged-price'),{...order(),id:'forged-price',items:[{...item(),price:700000}]}));
   await t('staff cannot forge a service name or unit',false,set(ref(staff,'data/orders/forged-name'),{...order(),id:'forged-name',items:[{...item(),name:'VIP palsu'}]}));
   await t('staff cannot create order already marked finished',false,set(ref(staff,'data/orders/skip-state'),{...order(),id:'skip-state',status:'selesai'}));
-  await t('staff can create a complete order',true,set(ref(staff,'data/orders/ord1'),order()));
+  await t('staff cannot directly create a complete order',false,set(ref(staff,'data/orders/ord1'),order()));
+  // Seed a legitimate pre-existing server-owned order (including a historical
+  // payment) for all subsequent unauthorized modification tests.
+  await env.withSecurityRulesDisabled(async ctx=>{
+    await set(ref(ctx.database(),'data/orders/ord1'),{
+      ...order(),payments:[{id:'legacy-pay',amount:5000,method:'Tunai',
+        at:'2026-12-30T08:00:30',byUid:'staff-test',byName:'Rina'}]
+    });
+  });
+  await t('staff cannot read protected server audit',false,get(ref(staff,'secureActivity')));
+  await t('owner can read protected server audit',true,get(ref(owner,'secureActivity')));
+  await t('owner cannot write protected server audit',false,set(ref(owner,'secureActivity/fake'),{
+    actorUid:'owner-test',actorName:'Owner Laundry',entity:'orders',action:'pembayaran',targetId:'ord1',at:clock()
+  }));
   // Replicate the exact client operation: a staff member writes a fresh
   // order and audit event together via a multi-location root update.
   const rootOrder={
