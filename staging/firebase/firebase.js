@@ -10,7 +10,7 @@
   const types=['orders','customers','services','expenses'];
   const state={ready:false,connected:false,stopped:false,blocked:false,role:null,actorName:'',uid:'',pending:0,
     fb:null,auth:null,db:null,member:null,remote:{},base:null,queue:Promise.resolve(),onData:null,modalOpen:null,
-    first:true,deferred:false,activity:[],requests:{},staff:{},unsubs:[],dataUnsub:null,teamUnsubs:[],identityUnsubs:[],authAPI:null,currentUser:null,notice:''};
+    first:true,deferred:false,activity:[],requests:{},staff:{},unsubs:[],dataUnsub:null,teamUnsubs:[],identityUnsubs:[],authAPI:null,currentUser:null,notice:'',callables:null};
   const cfgOK=()=>/^[A-Za-z0-9_-]{10,}$/.test(conf.projectId||'')&&/^https:\/\/.+\.firebaseio\.com\/?$|^https:\/\/.+\.firebasedatabase\.app\/?$/.test(conf.databaseURL||'')&&!!conf.apiKey&&!!conf.appId&&!!conf.authDomain;
   function screen(title,description,extra=''){
     appNode().innerHTML=`<section class="cloud-fullscreen"><div class="cloud-card"><h1>${esc(title)}</h1><p>${esc(description)}</p>${extra}</div></section>`;
@@ -144,8 +144,18 @@
     screen('Menghubungkan Google','Menyiapkan login akun Google Smart Laundry ...');
     try{
       const base='https://www.gstatic.com/firebasejs/13.5.1/';
-      const [app,auth,db]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-database.js')]);
-      state.fb={...db};state.authAPI=auth;state.auth=auth.getAuth(app.initializeApp(conf));state.db=db.getDatabase();
+      const [app,auth,db,func]=await Promise.all([
+        import(base+'firebase-app.js'),import(base+'firebase-auth.js'),
+        import(base+'firebase-database.js'),import(base+'firebase-functions.js')
+      ]);
+      const firebaseApp=app.initializeApp(conf);
+      state.fb={...db};state.authAPI=auth;state.auth=auth.getAuth(firebaseApp);state.db=db.getDatabase(firebaseApp);
+      const callable=func.getFunctions(firebaseApp,'asia-southeast1');
+      state.callables={
+        createOrder:func.httpsCallable(callable,'createOrder'),
+        advanceOrderStatus:func.httpsCallable(callable,'advanceOrderStatus'),
+        recordPayment:func.httpsCallable(callable,'recordPayment')
+      };
       await auth.setPersistence(state.auth,auth.browserLocalPersistence);
       db.onValue(db.ref(state.db,'.info/connected'),snap=>{
         state.connected=snap.val()===true;
@@ -157,6 +167,7 @@
   }
   function makePatch(change){
     const {kind,id,prior,now}=change;
+    if(kind==='orders')throw Error('Pesanan wajib diproses melalui backend Firebase.');
     const current=kind==='settings'?state.remote.settings:state.remote[kind]?.[id];
     if(prior){if(!current||current.deleted||!equivalent(prior,current))throw Error(`Data ${kind} ${id} berubah di perangkat lain. Muat ulang sebelum mengedit.`)}
     else if(current&&!current.deleted)throw Error(`Data ${kind} ${id} sudah dibuat di perangkat lain.`);
@@ -168,34 +179,52 @@
     item.createdByName=current?.createdByName||member.name;
     item.updatedByUid=state.uid;item.updatedByName=member.name;
     item.updatedAt=state.fb.serverTimestamp();
-    if(kind==='orders'&&now){
-      // Never overwrite the authoritative actor attribution on existing
-      // history/payments with the older, unenriched modal snapshot.
-      const existingHistory=values(current?.history);
-      const submittedHistory=values(item.history);
-      if(submittedHistory.length<existingHistory.length)throw Error('Riwayat status pesanan tidak boleh dihapus.');
-      for(let i=0;i<existingHistory.length;i++){
-        if(submittedHistory[i]?.status!==existingHistory[i]?.status||submittedHistory[i]?.at!==existingHistory[i]?.at)
-          throw Error('Riwayat status telah berubah. Periksa pesanan terbaru.');
-      }
-      item.history=[...clone(existingHistory),...submittedHistory.slice(existingHistory.length)];
-      for(let i=existingHistory.length;i<item.history.length;i++){
-        item.history[i].byUid=state.uid;
-        item.history[i].byName=member.name;
-      }
-      const existingPayments=values(current?.payments);
-      const submittedPayments=values(item.payments);
-      const originalPayments=new Map(existingPayments.map(p=>[p.id,p]));
-      for(const saved of existingPayments){
-        if(!submittedPayments.some(p=>p.id===saved.id))throw Error('Riwayat pembayaran tidak boleh dihapus.');
-      }
-      item.payments=submittedPayments.map(p=>originalPayments.has(p.id)?clone(originalPayments.get(p.id)):{
-        ...p,byUid:state.uid,byName:member.name
-      });
-    }
     const auditId=state.fb.push(state.fb.ref(state.db,'activity')).key;
     const event={actorUid:state.uid,actorName:member.name,entity:kind,targetId:id,action:actionName(change),at:state.fb.serverTimestamp()};
     return {[`data/${kind}${kind==='settings'?'':'/'+id}`]:item,[`activity/${auditId}`]:event};
+  }
+  async function applyOrderChange(change){
+    if(!state.callables)throw Error('Backend pembayaran belum tersedia; transaksi dihentikan.');
+    const {id,prior,now}=change;
+    const invoke=async(name,payload)=>{
+      const result=await state.callables[name](payload);
+      if(!result?.data||!Number.isInteger(result.data.revision))
+        throw Error('Backend tidak mengonfirmasi penyimpanan transaksi.');
+      return result.data;
+    };
+    if(!prior&&now){
+      const initial=values(now.payments)[0];
+      if(values(now.payments).length>1)throw Error('Pembayaran awal pesanan tidak valid.');
+      return invoke('createOrder',{
+        orderId:id,actionId:id,customerId:now.customerId,dueAt:now.dueAt,
+        items:values(now.items).map(x=>({serviceId:x.serviceId,qty:x.qty})),
+        discount:now.discount,deliveryFee:now.deliveryFee,note:now.note||'',
+        initialPaid:initial?.amount||0,initialPaymentId:initial?.id||null,
+        method:initial?.method||'Tunai'
+      });
+    }
+    if(prior&&!now)throw Error('Penghapusan pesanan hanya dapat dilakukan melalui prosedur backend.');
+    if(prior&&now){
+      const beforeHistory=values(prior.history),afterHistory=values(now.history);
+      const beforePayments=values(prior.payments),afterPayments=values(now.payments);
+      if(prior.status!==now.status&&afterHistory.length===beforeHistory.length+1&&
+         afterPayments.length===beforePayments.length){
+        const latest=afterHistory.at(-1);
+        if(!latest.id)throw Error('ID perubahan status belum tersedia.');
+        return invoke('advanceOrderStatus',{
+          orderId:id,actionId:latest.id,expectedStatus:prior.status
+        });
+      }
+      if(prior.status===now.status&&afterHistory.length===beforeHistory.length&&
+         afterPayments.length===beforePayments.length+1){
+        const payment=afterPayments.at(-1);
+        return invoke('recordPayment',{
+          orderId:id,paymentId:payment.id,amount:payment.amount,method:payment.method
+        });
+      }
+      throw Error('Perubahan pesanan tidak valid. Muat ulang sebelum melanjutkan.');
+    }
+    throw Error('Transaksi pesanan tidak dikenali.');
   }
   function commit(snapshot){
     if(!state.ready||state.blocked||!state.connected)return Promise.reject(Error('Belum tersambung atau perubahan diblokir.'));
@@ -206,8 +235,12 @@
     state.pending++;status('Menyimpan '+list.length+' perubahan ...');
     const work=state.queue.catch(()=>{}).then(async()=>{
       if(state.blocked||!state.connected)throw Error('Koneksi terputus sebelum transaksi disimpan.');
-      const updates={};for(const ch of list)Object.assign(updates,makePatch(ch));
-      await state.fb.update(state.fb.ref(state.db),updates);
+      // Order mutations are exclusively authenticated Cloud Functions. The
+      // browser is never allowed to write order payments, history or audit.
+      for(const ch of list.filter(x=>x.kind==='orders'))await applyOrderChange(ch);
+      const updates={};
+      for(const ch of list.filter(x=>x.kind!=='orders'))Object.assign(updates,makePatch(ch));
+      if(Object.keys(updates).length)await state.fb.update(state.fb.ref(state.db),updates);
       if(state.member.role==='owner'){
         const confirmed=await state.fb.get(state.fb.ref(state.db,'data'));
         state.remote=confirmed.val()||{};
