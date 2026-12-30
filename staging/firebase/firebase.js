@@ -10,7 +10,7 @@
   const types=['orders','customers','services','expenses'];
   const state={ready:false,connected:false,stopped:false,blocked:false,role:null,actorName:'',uid:'',pending:0,
     fb:null,auth:null,db:null,member:null,remote:{},base:null,queue:Promise.resolve(),onData:null,modalOpen:null,
-    first:true,deferred:false,activity:[],requests:{},staff:{},unsubs:[],dataUnsub:null,teamUnsubs:[],identityUnsubs:[],authAPI:null,currentUser:null,notice:'',callables:null};
+    first:true,deferred:false,activity:[],legacyActivity:[],trustedActivity:[],requests:{},staff:{},unsubs:[],dataUnsub:null,teamUnsubs:[],identityUnsubs:[],authAPI:null,currentUser:null,notice:'',callables:null};
   const cfgOK=()=>/^[A-Za-z0-9_-]{10,}$/.test(conf.projectId||'')&&/^https:\/\/.+\.firebaseio\.com\/?$|^https:\/\/.+\.firebasedatabase\.app\/?$/.test(conf.databaseURL||'')&&!!conf.apiKey&&!!conf.appId&&!!conf.authDomain;
   function screen(title,description,extra=''){
     appNode().innerHTML=`<section class="cloud-fullscreen"><div class="cloud-card"><h1>${esc(title)}</h1><p>${esc(description)}</p>${extra}</div></section>`;
@@ -90,7 +90,14 @@
     const {ref,onValue,query,limitToLast}=state.fb;
     state.teamUnsubs.push(onValue(ref(state.db,'staff'),s=>{state.staff=s.val()||{};if(overlay().querySelector('.firebase-layer'))renderOwnerOverlay()},e=>status('Gagal membaca daftar staf: '+e.message,true)));
     state.teamUnsubs.push(onValue(ref(state.db,'requests'),s=>{state.requests=s.val()||{};if(overlay().querySelector('.firebase-layer'))renderOwnerOverlay()},e=>status('Gagal membaca permintaan: '+e.message,true)));
-    state.teamUnsubs.push(onValue(query(ref(state.db,'activity'),limitToLast(100)),s=>{state.activity=Object.values(s.val()||{}).sort((a,b)=>(b.at||0)-(a.at||0));if(overlay().querySelector('.firebase-layer'))renderOwnerOverlay()},e=>status('Gagal membaca aktivitas: '+e.message,true)));
+    state.teamUnsubs.push(onValue(query(ref(state.db,'activity'),limitToLast(100)),s=>{
+      state.legacyActivity=Object.values(s.val()||{}).map(x=>({...x,auditSource:'legacy'}));
+      if(overlay().querySelector('.firebase-layer'))renderOwnerOverlay();
+    },e=>status('Gagal membaca aktivitas lama: '+e.message,true)));
+    state.teamUnsubs.push(onValue(query(ref(state.db,'secureActivity'),limitToLast(100)),s=>{
+      state.trustedActivity=Object.values(s.val()||{}).map(x=>({...x,auditSource:'server'}));
+      if(overlay().querySelector('.firebase-layer'))renderOwnerOverlay();
+    },e=>status('Gagal membaca audit server: '+e.message,true)));
   }
   function activate(member){
     if(state.ready&&state.member?.role===member.role&&state.member?.name===member.name&&state.member?.email===member.email)return;
@@ -265,8 +272,9 @@
     const staff=Object.entries(state.staff);
     const rows=waiting.map(([uid,req])=>`<div class="firebase-row"><div><strong>${esc(req.name)}</strong><small>${esc(req.email||uid)}</small></div><button data-fb-action="approve" data-uid="${esc(uid)}">Setujui akun karyawan</button></div>`).join('')||'<p class="firebase-empty">Tidak ada permintaan akses baru.</p>';
     const personnel=staff.map(([uid,x])=>`<div class="firebase-row"><div><strong>${esc(x.name)}</strong> <span class="firebase-pill">${esc(x.role==='owner'?'Owner':'Karyawan')}</span><small>${x.active?'Aktif':'Nonaktif'} · ${esc(x.email||uid)}</small></div>${x.role==='staff'?`<button data-fb-action="toggle" data-uid="${esc(uid)}">${x.active?'Nonaktifkan':'Aktifkan'}</button>`:''}</div>`).join('');
-    const acts=state.activity.slice(0,50).map(e=>`<div class="firebase-row"><div><strong>${esc(e.actorName||e.actorUid)}</strong> · ${esc(e.action)} ${esc(e.entity)} <strong>${esc(e.targetId)}</strong><small>${Number.isFinite(+e.at)?new Date(e.at).toLocaleString('id-ID'):'—'}</small></div></div>`).join('')||'<p class="firebase-empty">Belum ada aktivitas yang tercatat.</p>';
-    openOverlay(`<div class="firebase-actions"><h2>Tim & Aktivitas Realtime</h2><button class="firebase-close" data-fb-action="close">Tutup</button></div><h3>Permintaan persetujuan (${waiting.length})</h3>${rows}<h3>Akun yang disetujui (${staff.length})</h3>${personnel}<h3>Aktivitas terbaru</h3>${acts}<p class="cloud-note">Jejak aktivitas terkait UID akun Google yang masuk dan nama yang disetujui owner. Untuk keperluan audit yang kuat tetap diperlukan pencatatan backend.</p>`);
+    const recent=[...state.trustedActivity,...state.legacyActivity].sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,50);
+    const acts=recent.map(e=>`<div class="firebase-row"><div><strong>${esc(e.actorName||e.actorUid)}</strong> · ${esc(e.action)} ${esc(e.entity)} <strong>${esc(e.targetId)}</strong> <span class="firebase-pill">${e.auditSource==='server'?'Audit Server':'Catatan Lama'}</span><small>${Number.isFinite(+e.at)?new Date(e.at).toLocaleString('id-ID'):'—'}</small></div></div>`).join('')||'<p class="firebase-empty">Belum ada aktivitas yang tercatat.</p>';
+    openOverlay(`<div class="firebase-actions"><h2>Tim & Aktivitas Realtime</h2><button class="firebase-close" data-fb-action="close">Tutup</button></div><h3>Permintaan persetujuan (${waiting.length})</h3>${rows}<h3>Akun yang disetujui (${staff.length})</h3>${personnel}<h3>Aktivitas terbaru</h3>${acts}<p class="cloud-note">Audit Server dibuat oleh backend dengan identitas Google yang diverifikasi. Catatan Lama adalah riwayat versi uji sebelumnya yang belum memiliki pengamanan backend.</p>`);
   }
   async function approve(uid){if(state.role!=='admin'||!state.requests[uid]||state.staff[uid])return;const name=state.requests[uid].name;
     const email=state.requests[uid].email;
