@@ -75,6 +75,10 @@
         ".write": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('email').val() === auth.token.email && !data.exists() && newData.exists() && newData.child('entity').val() !== 'orders'",
         ".validate": "newData.hasChildren(['actorUid','actorName','entity','targetId','action','at']) && newData.child('actorUid').val() === auth.uid && newData.child('actorName').val() === root.child('staff').child(auth.uid).child('name').val() && newData.child('at').val() === now && newData.child('targetId').isString() && newData.child('targetId').val().length <= 120 && (newData.child('entity').val() === 'orders' || newData.child('entity').val() === 'customers' || newData.child('entity').val() === 'services' || newData.child('entity').val() === 'expenses' || newData.child('entity').val() === 'settings') && (newData.child('action').val() === 'tambah' || newData.child('action').val() === 'ubah' || newData.child('action').val() === 'hapus' || newData.child('action').val() === 'status' || newData.child('action').val() === 'pembayaran' || newData.child('action').val() === 'catatan')"
       }
+    },
+    "secureActivity": {
+      ".read": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('email').val() === auth.token.email",
+      ".write": false
     }
   }
 }
