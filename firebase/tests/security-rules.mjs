@@ -121,6 +121,34 @@ try{
     revision:3,updatedAt:clock(),updatedByUid:'staff-test',updatedByName:'Rina',status:'dicuci',
     'history/1':{status:'dicuci',at:'2026-12-30T08:02:00',byUid:'staff-test',byName:'Rina'}
   }));
+  // Owner takes over the same order after a staff status change: attribution
+  // must follow the current authenticated writer, not the order creator.
+  await t('owner cannot submit status pretending to be staff',false,update(ref(owner,'data/orders/ord1'),{
+    revision:4,updatedAt:clock(),updatedByUid:'staff-test',updatedByName:'Rina',status:'dikeringkan',
+    'history/2':{status:'dikeringkan',at:'2026-12-30T08:03:00',byUid:'staff-test',byName:'Rina'}
+  }));
+  await t('owner can update staff-created order using own identity',true,update(ref(owner),{
+    'data/orders/ord1/revision':4,
+    'data/orders/ord1/updatedAt':clock(),
+    'data/orders/ord1/updatedByUid':'owner-test',
+    'data/orders/ord1/updatedByName':'Owner Laundry',
+    'data/orders/ord1/status':'dikeringkan',
+    'data/orders/ord1/history/2':{status:'dikeringkan',at:'2026-12-30T08:03:00',byUid:'owner-test',byName:'Owner Laundry'},
+    'activity/owner-handoff':{actorUid:'owner-test',actorName:'Owner Laundry',entity:'orders',targetId:'ord1',action:'status',at:clock()}
+  }));
+  const ownerUpdated=(await get(ref(owner,'data/orders/ord1'))).val();
+  if(ownerUpdated.updatedByUid!=='owner-test'||ownerUpdated.updatedByName!=='Owner Laundry'||ownerUpdated.history[2].byUid!=='owner-test')
+    throw Error('Owner takeover attribution did not persist as owner');
+  const ownerEvent=(await get(ref(owner,'activity/owner-handoff'))).val();
+  if(ownerEvent.actorUid!=='owner-test'||ownerEvent.actorName!=='Owner Laundry')
+    throw Error('Owner takeover activity recorded the wrong identity');
+  await t('staff cannot forge an owner audit event',false,set(ref(staff,'activity/forged-owner-actor'),{
+    actorUid:'owner-test',actorName:'Owner Laundry',entity:'orders',targetId:'ord1',action:'status',at:clock()
+  }));
+  await t('owner cannot backdate staff-authored history as owner',false,update(ref(owner,'data/orders/ord1'),{
+    revision:5,updatedAt:clock(),updatedByUid:'owner-test',updatedByName:'Owner Laundry',
+    'history/1/byName':'Owner Laundry'
+  }));
   await t('staff cannot rewind completed stage',false,update(ref(staff,'data/orders/ord1'),{
     revision:4,updatedAt:clock(),updatedByUid:'staff-test',updatedByName:'Rina',status:'diterima',
     'history/2':{status:'diterima',at:'2026-12-30T08:03:00',byUid:'staff-test',byName:'Rina'}
