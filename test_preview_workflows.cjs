@@ -56,7 +56,11 @@ assert.equal(statusLabelForOrder(order('Dry Clean Jas'),'dikeringkan'),'Finishin
 assert.equal(statusLabelForOrder(order('Cuci Sepatu'),'dicuci'),'Dibersihkan');
 assert.equal(nextStatusFor(order('Setrika Saja','dicuci')),'disetrika');
 assert.equal(nextStatusFor(order('Cuci Kering','disetrika')),'dipacking');
-assert.match(app,/name="speed"/);
+assert.match(app,/data-key="speed"/);
+assert.match(app,/name=\"\$\{speed\}Price\"/,'owner service editor must configure each speed price');
+assert.match(app,/name=\"\$\{speed\}Duration\"/,'owner service editor must configure each speed duration');
+assert.match(app,/Layanan Reguler dan Express berhasil disimpan/);
+assert.match(app,/Status kedua pilihan kecepatan diperbarui/);
 for(const asset of ['styles.css','firebase.css','firebase-config.js','firebase.js','app.js'])
  assert.ok(main.includes(`preview/firebase/${asset}`),`main route must load Firebase ${asset}`);
 assert.match(main,/noindex,nofollow/);
@@ -65,4 +69,4 @@ assert.doesNotMatch(main,/localStorage/);
 assert.match(conf,/SMART_LAUNDRY_WORKFLOW_RULES_READY = false/);
 assert.match(bridge,/firebase-activity-row/);
 assert.match(html,/SMART LAUNDRY REALTIME/);
-console.log('PASS Firebase main route, 16 service types, separate speeds, workflows, activity and safe rules guard');
+console.log('PASS Firebase main route, 16 service types, paired owner speed pricing, order speeds, workflows, activity and safe rules guard');

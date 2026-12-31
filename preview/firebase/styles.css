@@ -3,3 +3,4 @@
 /* Tabel operasional tetap terbaca pada ponsel, dengan scroll horizontal. */
 .table-wrap table:not(.line-table){min-width:760px}
 @media(max-width:530px){.table-wrap table:not(.line-table){min-width:750px}.table-wrap{scrollbar-width:thin}}
+.service-speed-editors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.service-speed-editor{margin:0;padding:15px}.service-speed-editor h3{font-size:13px;margin:0 0 12px}.service-speed-summary{display:grid;gap:9px;margin:14px 0}.service-speed-summary>div{display:flex;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:9px;background:#f7f9fe;font-size:11px}.service-speed-summary strong{color:#31415d}.service-speed-summary span{color:#75829a;text-align:right}@media(max-width:530px){.service-speed-editors{grid-template-columns:1fr}}
