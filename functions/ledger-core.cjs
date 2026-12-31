@@ -4,7 +4,7 @@
 const STATUS=['diterima','dicuci','dikeringkan','disetrika','siap','selesai'];
 const METHODS=['Tunai','Transfer','QRIS (manual)'];
 // Only single-item ironing-only services skip wash and dry stages.
-const isIroningOnlyOrder=o=>{const items=Array.isArray(o.items)?o.items:Object.values(o.items||{});return items.length===1&&/^(?:setrika|sterika)\s+(?:saja|express)$/i.test(String(items[0].name||'').trim())};
+const isIroningOnlyOrder=o=>{const items=Array.isArray(o.items)?o.items:Object.values(o.items||{});return items.length===1&&['Setrika Saja','Setrika Express'].includes(String(items[0].name||'').trim())};
 const nextOrderStatus=o=>{const iron=isIroningOnlyOrder(o);const flow=iron?['diterima','disetrika','siap','selesai']:STATUS;const idx=flow.indexOf(o.status);if(idx>=0)return flow[idx+1]||null;return iron&&['dicuci','dikeringkan'].includes(o.status)?'disetrika':null};
 class DomainError extends Error {
   constructor(code,message){super(message);this.code=code;this.name='DomainError'}
