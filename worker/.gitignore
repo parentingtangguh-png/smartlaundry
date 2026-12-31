@@ -1,0 +1,7 @@
+.dev.vars
+.env
+.env.*
+*.pem
+*service-account*.json
+node_modules/
+.wrangler/

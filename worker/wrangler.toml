@@ -1,0 +1,10 @@
+name = "smartlaundry-secure"
+main = "src/index.mjs"
+compatibility_date = "2026-12-30"
+workers_dev = true
+# Free Workers plan, not Firebase Blaze.
+# All secrets are supplied using "wrangler secret put"; NEVER commit private keys.
+[vars]
+FIREBASE_PROJECT_ID = "smartlaundry-5c0cd"
+FIREBASE_DATABASE_URL = "https://smartlaundry-5c0cd-default-rtdb.asia-southeast1.firebasedatabase.app"
+ALLOWED_ORIGIN = "https://parentingtangguh-png.github.io"

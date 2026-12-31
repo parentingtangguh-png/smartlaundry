@@ -1,0 +1,39 @@
+name: Firebase staging static checks
+on:
+  pull_request:
+    paths:
+      - 'staging/firebase/**'
+      - 'firebase/**'
+      - 'test_firebase_static.py'
+      - 'test_firebase_unpaid_order.cjs'
+      - 'test_firebase_optimistic.cjs'
+      - 'test_firebase_modal.cjs'
+      - 'test_order_code.cjs'
+      - 'test_iron_status.cjs'
+      - 'functions/**'
+      - 'worker/**'
+      - '.github/workflows/firebase-staging-checks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check source and Firebase rules JSON (offline)
+        run: python3 test_firebase_static.py
+      - name: Verify unpaid order detail and record first payment without Firebase
+        run: node test_firebase_unpaid_order.cjs
+      - name: Verify consecutive Firebase status updates from open order modal
+        run: node test_firebase_optimistic.cjs
+      - name: Verify modal close, pending lock, and live status updates
+        run: node test_firebase_modal.cjs
+      - name: Verify readable order IDs and no duplicate codes
+        run: node test_order_code.cjs
+      - name: Verify ironing-only status workflow and audit history
+        run: node test_iron_status.cjs
+      - name: Backend security unit tests without secrets or live database
+        run: npm --prefix functions test
+      - name: Spark free backend tests (mock Google + RTDB, no private credentials)
+        run: node --test worker/test/backend.test.mjs
