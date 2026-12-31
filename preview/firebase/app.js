@@ -108,7 +108,7 @@ const SERVICE_SPEEDS=[['reguler','Reguler'],['express','Express']];
 const serviceTypeName=s=>{if(!s)return '';const n=String(s.name||'').trim();if(n==='Setrika Express')return 'Setrika Saja';return n.replace(/ (Reguler|Express)$/,'')};
 const serviceSpeed=s=>{if(s?.speed==='express'||s?.speed==='reguler')return s.speed;return / Express$/.test(String(s?.name||''))?'express':'reguler'};
 const serviceLabel=item=>`${serviceTypeName(item)||'Layanan'}${item?.speed?' · '+(item.speed==='express'?'Express':'Reguler'):''}`;
-const serviceForChoice=item=>{const base=String(item?.serviceType||service(item?.serviceId)?.name||item?.name||'').trim();const speed=item?.speed||serviceSpeed(service(item?.serviceId));const existing=db.services.find(s=>serviceTypeName(s)===base&&serviceSpeed(s)===speed&&(s.active||s.id===item?.serviceId));return existing||null};
+const serviceForChoice=item=>{const base=String(item?.serviceType!==undefined?item.serviceType:(service(item?.serviceId)?.name||item?.name||'')).trim();if(!base)return null;const speed=item?.speed||serviceSpeed(service(item?.serviceId));const existing=db.services.find(s=>serviceTypeName(s)===base&&serviceSpeed(s)===speed&&(s.active||s.id===item?.serviceId));return existing||null};
 const serviceTypeOptions=()=>[...new Set(db.services.filter(s=>s.active).map(serviceTypeName).filter(Boolean))];
 const totalsFor=orders=>orders.reduce((s,o)=>s+total(o),0);
 const inRange=(d,n)=>n==='all'||String(d||'').slice(0,10)>=dateShift(1-Number(n));
