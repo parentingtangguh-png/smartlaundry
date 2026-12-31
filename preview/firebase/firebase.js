@@ -84,7 +84,7 @@
       if(payment.byUid!==event.actorUid||!Number.isSafeInteger(payment.amount)||
          payment.amount<=0||typeof payment.at!=='string')return false;
       const date=payment.at.trim();
-      const at=Date.parse(/^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d$/.test(date)?date+'+07:00':date);
+      const at=Date.parse(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/.test(date)?date+'+07:00':date);
       return Number.isFinite(at)&&Math.abs(at-Number(event.at))<=15000;
     });
     return candidates.length===1?{amount:candidates[0].amount,method:candidates[0].method}:null;
