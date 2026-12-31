@@ -10,6 +10,6 @@ window.BILAS_FIREBASE_CONFIG = {
   appId: '1:333620061528:web:f28fc35d45f2752cddb12d'
 };
 
-// Set true only AFTER the Owner installs the tested Spark preview RTDB rules.
-// Until then, skipping wash/dry is safely blocked rather than risking a failed save.
-window.SMART_LAUNDRY_IRONING_RULES_READY = false;
+// Set true only after testing AND publishing service-specific RTDB rules.
+// Until then, skipped stages are blocked so no transaction is falsely saved.
+window.SMART_LAUNDRY_WORKFLOW_RULES_READY = false;
