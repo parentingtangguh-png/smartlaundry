@@ -9,6 +9,7 @@ on:
       - 'test_firebase_optimistic.cjs'
       - 'test_firebase_modal.cjs'
       - 'test_order_code.cjs'
+      - 'test_iron_status.cjs'
       - 'functions/**'
       - 'worker/**'
       - '.github/workflows/firebase-staging-checks.yml'
@@ -30,6 +31,8 @@ jobs:
         run: node test_firebase_modal.cjs
       - name: Verify readable order IDs and no duplicate codes
         run: node test_order_code.cjs
+      - name: Verify ironing-only status workflow and audit history
+        run: node test_iron_status.cjs
       - name: Backend security unit tests without secrets or live database
         run: npm --prefix functions test
       - name: Spark free backend tests (mock Google + RTDB, no private credentials)
