@@ -3,6 +3,9 @@
 // paid totals, status transitions, or timestamps.
 const STATUS=['diterima','dicuci','dikeringkan','disetrika','siap','selesai'];
 const METHODS=['Tunai','Transfer','QRIS (manual)'];
+// Only single-item ironing-only services skip wash and dry stages.
+const isIroningOnlyOrder=o=>{const items=Array.isArray(o.items)?o.items:Object.values(o.items||{});return items.length===1&&/^(?:setrika|sterika)\s+(?:saja|express)$/i.test(String(items[0].name||'').trim())};
+const nextOrderStatus=o=>{const iron=isIroningOnlyOrder(o);const flow=iron?['diterima','disetrika','siap','selesai']:STATUS;const idx=flow.indexOf(o.status);if(idx>=0)return flow[idx+1]||null;return iron&&['dicuci','dikeringkan'].includes(o.status)?'disetrika':null};
 class DomainError extends Error {
   constructor(code,message){super(message);this.code=code;this.name='DomainError'}
 }
@@ -116,10 +119,10 @@ function advanceOrderStatus(current,input,actor,at){
   if(!current||current.deleted)reject('Pesanan tidak ditemukan.','not-found');
   const actionId=requiredId(input.actionId,'ID tindakan');
   if(sameAction(current,actionId,'status',actor.uid))return current;
-  const from=STATUS.indexOf(current.status);
-  if(from<0||from===STATUS.length-1)reject('Pesanan sudah selesai.','failed-precondition');
+  const status=nextOrderStatus(current);
+  if(!status)reject('Status pesanan tidak dapat dilanjutkan.','failed-precondition');
   if(input.expectedStatus!==current.status)reject('Status telah berubah di perangkat lain.','failed-precondition');
-  const order=copy(current),status=STATUS[from+1],stamp=jakartaStamp(at);
+  const order=copy(current),stamp=jakartaStamp(at);
   order.status=status;
   order.history=values(order.history).concat([{id:actionId,status,at:stamp,byUid:actor.uid,byName:actor.name}]);
   order.revision=current.revision+1;
@@ -152,4 +155,4 @@ function recordPayment(current,input,actor,at){
   eventEntry(order,audit(order.id,actionId,'pembayaran',actor,at,{paymentId,amount:sum,method:input.method}));
   return order;
 }
-module.exports={STATUS,METHODS,DomainError,validId,total,paid,createOrder,advanceOrderStatus,recordPayment};
+module.exports={STATUS,METHODS,DomainError,validId,total,paid,isIroningOnlyOrder,nextOrderStatus,createOrder,advanceOrderStatus,recordPayment};
