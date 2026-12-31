@@ -60,6 +60,19 @@
     if(values(d.prior.payments).length<values(d.now.payments).length)return 'pembayaran';
     if((d.prior.note||'')!==(d.now.note||''))return 'catatan';
   }return 'ubah'}
+  function activityPaymentText(event){
+    if(event.entity!=='orders'||!['pembayaran','tambah'].includes(event.action))return '';
+    const detail=event.detail||{};
+    const amount=Number.isSafeInteger(detail.amount)?detail.amount:
+      (event.action==='tambah'&&Number.isSafeInteger(detail.initialPaid)?detail.initialPaid:0);
+    if(amount<=0){
+      return event.action==='pembayaran'?
+        '<small>Nominal tidak tersedia pada catatan aktivitas lama; periksa detail pesanan.</small>':'';
+    }
+    const title=event.action==='tambah'?'DP awal':'Pembayaran';
+    return '<small>'+title+': <strong>Rp'+amount.toLocaleString('id-ID')+
+      '</strong> · Metode: '+esc(detail.method||'—')+'</small>';
+  }
   function showCurrent(force=false){
     if(!state.ready||state.pending>0)return;
     if(state.modalOpen?.()&&!force){state.deferred=true;return}
@@ -299,7 +312,7 @@
     const rows=waiting.map(([uid,req])=>`<div class="firebase-row"><div><strong>${esc(req.name)}</strong><small>${esc(req.email||uid)}</small></div><button data-fb-action="approve" data-uid="${esc(uid)}">Setujui akun karyawan</button></div>`).join('')||'<p class="firebase-empty">Tidak ada permintaan akses baru.</p>';
     const personnel=staff.map(([uid,x])=>`<div class="firebase-row"><div><strong>${esc(x.name)}</strong> <span class="firebase-pill">${esc(x.role==='owner'?'Owner':'Karyawan')}</span><small>${x.active?'Aktif':'Nonaktif'} · ${esc(x.email||uid)}</small></div>${x.role==='staff'?`<button data-fb-action="toggle" data-uid="${esc(uid)}">${x.active?'Nonaktifkan':'Aktifkan'}</button>`:''}</div>`).join('');
     const recent=[...state.trustedActivity,...state.legacyActivity].sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,50);
-    const acts=recent.map(e=>`<div class="firebase-row"><div><strong>${esc(e.actorName||e.actorUid)}</strong> · ${esc(e.action)} ${esc(e.entity)} <strong>${esc(e.targetId)}</strong> <span class="firebase-pill">${e.auditSource==='server'?'Audit Server':'Catatan Lama'}</span><small>${Number.isFinite(+e.at)?new Date(e.at).toLocaleString('id-ID'):'—'}</small></div></div>`).join('')||'<p class="firebase-empty">Belum ada aktivitas yang tercatat.</p>';
+    const acts=recent.map(e=>`<div class="firebase-row"><div><strong>${esc(e.actorName||e.actorUid)}</strong> · ${esc(e.action)} ${esc(e.entity)} <strong>${esc(e.targetId)}</strong>${activityPaymentText(e)} <span class="firebase-pill">${e.auditSource==='server'?'Audit Server':'Catatan Lama'}</span><small>${Number.isFinite(+e.at)?new Date(e.at).toLocaleString('id-ID'):'—'}</small></div></div>`).join('')||'<p class="firebase-empty">Belum ada aktivitas yang tercatat.</p>';
     openOverlay(`<div class="firebase-actions"><h2>Tim & Aktivitas Realtime</h2><button class="firebase-close" data-fb-action="close">Tutup</button></div><h3>Permintaan persetujuan (${waiting.length})</h3>${rows}<h3>Akun yang disetujui (${staff.length})</h3>${personnel}<h3>Aktivitas terbaru</h3>${acts}<p class="cloud-note">Audit Server dibuat oleh backend dengan identitas Google yang diverifikasi. Catatan Lama adalah riwayat versi uji sebelumnya yang belum memiliki pengamanan backend.</p>`);
   }
   async function approve(uid){if(state.role!=='admin'||!state.requests[uid]||state.staff[uid])return;const name=state.requests[uid].name;
