@@ -3,9 +3,38 @@
 // paid totals, status transitions, or timestamps.
 const STATUS=['diterima','dicuci','dikeringkan','disetrika','siap','selesai'];
 const METHODS=['Tunai','Transfer','QRIS (manual)'];
-// Only single-item ironing-only services skip wash and dry stages.
-const isIroningOnlyOrder=o=>{const items=Array.isArray(o.items)?o.items:Object.values(o.items||{});return items.length===1&&['Setrika Saja','Setrika Express'].includes(String(items[0].name||'').trim())};
-const nextOrderStatus=o=>{const iron=isIroningOnlyOrder(o);const flow=iron?['diterima','disetrika','siap','selesai']:STATUS;const idx=flow.indexOf(o.status);if(idx>=0)return flow[idx+1]||null;return iron&&['dicuci','dikeringkan'].includes(o.status)?'disetrika':null};
+// Explicit work steps for every built-in service. Unknown historical names
+// retain the full workflow; mixed invoices require the union of all steps.
+const WORKFLOW_BY_SERVICE={
+  'Cuci Setrika Reguler':'washDryIron','Cuci Setrika Express':'washDryIron',
+  'Cuci Kering':'washDry','Cuci Kering Lipat':'washDry',
+  'Cuci Basah':'washOnly',
+  'Setrika Saja':'ironOnly','Setrika Express':'ironOnly',
+  'Cuci Sprei':'washDry','Cuci Selimut':'washDry','Cuci Bed Cover':'washDry',
+  'Cuci Bantal':'washDry','Cuci Boneka':'cleanDry','Cuci Gorden':'washDry',
+  'Cuci Sepatu':'cleanDry','Cuci Tas':'cleanDry','Cuci Helm':'cleanDry',
+  'Cuci Karpet':'washDry','Dry Clean Jas':'dryClean'
+};
+const STAGES_BY_WORKFLOW={
+  washDryIron:['dicuci','dikeringkan','disetrika'],
+  washDry:['dicuci','dikeringkan'],
+  washOnly:['dicuci'],
+  ironOnly:['disetrika'],
+  cleanDry:['dicuci','dikeringkan'],
+  dryClean:['dicuci','dikeringkan']
+};
+const workStagesFor=o=>{
+  const items=Array.isArray(o?.items)?o.items:Object.values(o?.items||{});
+  if(!items.length)return [...STATUS];
+  const needed=new Set(items.flatMap(item=>STAGES_BY_WORKFLOW[WORKFLOW_BY_SERVICE[String(item.name||'').trim()]||'washDryIron']));
+  return ['diterima',...['dicuci','dikeringkan','disetrika'].filter(stage=>needed.has(stage)),'siap','selesai'];
+};
+const isIroningOnlyOrder=o=>workStagesFor(o).join(',')==='diterima,disetrika,siap,selesai';
+const nextOrderStatus=o=>{
+  const from=STATUS.indexOf(o.status);
+  if(from<0||from===STATUS.length-1)return null;
+  return workStagesFor(o).find(stage=>STATUS.indexOf(stage)>from)||null;
+};
 class DomainError extends Error {
   constructor(code,message){super(message);this.code=code;this.name='DomainError'}
 }
@@ -155,4 +184,4 @@ function recordPayment(current,input,actor,at){
   eventEntry(order,audit(order.id,actionId,'pembayaran',actor,at,{paymentId,amount:sum,method:input.method}));
   return order;
 }
-module.exports={STATUS,METHODS,DomainError,validId,total,paid,isIroningOnlyOrder,nextOrderStatus,createOrder,advanceOrderStatus,recordPayment};
+module.exports={STATUS,METHODS,DomainError,validId,total,paid,isIroningOnlyOrder,nextOrderStatus,workStagesFor,WORKFLOW_BY_SERVICE,STAGES_BY_WORKFLOW,createOrder,advanceOrderStatus,recordPayment};
