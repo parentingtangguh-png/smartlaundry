@@ -199,6 +199,17 @@
       window.setInterval(()=>{if(state.deferred&&state.pending===0&&!state.modalOpen?.())showCurrent()},900);
     }catch(e){screen('Gagal menghubungkan Google',e.message+' · Periksa Google Sign-In, authorized domain, dan koneksi internet.','<button id="firebase-retry">Coba lagi</button>')}
   }
+  // This summary is verified AGAINST the immutable service names by RTDB Rules.
+  // Unknown historical service names conservatively require all three stages.
+  const KNOWN_WORKFLOW_NAMES=new Set(['Cuci Setrika Reguler','Cuci Setrika Express','Cuci Kering','Cuci Kering Lipat','Cuci Basah','Setrika Saja','Setrika Express','Cuci Sprei','Cuci Selimut','Cuci Bed Cover','Cuci Bantal','Cuci Boneka','Cuci Gorden','Cuci Sepatu','Cuci Tas','Cuci Helm','Cuci Karpet','Dry Clean Jas']);
+  function orderWorkFlags(items){
+    const names=values(items).map(x=>String(x.name||'').trim());
+    return {
+      workWash:names.some(n=>n!=='Setrika Saja'&&n!=='Setrika Express'),
+      workDry:names.some(n=>n!=='Setrika Saja'&&n!=='Setrika Express'&&n!=='Cuci Basah'),
+      workIron:names.some(n=>n==='Cuci Setrika Reguler'||n==='Cuci Setrika Express'||n==='Setrika Saja'||n==='Setrika Express'||!KNOWN_WORKFLOW_NAMES.has(n))
+    };
+  }
   function makePatch(change){
     const {kind,id,prior,now}=change;
     const current=kind==='settings'?state.remote.settings:state.remote[kind]?.[id];
@@ -213,6 +224,7 @@
     item.updatedByUid=state.uid;item.updatedByName=member.name;
     item.updatedAt=state.fb.serverTimestamp();
     if(kind==='orders'&&now){
+      Object.assign(item,orderWorkFlags(item.items));
       // Never overwrite the authoritative actor attribution on existing
       // history/payments with the older, unenriched modal snapshot.
       const existingHistory=values(current?.history);
