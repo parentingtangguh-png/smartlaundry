@@ -60,6 +60,29 @@
     if(values(d.prior.payments).length<values(d.now.payments).length)return 'pembayaran';
     if((d.prior.note||'')!==(d.now.note||''))return 'catatan';
   }return 'ubah'}
+  // Audit details are written together with the payment in one RTDB update.
+  // Legacy activity records have no amount and must not be guessed or backfilled.
+  function paymentAuditDetail(change){
+    if(change.kind!=='orders'||!change.now)return null;
+    const previous=new Set(values(change.prior?.payments).map(p=>p.id));
+    const additions=values(change.now.payments).filter(p=>!previous.has(p.id));
+    if(additions.length!==1)return null;
+    const payment=additions[0];
+    if(!Number.isSafeInteger(payment.amount)||payment.amount<=0||
+       !['Tunai','Transfer','QRIS (manual)'].includes(payment.method))return null;
+    return {paymentId:payment.id,amount:payment.amount,method:payment.method};
+  }
+  function activityPaymentText(event){
+    if(event.entity!=='orders'||!['pembayaran','tambah'].includes(event.action))return '';
+    const detail=event.detail||{};
+    if(!Number.isSafeInteger(detail.amount)||detail.amount<=0){
+      return event.action==='pembayaran'?
+        '<small>Nominal tidak tersedia pada catatan aktivitas lama; periksa detail pesanan.</small>':'';
+    }
+    const title=event.action==='tambah'?'DP awal':'Pembayaran';
+    return '<small>'+title+': <strong>Rp'+detail.amount.toLocaleString('id-ID')+
+      '</strong> · Metode: '+esc(detail.method||'—')+'</small>';
+  }
   function showCurrent(force=false){
     if(!state.ready||state.pending>0)return;
     if(state.modalOpen?.()&&!force){state.deferred=true;return}
@@ -195,6 +218,8 @@
     }
     const auditId=state.fb.push(state.fb.ref(state.db,'activity')).key;
     const event={actorUid:state.uid,actorName:member.name,entity:kind,targetId:id,action:actionName(change),at:state.fb.serverTimestamp()};
+    const paymentDetail=paymentAuditDetail(change);
+    if(paymentDetail)event.detail=paymentDetail;
     return {[`data/${kind}${kind==='settings'?'':'/'+id}`]:item,[`activity/${auditId}`]:event};
   }
   function commit(snapshot){
@@ -232,7 +257,7 @@
     const staff=Object.entries(state.staff);
     const rows=waiting.map(([uid,req])=>`<div class="firebase-row"><div><strong>${esc(req.name)}</strong><small>${esc(req.email||uid)}</small></div><button data-fb-action="approve" data-uid="${esc(uid)}">Setujui akun karyawan</button></div>`).join('')||'<p class="firebase-empty">Tidak ada permintaan akses baru.</p>';
     const personnel=staff.map(([uid,x])=>`<div class="firebase-row"><div><strong>${esc(x.name)}</strong> <span class="firebase-pill">${esc(x.role==='owner'?'Owner':'Karyawan')}</span><small>${x.active?'Aktif':'Nonaktif'} · ${esc(x.email||uid)}</small></div>${x.role==='staff'?`<button data-fb-action="toggle" data-uid="${esc(uid)}">${x.active?'Nonaktifkan':'Aktifkan'}</button>`:''}</div>`).join('');
-    const acts=state.activity.slice(0,50).map(e=>`<div class="firebase-row"><div><strong>${esc(e.actorName||e.actorUid)}</strong> · ${esc(e.action)} ${esc(e.entity)} <strong>${esc(e.targetId)}</strong><small>${Number.isFinite(+e.at)?new Date(e.at).toLocaleString('id-ID'):'—'}</small></div></div>`).join('')||'<p class="firebase-empty">Belum ada aktivitas yang tercatat.</p>';
+    const acts=state.activity.slice(0,50).map(e=>`<div class="firebase-row"><div><strong>${esc(e.actorName||e.actorUid)}</strong> · ${esc(e.action)} ${esc(e.entity)} <strong>${esc(e.targetId)}</strong>${activityPaymentText(e)}<small>${Number.isFinite(+e.at)?new Date(e.at).toLocaleString('id-ID'):'—'}</small></div></div>`).join('')||'<p class="firebase-empty">Belum ada aktivitas yang tercatat.</p>';
     openOverlay(`<div class="firebase-actions"><h2>Tim & Aktivitas Realtime</h2><button class="firebase-close" data-fb-action="close">Tutup</button></div><h3>Permintaan persetujuan (${waiting.length})</h3>${rows}<h3>Akun yang disetujui (${staff.length})</h3>${personnel}<h3>Aktivitas terbaru</h3>${acts}<p class="cloud-note">Jejak aktivitas terkait UID akun Google yang masuk dan nama yang disetujui owner. Untuk keperluan audit yang kuat tetap diperlukan pencatatan backend.</p>`);
   }
   async function approve(uid){if(state.role!=='admin'||!state.requests[uid]||state.staff[uid])return;const name=state.requests[uid].name;
