@@ -8,6 +8,7 @@ on:
       - 'test_firebase_unpaid_order.cjs'
       - 'test_firebase_optimistic.cjs'
       - 'test_firebase_modal.cjs'
+      - 'test_order_code.cjs'
       - 'functions/**'
       - 'worker/**'
       - '.github/workflows/firebase-staging-checks.yml'
@@ -27,6 +28,8 @@ jobs:
         run: node test_firebase_optimistic.cjs
       - name: Verify modal close, pending lock, and live status updates
         run: node test_firebase_modal.cjs
+      - name: Verify readable order IDs and no duplicate codes
+        run: node test_order_code.cjs
       - name: Backend security unit tests without secrets or live database
         run: npm --prefix functions test
       - name: Spark free backend tests (mock Google + RTDB, no private credentials)
