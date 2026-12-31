@@ -27,7 +27,7 @@ jobs:
           java-version: '25'
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
       - name: Install pinned Firebase test tooling
         run: npm install --no-audit --no-fund
       - name: Test all 18 service workflows in app code
