@@ -7,6 +7,7 @@ const env=await initializeTestEnvironment({
   projectId:'demo-smart-laundry-test',
   database:{host:'127.0.0.1',port:9000,rules:readFileSync('firebase/preview-spark.rules.json','utf8')}
 });
+await env.clearDatabase(); // Isolate fixtures from earlier emulator suites.
 let count=0;
 const t=async(label,pass,promise)=>{
   await (pass?assertSucceeds(promise):assertFails(promise));
