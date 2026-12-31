@@ -49,7 +49,8 @@ async function auditProjection(env,fetcher,token,order,ids){
     if(!e||e.actorUid==null)throw err('internal','Riwayat audit utama tidak ditemukan.');
     const path='secureActivity/order_'+order.id+'_'+id;
     const item={actorUid:e.actorUid,actorName:e.actorName,entity:'orders',
-      targetId:order.id,action:e.action,at:e.at};
+      targetId:order.id,action:e.action,at:e.at,
+      ...(e.detail?{detail:e.detail}:{})};
     const created=await dbCompareAndSet(env,fetcher,token,path,'null_etag',item);
     if(!created){
       const prior=(await dbGet(env,fetcher,token,path)).value;
