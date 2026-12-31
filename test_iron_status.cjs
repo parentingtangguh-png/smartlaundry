@@ -3,40 +3,76 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const core=require('./functions/ledger-core.cjs');
-for(const file of ['staging/firebase/app.js']){
-  const src=fs.readFileSync(file,'utf8');
-  const a=src.indexOf('const isIroningOnlyOrder='), b=src.indexOf('const statusBadge=',a);
-  assert.ok(a>=0&&b>a,'missing workflow helper');
-  const sandbox={statuses:['diterima','dicuci','dikeringkan','disetrika','siap','selesai']};
-  vm.runInNewContext(src.slice(a,b)+'\nthis.expose={nextStatusFor,isIroningOnlyOrder};',sandbox);
-  const next=sandbox.expose.nextStatusFor;
-  const invoice=(name,status='diterima')=>({status,items:[{name}]});
-  assert.equal(next(invoice('Setrika Saja')),'disetrika');
-  assert.equal(next(invoice('Setrika Express')),'disetrika');
-  assert.equal(next(invoice('Setrika Saja','disetrika')),'siap');
-  assert.equal(next(invoice('Setrika Saja','siap')),'selesai');
-  assert.equal(next(invoice('Setrika Saja','selesai')),null);
-  assert.equal(next(invoice('Setrika Saja','dicuci')),'disetrika');
-  assert.equal(next(invoice('Setrika Saja','dikeringkan')),'disetrika');
-  assert.equal(next(invoice('Cuci Setrika Reguler')),'dicuci');
-  assert.equal(next({status:'diterima',items:[{name:'Setrika Saja'},{name:'Cuci Kering'}]}),'dicuci');
-  assert.equal(next(invoice('Cuci Kering','dicuci')),'dikeringkan');
-  console.log('PASS frontend ironing-only workflow and normal/mixed services');
-}
+const source=fs.readFileSync('staging/firebase/app.js','utf8');
+const a=source.indexOf('const WORKFLOW_BY_SERVICE=');
+const b=source.indexOf('const statusBadge=',a);
+assert.ok(a>=0&&b>a,'Workflow policy missing from staging app');
+const sandbox={statuses:['diterima','dicuci','dikeringkan','disetrika','siap','selesai'],
+  statusName:{diterima:'Diterima',dicuci:'Dicuci',dikeringkan:'Dikeringkan',disetrika:'Disetrika',siap:'Siap diambil',selesai:'Selesai'}};
+vm.runInNewContext(source.slice(a,b)+
+  '\nthis.policy={WORKFLOW_BY_SERVICE,workStagesFor,nextStatusFor,statusLabelForOrder};',sandbox);
+const ui=sandbox.policy;
+const names={
+ 'Cuci Setrika Reguler':'diterima,dicuci,dikeringkan,disetrika,siap,selesai',
+ 'Cuci Setrika Express':'diterima,dicuci,dikeringkan,disetrika,siap,selesai',
+ 'Cuci Kering':'diterima,dicuci,dikeringkan,siap,selesai',
+ 'Cuci Kering Lipat':'diterima,dicuci,dikeringkan,siap,selesai',
+ 'Cuci Basah':'diterima,dicuci,siap,selesai',
+ 'Setrika Saja':'diterima,disetrika,siap,selesai',
+ 'Setrika Express':'diterima,disetrika,siap,selesai',
+ 'Cuci Sprei':'diterima,dicuci,dikeringkan,siap,selesai',
+ 'Cuci Selimut':'diterima,dicuci,dikeringkan,siap,selesai',
+ 'Cuci Bed Cover':'diterima,dicuci,dikeringkan,siap,selesai',
+ 'Cuci Bantal':'diterima,dicuci,dikeringkan,siap,selesai',
+ 'Cuci Boneka':'diterima,dicuci,dikeringkan,siap,selesai',
+ 'Cuci Gorden':'diterima,dicuci,dikeringkan,siap,selesai',
+ 'Cuci Sepatu':'diterima,dicuci,dikeringkan,siap,selesai',
+ 'Cuci Tas':'diterima,dicuci,dikeringkan,siap,selesai',
+ 'Cuci Helm':'diterima,dicuci,dikeringkan,siap,selesai',
+ 'Cuci Karpet':'diterima,dicuci,dikeringkan,siap,selesai',
+ 'Dry Clean Jas':'diterima,dicuci,dikeringkan,siap,selesai'
+};
+const invoice=(name,status='diterima')=>({status,items:[{name}]});
 const actor={uid:'staff-test',name:'Rina',role:'staff'};
-const make=name=>({id:'test-invoice',status:'diterima',revision:1,
-  items:[{name,price:8000,qty:1}],history:[{status:'diterima',at:'2026-12-31T08:00:00'}]});
 const now=1798710000000;
-const iron=core.advanceOrderStatus(make('Setrika Saja'),
-  {actionId:'status-iron-001',expectedStatus:'diterima'},actor,now);
-assert.equal(iron.status,'disetrika');
-assert.equal(iron.history.length,2);
-assert.equal(iron.history[1].status,'disetrika');
-const ironReady=core.advanceOrderStatus(iron,
-  {actionId:'status-iron-002',expectedStatus:'disetrika'},actor,now+1000);
-assert.equal(ironReady.status,'siap');
-const other=core.advanceOrderStatus(make('Cuci Setrika Reguler'),
-  {actionId:'status-wash-001',expectedStatus:'diterima'},actor,now);
-assert.equal(other.status,'dicuci');
-assert.equal(core.nextOrderStatus({...make('Setrika Saja'),status:'dicuci'}),'disetrika');
-console.log('PASS backend validates skip and writes only actual status history');
+assert.equal(Object.keys(names).length,18,'All 18 services must have explicit rules');
+const presets=JSON.parse(source.match(/const SERVICE_PRESETS=(\[[^;]*\]);/)[1]);
+assert.deepEqual(presets.map(p=>p.name).sort(),Object.keys(names).sort(),
+ 'Preset list changed without updating status policy');
+for (const [name,stages] of Object.entries(names)){
+ const order=invoice(name),list=stages.split(',');
+ assert.equal(ui.workStagesFor(order).join(','),stages,'Client workflow for '+name);
+ assert.equal(core.workStagesFor(order).join(','),stages,'Server workflow for '+name);
+ assert.equal(ui.nextStatusFor(order),list[1], 'Client next status for '+name);
+ assert.equal(core.nextOrderStatus(order),list[1], 'Server next status for '+name);
+ let backend={...order,id:'invoice-'+name.replaceAll(' ','-'),revision:1,history:[{status:'diterima'}]};
+ for(let i=1;i<list.length;i++){
+   const updated=core.advanceOrderStatus(backend,
+     {actionId:'action-'+String(i).padStart(2,'0')+'-'+name.replaceAll(' ','-'),expectedStatus:backend.status},
+      actor,now+i*1000);
+   assert.equal(updated.status,list[i],name+': status '+i);
+   assert.equal(updated.history.length,backend.history.length+1,'no phantom intermediate stages');
+   backend=updated;
+ }
+ assert.equal(ui.nextStatusFor(backend),null);
+}
+const mixed=[
+ {items:[{name:'Setrika Saja'},{name:'Cuci Basah'}],want:'diterima,dicuci,disetrika,siap,selesai'},
+ {items:[{name:'Cuci Kering'},{name:'Setrika Saja'}],want:'diterima,dicuci,dikeringkan,disetrika,siap,selesai'},
+ {items:[{name:'Cuci Kering'},{name:'Cuci Basah'}],want:'diterima,dicuci,dikeringkan,siap,selesai'},
+ {items:[{name:'Cuci Sepatu'},{name:'Cuci Tas'}],want:'diterima,dicuci,dikeringkan,siap,selesai'},
+ {items:[{name:'Layanan Lama Tidak Dikenal'}],want:'diterima,dicuci,dikeringkan,disetrika,siap,selesai'}
+];
+for(const item of mixed){
+ const order={...item,status:'diterima'};
+ assert.equal(ui.workStagesFor(order).join(','),item.want,'Mixed UI stages');
+ assert.equal(core.workStagesFor(order).join(','),item.want,'Mixed backend stages');
+}
+assert.equal(ui.statusLabelForOrder(invoice('Dry Clean Jas'),'dicuci'),'Dry Clean');
+assert.equal(ui.statusLabelForOrder(invoice('Dry Clean Jas'),'dikeringkan'),'Finishing');
+assert.equal(ui.statusLabelForOrder(invoice('Cuci Sepatu'),'dicuci'),'Dibersihkan');
+assert.equal(ui.nextStatusFor(invoice('Setrika Saja','dicuci')),'disetrika');
+assert.equal(ui.nextStatusFor(invoice('Setrika Saja','dikeringkan')),'disetrika');
+assert.equal(ui.nextStatusFor(invoice('Cuci Basah','dikeringkan')),'siap');
+assert.equal(ui.nextStatusFor(invoice('Cuci Kering','disetrika')),'siap');
+console.log('PASS 18 preset service workflows, 5 mixed/unknown policies, historical statuses and server/client parity');
