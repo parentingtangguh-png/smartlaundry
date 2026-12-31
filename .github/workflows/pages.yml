@@ -35,6 +35,12 @@ jobs:
               Path(f'/tmp/smart-laundry-script-{n}.js').write_text(script, encoding='utf-8')
           PY
           for script in /tmp/smart-laundry-script-*.js; do node --check "$script"; done
+      - name: Validate Firebase preview service workflows and readable activity
+        run: |
+          node --check preview/firebase/app.js
+          node --check preview/firebase/firebase.js
+          node --check preview/firebase/firebase-config.js
+          node test_preview_workflows.cjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
