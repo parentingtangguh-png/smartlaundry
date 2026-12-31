@@ -7,6 +7,7 @@ const env=await initializeTestEnvironment({
   projectId:'demo-smart-laundry-test',
   database:{host:'127.0.0.1',port:9000,rules:readFileSync('firebase/preview-spark.rules.json','utf8')}
 });
+await env.clearDatabase(); // Isolate fixtures from earlier emulator suites.
 const google={email:'rina@example.com',email_verified:true,firebase:{sign_in_provider:'google.com'}};
 const staff=env.authenticatedContext('staff-test',google).database();
 const history=(status)=>({status,at:'2026-12-31T10:00:00',byUid:'staff-test',byName:'Rina'});
