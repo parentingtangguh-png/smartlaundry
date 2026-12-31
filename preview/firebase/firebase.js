@@ -72,16 +72,37 @@
        !['Tunai','Transfer','QRIS (manual)'].includes(payment.method))return null;
     return {paymentId:payment.id,amount:payment.amount,method:payment.method};
   }
+  // Legacy payments were written before activity records included amount/method.
+  // For Owner's display only, find a unique payment in the saved invoice using
+  // the actor UID and a nearby timestamp. Never call this a trusted audit fact.
+  function legacyPaymentFromOrder(event){
+    if(event.entity!=='orders'||event.action!=='pembayaran'||!event.actorUid||
+       !Number.isFinite(+event.at))return null;
+    const order=state.remote?.orders?.[event.targetId];
+    if(!order)return null;
+    const candidates=values(order.payments).filter(payment=>{
+      if(payment.byUid!==event.actorUid||!Number.isSafeInteger(payment.amount)||
+         payment.amount<=0||typeof payment.at!=='string')return false;
+      const date=payment.at.trim();
+      const at=Date.parse(/^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d$/.test(date)?date+'+07:00':date);
+      return Number.isFinite(at)&&Math.abs(at-Number(event.at))<=15000;
+    });
+    return candidates.length===1?{amount:candidates[0].amount,method:candidates[0].method}:null;
+  }
   function activityPaymentText(event){
     if(event.entity!=='orders'||!['pembayaran','tambah'].includes(event.action))return '';
     const detail=event.detail||{};
-    if(!Number.isSafeInteger(detail.amount)||detail.amount<=0){
+    const verified=Number.isSafeInteger(detail.amount)&&detail.amount>0;
+    const older=!verified?legacyPaymentFromOrder(event):null;
+    const payment=verified?detail:older;
+    if(!payment){
       return event.action==='pembayaran'?
         '<small>Nominal tidak tersedia pada catatan aktivitas lama; periksa detail pesanan.</small>':'';
     }
     const title=event.action==='tambah'?'DP awal':'Pembayaran';
-    return '<small>'+title+': <strong>Rp'+detail.amount.toLocaleString('id-ID')+
-      '</strong> · Metode: '+esc(detail.method||'—')+'</small>';
+    return '<small>'+title+': <strong>Rp'+payment.amount.toLocaleString('id-ID')+
+      '</strong> · Metode: '+esc(payment.method||'—')+
+      (older?' · <em>Dari data pesanan (audit lama)</em>':'')+'</small>';
   }
   function showCurrent(force=false){
     if(!state.ready||state.pending>0)return;
