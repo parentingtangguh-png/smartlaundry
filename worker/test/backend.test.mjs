@@ -107,6 +107,8 @@ test('Spark Worker: authenticated invoice, immutable audit, server price, owner 
   assert.equal(data.get(orderPath).payments[1].byUid,'owner-test');
   assert.equal(data.get(orderPath).auditEvents['pay-owner-ok'].actorUid,'owner-test');
   assert.equal(data.get('secureActivity/order_'+orderId+'_pay-owner-ok').actorName,'Ida Ismayani');
+  assert.equal(data.get('secureActivity/order_'+orderId+'_pay-owner-ok').detail.amount,10000);
+  assert.equal(data.get('secureActivity/order_'+orderId+'_pay-owner-ok').detail.method,'Transfer');
   const changed=await send('recordPayment',{orderId,paymentId:'pay-owner-ok',amount:9999,method:'Transfer'},ownerToken);
   assert.equal(changed.status,409);
   const replay=await send('advanceOrderStatus',
