@@ -63,7 +63,7 @@ hooks.onData({...data,orders:[{...order,status:'dicuci',history:[...order.histor
 assert.equal(app.getModal().kind,'detail','realtime refresh preserves order detail window');
 assert.equal(app.getOrder().status,'dicuci','realtime updates replace stale optimistic status');
 assert.equal(modalScroll.scrollTop,120,'open detail retains scroll position');
-assert.match(node('modal-root').innerHTML,/Lanjut Status/,'action is re-enabled after server confirmation');
+assert.match(node('modal-root').innerHTML,/Ke Dikeringkan/,'action is re-enabled with correct next status after server confirmation');
 assert.equal(node('modal-root').innerHTML.includes('disabled aria-disabled="true"'),false);
 app.showModal('payment',{id:order.id});
 assert.equal(hooks.modalOpen(),true,'editable payment form still defers remote rendering');
