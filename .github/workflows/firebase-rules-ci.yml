@@ -8,6 +8,7 @@ on:
     paths:
       - 'firebase/**'
       - 'test/firebase-rules.test.mjs'
+      - 'test/workflow-flags.test.cjs'
       - 'firebase.json'
       - 'package.json'
       - 'preview/firebase/firebase.js'
@@ -32,5 +33,7 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Test all 18 service workflows in app code
         run: node test_preview_workflows.cjs
+      - name: Compare app and Firebase bridge across 989 workflow combinations
+        run: node test/workflow-flags.test.cjs
       - name: Test Realtime Database Rules in isolated emulator
         run: npm run test:rules:emulator
