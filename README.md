@@ -6,24 +6,24 @@ Workspace resmi pengembangan aplikasi laundry (benchmark fungsional Smartlink, i
 
 ## Aturan kerja
 - Baseline historis tidak ditimpa; setiap revisi memiliki ID temuan, acceptance criteria, bukti dan status.
-- Repo ini adalah sumber acuan kerja; perubahan berikutnya melalui branch/PR dengan review. Tidak ada deploy otomatis, perubahan database produksi, atau secret di repo publik.
+- Repo ini adalah sumber acuan kerja. Push ke `main` menerbitkan GitHub Pages; Firebase Realtime Database rules tidak ikut berubah otomatis. Tidak ada secret di repo publik.
 - Pisahkan Development Ready, Staging Ready, Production Ready.
 - Seluruh 128 temuan awal, 10 kelompok residual, 89 layar dan seluruh operasi wajib ditelusuri; tidak boleh menutup temuan hanya karena dokumentasi bertambah.
 - Gunakan data sintetis, bukan data pelanggan, token atau kredensial nyata.
 
 Lihat `docs/v3/` untuk paket rekonstruksi dan bukti verifikasi ketika tersedia.
 
-## Demo aplikasi web — Smart Laundry (MVP)
+## Aplikasi web — Smart Laundry Realtime
 
-Kode aplikasi saat ini tersedia di [index.html](./index.html). Demo GitHub Pages direncanakan pada:
+Halaman utama [index.html](./index.html) memuat aplikasi Firebase Realtime Database. Buka aplikasi GitHub Pages:
 
 **https://parentingtangguh-png.github.io/smartlaundry/**
 
-Deployment statis diatur oleh [workflow Pages](./.github/workflows/pages.yml) dari branch `main`. Status deployment harus dicek di tab **Actions** dan **Settings → Pages**; URL di atas bukan bukti bahwa site telah aktif.
+Pengguna harus masuk memakai akun Google yang sudah terdaftar pada `staff/{uid}` dan berstatus aktif. Owner menyetujui permintaan karyawan melalui menu **Tim & Aktivitas**. Perubahan transaksi, daftar staf, koneksi, dan status simpan dipantau realtime dari Firebase.
 
-Fitur MVP: dashboard, transaksi laundry kiloan/satuan, pelanggan, layanan dan harga, tahapan pengerjaan, pembayaran DP/pelunasan (pencatatan manual), nota cetak, tautan WhatsApp, pengeluaran, laporan, ekspor CSV, serta backup/impor JSON.
+Runtime Firebase, login, dan aturan alur kerja berada di `preview/firebase/`; halaman direktori itu tetap bisa dibuka sebagai entri alternatif. Demo lokal terdahulu dipertahankan di [local-demo.html](./local-demo.html) dan hanya menyimpan data di browser tersebut.
 
-**Peringatan keamanan:** Ini **demo publik** dan **bukan aplikasi siap produksi**. Data tersimpan hanya pada `localStorage` browser pengguna, belum ada login, kontrol akses, server, enkripsi backend, dan sinkronisasi. Jangan masukkan data pelanggan asli/sensitif sampai implementasi keamanan, privasi, dan backup yang sesuai selesai. Catatan **NO-GO** pada bagian atas tidak berubah dengan adanya demo ini.
+Deployment statis diatur oleh [workflow Pages](./.github/workflows/pages.yml) dari branch `main`. Firebase Realtime Database tetap menjadi sumber data bersama; jangan menaruh private key atau service account di repo publik. Catatan **NO-GO** pada bagian atas tetap berlaku sampai seluruh gerbang kesiapan produksi ditinjau dan lulus.
 
 ### Aktivasi GitHub Pages pertama kali
 
