@@ -219,7 +219,7 @@
       const known=new Set(['Cuci Setrika Reguler','Cuci Setrika Express','Cuci Kering','Cuci Kering Lipat','Cuci Basah','Cuci Basah Reguler','Cuci Basah Express','Setrika Saja','Setrika Saja Reguler','Setrika Express','Setrika Saja Express','Cuci Kering Reguler','Cuci Kering Express','Cuci Kering Lipat Reguler','Cuci Kering Lipat Express','Cuci Sprei','Cuci Sprei Reguler','Cuci Sprei Express','Cuci Selimut','Cuci Selimut Reguler','Cuci Selimut Express','Cuci Bed Cover','Cuci Bed Cover Reguler','Cuci Bed Cover Express','Cuci Bantal','Cuci Bantal Reguler','Cuci Bantal Express','Cuci Boneka','Cuci Boneka Reguler','Cuci Boneka Express','Cuci Gorden','Cuci Gorden Reguler','Cuci Gorden Express','Cuci Sepatu','Cuci Sepatu Reguler','Cuci Sepatu Express','Cuci Tas','Cuci Tas Reguler','Cuci Tas Express','Cuci Helm','Cuci Helm Reguler','Cuci Helm Express','Cuci Karpet','Cuci Karpet Reguler','Cuci Karpet Express','Dry Clean Jas','Dry Clean Jas Reguler','Dry Clean Jas Express']);
       item.workWash=names.some(n=>!ironOnly.has(n));
       item.workDry=names.some(n=>!ironOnly.has(n)&&!washOnly.has(n));
-      item.workIron=names.some(n=>['Cuci Setrika Reguler','Cuci Setrika Express','Setrika Saja','Setrika Saja Reguler','Setrika Express','Setrika Saja Express'].includes(n)||!known.has(n));
+      item.workIron=names.some(n=>['Cuci Setrika','Cuci Setrika Reguler','Cuci Setrika Express','Setrika Saja','Setrika Saja Reguler','Setrika Express','Setrika Saja Express'].includes(n)||!known.has(n));
       // Never overwrite the authoritative actor attribution on existing
       // history/payments with the older, unenriched modal snapshot.
       const existingHistory=values(current?.history);
