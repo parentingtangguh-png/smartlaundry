@@ -1,39 +1,37 @@
-# Aktivasi alur Setrika Saja di Firebase Spark (preview saja)
+# Audit alur kerja 18 layanan Smart Laundry — Firebase Spark
 
-## Status saat ini
+**Tanggal: 31 Desember 2026.** Seluruh alur sudah disesuaikan dalam kode preview Firebase dan backend kandidat. Firebase **Spark Free** tetap dipakai, tanpa Cloudflare atau Blaze sebagai syarat untuk membaca pesanan. **Aktivasi lompatan status di preview memerlukan pembaruan Firebase Rules oleh Owner; jangan menyatakan sudah live sebelum itu.**
 
-- UI Aktivitas sudah menampilkan pelaku, tindakan, kode pesanan, nominal/metode jika ada, dan waktu pada baris terpisah.
-- Kode aplikasi sudah menyiapkan alur **Diterima → Disetrika → Siap Diambil → Selesai** untuk pesanan **tepat satu layanan** bernama `Setrika Saja` atau `Setrika Express`. Layanan campuran, Cuci Setrika dan layanan lain tetap melalui tahap normal.
-- **Penting:** Browser preview masih membatasi lompatan status ini melalui `SMART_LAUNDRY_IRONING_RULES_READY = false` agar tidak terjadi gagal-simpan sebelum Firebase Rules mengizinkan transisi baru.
-- Firebase tetap paket **Spark gratis**, tanpa Cloud Functions atau Cloudflare.
+## Matriks alur
 
-## Perubahan Rules yang dibutuhkan oleh Owner
+Kode status teknis yang sudah ada tetap dipakai: `diterima, dicuci, dikeringkan, disetrika, siap, selesai`. Urutan logis disesuaikan dengan jenis layanan:
 
-1. Pada Firebase Console → Realtime Database → **Rules**, simpan salinan JSON Rules yang benar-benar aktif sebelum melakukan perubahan. Jangan menghapus `staff`, `orders`, atau database.
-2. Pada ekspresi `rules.data.orders.$id[".validate"]`, cari aturan transisi `dikeringkan` ke `disetrika`. Tambahkan **hanya** kondisi izin di bawah sebagai bagian dari rangkaian `||` yang sudah ada:
+| Layanan | Tahap pekerjaan sebelum Siap Diambil |
+|---|---|
+| Cuci Setrika Reguler, Cuci Setrika Express | Dicuci → Dikeringkan → Disetrika |
+| Cuci Kering, Cuci Kering Lipat | Dicuci → Dikeringkan |
+| Cuci Basah | Dicuci saja (hasil basah) |
+| Setrika Saja, Setrika Express | Disetrika saja |
+| Cuci Sprei, Cuci Selimut, Cuci Bed Cover, Cuci Bantal | Dicuci → Dikeringkan |
+| Cuci Boneka, Cuci Sepatu, Cuci Tas, Cuci Helm | Dibersihkan → Dikeringkan |
+| Cuci Gorden, Cuci Karpet | Dicuci → Dikeringkan |
+| Dry Clean Jas | Dry Clean → Finishing |
 
-```text
-|| (
-  (data.child('status').val() === 'diterima' || data.child('status').val() === 'dicuci')
-  && newData.child('status').val() === 'disetrika'
-  && data.child('items').hasChild('0')
-  && !data.child('items').hasChild('1')
-  && (
-    data.child('items').child('0').child('name').val() === 'Setrika Saja'
-    || data.child('items').child('0').child('name').val() === 'Setrika Express'
-  )
-)
-```
+Semua proses berawal pada **Diterima**, kemudian berakhir pada **Siap Diambil → Selesai**. Lipat/rapikan tanpa proses setrika tidak ditulis sebagai `disetrika`. Untuk jasa pembersihan dan dry clean, nama status **di tampilan pesanan** dijelaskan sebagai “Dibersihkan”, “Dry Clean”, atau “Finishing”; status internal RTDB tetap `dicuci/dikeringkan` agar kompatibel dengan data dan laporan sebelumnya.
 
-3. Aturan ini mengizinkan lompatan hanya untuk pesanan satu baris layanan setrika, bukan Cuci Setrika Reguler atau pesanan campuran. Rules harus tetap mewajibkan UID karyawan aktif, revision, riwayat status dan rekam pembayaran yang tidak berubah. **Jangan** mengganti Rules backend-only (`.write:false` untuk pesanan) dengan Rules lama yang mengizinkan browser menulis.
-4. Contoh file Rules Spark lengkap untuk **referensi dan pengujian**, bukan untuk langsung menimpa Rules Anda tanpa pengecekan: [preview-spark.rules.json](preview-spark.rules.json). File ini disusun dari snapshot versi preview yang mengizinkan klien menulis pesanan. Jangan pakai file itu untuk mengganti aturan yang sudah lebih ketat.
-5. Setelah menyimpan dan mempublikasikan Rules yang benar, minta pembaruan fitur `SMART_LAUNDRY_IRONING_RULES_READY` ke `true` pada `preview/firebase/firebase-config.js`. Uji satu pesanan percobaan dengan layanan Setrika Saja, lalu pastikan riwayat hanya menampilkan **Diterima → Disetrika**, tanpa status cuci/kering palsu.
+**Pesanan campuran**: aplikasi dan backend kandidat menghitung gabungan tahap yang dibutuhkan setiap jenis layanan dalam satu pesanan (contoh Cuci Basah + Setrika Saja → Dicuci → Disetrika). Namun **RTDB Rules Spark kandidat membolehkan lompatan khusus hanya untuk satu jenis layanan**: aturan RTDB tidak dapat memverifikasi penggabungan daftar layanan arbitrer secara andal. Karena itu preview akan menolak lompatan pada pesanan campuran sampai backend berwenang diaktifkan; lebih aman daripada mencatat proses yang salah. Pesanan campuran yang menjalani seluruh tahap normal tetap dapat berjalan.
 
-## Pengujian otomatis
+**Layanan historis yang namanya tidak dikenali** kembali ke seluruh tahap standar tanpa menebak aktivitasnya. Untuk pesanan lama yang terlanjur berada di tahap tak sesuai, tombol berikutnya melanjutkan ke tahap logis berikut yang belum dilalui, dan tidak menghapus riwayat lama.
 
-- `firebase/tests/preview-security-rules.mjs` menguji regresi 50 kontrol akses lama.
-- `firebase/tests/preview-ironing-rules.mjs` menguji transisi yang boleh/tidak boleh.
-- `test_iron_status.cjs` menguji frontend dan validasi domain backend.
-- CI: `.github/workflows/firebase-security-emulator.yml` dan `firebase-staging-checks.yml`.
+## Status aktif versus kandidat
 
-**Batasan:** Rules Spark dan audit klien belum setara audit pembayaran backend yang tidak dapat dimanipulasi. Tidak ada data transaksi yang diubah atau dihapus dalam pekerjaan ini.
+- Kode HTML/JS preview yang baru *menampilkan alur logis*, tetapi `window.SMART_LAUNDRY_WORKFLOW_RULES_READY = false` pada `preview/firebase/firebase-config.js` **menolak lompatan status** sampai aturan ditinjau dan diterapkan. Ini mencegah kehilangan perubahan saat Firebase menolak penulisan.
+- Aturan khusus telah disiapkan dalam [preview-spark.rules.json](preview-spark.rules.json). Berbeda dengan [database.rules.json](database.rules.json) yang disiapkan untuk backend server-only, file Spark preview masih mengizinkan perubahan pesanan dari browser yang memenuhi Rules. **Jangan pernah menimpa satu file aturan dengan file lain tanpa review dan backup.**
+- Sebelum mengaktifkan flag preview, Owner harus **mencadangkan Rules Firebase live**, membandingkan dengan kandidat Spark, menambahkan hanya ekspresi perubahan status yang telah lulus emulator, menerapkannya, kemudian menguji satu order contoh untuk setiap kategori dari akun Karyawan dan Owner. Jangan menyentuh data pembayaran atau hak akses `staff`.
+- Pengujian keamanan kandidat: 61 skenario server-only di `firebase/tests/security-rules.mjs`, 50 skenario akses Spark preview di `firebase/tests/preview-security-rules.mjs`, dan tes alur khusus di `firebase/tests/preview-ironing-rules.mjs` (nama berkas lama, cakupannya sekarang seluruh kelompok layanan). Tes domain/frontend semua 18 jenis ada di `test_iron_status.cjs`.
+
+## Batasan keamanan
+
+Ini adalah pembetulan *alur kerja*, **bukan pengaktifan audit keuangan anti-manipulasi**. Riwayat pembayaran versi preview masih ditulis oleh browser sesuai Security Rules yang live. Jangan gunakan preview untuk transaksi pelanggan nyata sebelum ketentuan keamanan finansial diputuskan dan diuji.
+
+Aplikasi POS utama di root GitHub Pages tidak berubah; Firebase tetap Spark.
