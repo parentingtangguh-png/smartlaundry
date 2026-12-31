@@ -35,7 +35,7 @@ const statusName={diterima:'Diterima',dicuci:'Dicuci',dikeringkan:'Dikeringkan',
 // keep the complete workflow; historical orders remain readable unchanged.
 const isIroningOnlyOrder=o=>{
   const items=Array.isArray(o.items)?o.items:Object.values(o.items||{});
-  return items.length===1&&/^(?:setrika|sterika)\s+(?:saja|express)$/i.test(String(items[0].name||'').trim());
+  return items.length===1&&['Setrika Saja','Setrika Express'].includes(String(items[0].name||'').trim());
 };
 const nextStatusFor=o=>{
   const ironing=isIroningOnlyOrder(o);
