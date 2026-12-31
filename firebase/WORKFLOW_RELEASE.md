@@ -31,7 +31,7 @@ npm run test:logic
 npm run test:rules:emulator
 ```
 
-Runs under GitHub Actions in a disposable environment using Java 25, Node 22,
+Runs under GitHub Actions in a disposable environment using Java 25, Node 24,
 Firebase CLI 16.0.1, Firebase JS SDK 13.5.1 and rules-unit-testing 6.0.0.
 All credentials are mocked; no deploy or connection to production is needed.
 
