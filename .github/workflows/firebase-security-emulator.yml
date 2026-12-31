@@ -32,4 +32,4 @@ jobs:
       - name: Install isolated Firebase emulator tooling
         run: npm install --no-save --no-audit --no-fund firebase@13.5.1 @firebase/rules-unit-testing@6.0.0 firebase-tools@16.0.1
       - name: Test access controls and transaction validation without accessing production
-        run: npx --no-install firebase emulators:exec --only database --project demo-smart-laundry-test --config firebase/emulator-config.json "node firebase/tests/security-rules.mjs && node firebase/tests/preview-ironing-rules.mjs"
+        run: npx --no-install firebase emulators:exec --only database --project demo-smart-laundry-test --config firebase/emulator-config.json "node firebase/tests/security-rules.mjs && node firebase/tests/preview-security-rules.mjs && node firebase/tests/preview-ironing-rules.mjs"
