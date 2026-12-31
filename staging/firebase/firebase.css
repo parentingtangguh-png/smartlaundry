@@ -16,3 +16,13 @@
 .firebase-row small{display:block;color:#8492a6;margin-top:3px}.firebase-row button,.firebase-close{padding:7px 11px;border:1px solid #d8e3f2;background:#f5f8fe;color:#264fae;border-radius:9px;cursor:pointer}
 .firebase-pill{display:inline-block;background:#e8f5f0;color:#15795d;font-size:11px;padding:3px 8px;border-radius:8px}
 .firebase-empty{color:#7a879c;font-size:12px}.firebase-actions{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+
+/* Owner activity: clear separate lines for action, invoice, payment and time. */
+.firebase-activity-row{justify-content:flex-start;align-items:flex-start}
+.firebase-activity-content{display:grid;gap:6px;flex:1;min-width:0;line-height:1.45}
+.firebase-activity-heading{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px}
+.firebase-activity-heading strong{color:#233958}
+.firebase-activity-heading span:not(.firebase-pill){color:#54647a}
+.firebase-activity-target{display:block;overflow-wrap:anywhere;word-break:break-word;font:600 12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:#254d99}
+.firebase-activity-row .firebase-activity-content>small{display:block;margin:0;overflow-wrap:anywhere;line-height:1.5}
+.firebase-activity-row .firebase-activity-time{font-size:11px;color:#72839a;padding-top:3px}
