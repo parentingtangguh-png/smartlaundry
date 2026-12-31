@@ -12,7 +12,7 @@ const appCtx={
  statuses:['diterima','dicuci','dikeringkan','disetrika','siap','selesai'],
  statusName:{diterima:'Diterima',dicuci:'Dicuci',dikeringkan:'Dikeringkan',disetrika:'Disetrika',siap:'Siap diambil',selesai:'Selesai'}
 };
-vm.runInNewContext(app.slice(a,b)+'\nthis.workStagesForTest=workStagesFor;',appCtx);
+vm.runInNewContext(app.slice(a,b)+'\nthis.workStagesForTest=workStagesFor;this.workflowNames=Object.keys(WORKFLOW_BY_SERVICE);',appCtx);
 
 const c=bridge.indexOf('const KNOWN_WORKFLOW_NAMES=');
 const d=bridge.indexOf('function makePatch(change)',c);
@@ -20,7 +20,7 @@ assert(c>0&&d>c,'Firebase bridge flags mapping not found');
 const bridgeCtx={values:x=>Array.isArray(x)?x:Object.values(x||{})};
 vm.runInNewContext(bridge.slice(c,d)+'\nthis.orderWorkFlagsTest=orderWorkFlags;',bridgeCtx);
 
-const all=Object.keys(vm.runInNewContext(app.slice(a,b)+'\nWORKFLOW_BY_SERVICE',appCtx));
+const all=Array.from(appCtx.workflowNames);
 assert.equal(all.length,18);
 let checked=0;
 function compare(names){
