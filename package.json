@@ -1,0 +1,16 @@
+{
+  "name": "smartlaundry-firebase-rules-verification",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Offline emulator tests only; not deployed to Firebase",
+  "scripts": {
+    "test:logic": "node test_preview_workflows.cjs",
+    "test:rules": "node test/firebase-rules.test.mjs",
+    "test:rules:emulator": "firebase emulators:exec --only database --project demo-smartlaundry-rules 'node test/firebase-rules.test.mjs' "
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
+    "firebase": "13.5.1",
+    "firebase-tools": "16.0.1"
+  }
+}

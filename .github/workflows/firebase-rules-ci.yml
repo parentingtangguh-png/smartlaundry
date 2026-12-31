@@ -1,0 +1,39 @@
+name: Validate Firebase RTDB Rules (Emulator)
+on:
+  push:
+    branches:
+      - 'fix/firebase-workflow-rules-*'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'firebase/**'
+      - 'test/firebase-rules.test.mjs'
+      - 'test/workflow-flags.test.cjs'
+      - 'firebase.json'
+      - 'package.json'
+      - 'preview/firebase/firebase.js'
+      - 'preview/firebase/app.js'
+      - '.github/workflows/firebase-rules-ci.yml'
+permissions:
+  contents: read
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned Firebase test tooling
+        run: npm install --no-audit --no-fund
+      - name: Test all 18 service workflows in app code
+        run: node test_preview_workflows.cjs
+      - name: Compare app and Firebase bridge across 989 workflow combinations
+        run: node test/workflow-flags.test.cjs
+      - name: Test Realtime Database Rules in isolated emulator
+        run: npm run test:rules:emulator
